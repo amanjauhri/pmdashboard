@@ -22,7 +22,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXCL = {"Untagged", "Credit Bill", "Investment"}
+EXCL = {"Untagged", "Credit Bill", "Investment", "Rent"}
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 b64 = lambda b: base64.b64encode(b).decode()
 
@@ -54,7 +54,12 @@ def ist_day(iso):
 CARD_BILL = re.compile(r"BILLPAY|CC BILL|CREDIT ?CARD|CRED CLUB|CHEQ", re.I)
 
 
+RENT = re.compile(r"(^|/)\s*rent\s*(/|$)|house ?rent", re.I)
+
+
 def cat_of(t):
+    if RENT.search(t.get("narration") or "") or ((t.get("category") or {}).get("name") or "").lower() == "rent":
+        return "Rent"
     c = (t.get("category") or {}).get("name") or "Untagged"
     if c == "Bill" and CARD_BILL.search(t.get("narration") or ""):
         return "Credit Bill"
@@ -196,11 +201,22 @@ def fin_block(cur, prev, today):
     food = ct.get("Food & Drinks", 0)
     if spent and food / spent > 0.25:
         ins.append({"tone": "bad", "text": f"Food & Drinks is {round(food/spent*100)}% of your spending: {why(cur, 'Food & Drinks')}."})
+    rents = [t for t in (cur or []) if (t.get("type") or "DEBIT").upper() == "DEBIT" and cat_of(t) == "Rent"]
+    if rents:
+        ins.append({"tone": "info", "text": "Rent " + " and ".join(f"{fmt(amt(t))} on {dt.date.fromisoformat(ist_day(t['date'])).strftime('%d %b')}" for t in rents) + " is left out of daily spending so it doesn't swamp the picture."})
     big = max(spends(cur), key=amt, default=None)
     if big is not None:
         ins.append({"tone": "info", "text": f"Biggest single spend: {fmt(amt(big))} at {merchant(big)} ({cat_of(big)}) on {dt.date.fromisoformat(ist_day(big['date'])).strftime('%d %b')}."})
+    yday = (today - dt.timedelta(days=1)).isoformat()
+    ym = {}
+    for t in list(spends(cur)) + list(spends(prev or [])):
+        if ist_day(t["date"]) == yday:
+            k = merchant(t); r = ym.setdefault(k, [0.0, 0]); r[0] += amt(t); r[1] += 1
+    yesterday = {"day": yday, "amount": sum(v[0] for v in ym.values()),
+                 "items": [{"merchant": k + (f" ×{v[1]}" if v[1] > 1 else ""), "amount": v[0]} for k, v in sorted(ym.items(), key=lambda kv: -kv[1][0])[:3]], "n": len(ym)}
     return {
         "ok": True,
+        "yesterday": yesterday,
         "month_label": today.strftime("%B %Y") + " so far",
         "avg_per_day": avg, "change": change,
         "total": spent,
@@ -210,11 +226,27 @@ def fin_block(cur, prev, today):
     }
 
 
-def cards_block(cards, cur, today):
+def find_bill_payment(bank_rows, bill, start, until, used):
+    """A bank debit that looks like this card's bill payment (via CheQ, CRED, net-banking BillPay)."""
+    best = None
+    for t in bank_rows or []:
+        if (t.get("type") or "DEBIT").upper() != "DEBIT" or t.get("id") in used or t.get("source") == "CREDIT_CARD":
+            continue
+        if not CARD_BILL.search(t.get("narration") or ""):
+            continue
+        d = ist_day(t["date"])
+        a = amt(t)
+        if start <= d <= until and bill * 0.97 <= a <= bill + 10:
+            if best is None or abs(a - bill) < abs(amt(best) - bill):
+                best = t
+    return best
+
+
+def cards_block(cards, cur, today, bank_rows=None):
     lst = cards.get("credit_cards") if isinstance(cards, dict) else cards
     if not isinstance(lst, list):
         return []
-    out = []
+    out, used = [], set()
     for c in lst:
         if c.get("is_closed") or (c.get("relationship") or {}).get("role") == "CHILD":
             continue
@@ -230,11 +262,23 @@ def cards_block(cards, cur, today):
         synced = (c.get("last_synced_at") or "")[:10]
         stale_days = (today - dt.date.fromisoformat(synced)).days if synced else None
         lim = float(cc.get("credit_limit") or pc.get("credit_limit") or 0)
+        bill, paid_f = float(pc.get("total_amount_due") or 0), float(pc.get("amount_paid") or 0)
+        guess = None
+        if bill > 0 and paid_f < bill - 1 and sd:
+            due = (pc.get("payment_due_date") or "")[:10] or sd
+            until = (dt.date.fromisoformat(due) + dt.timedelta(days=5)).isoformat()
+            p = find_bill_payment(bank_rows, bill - paid_f, sd, until, used)
+            if p is not None:
+                used.add(p.get("id"))
+                via = "CheQ" if "cheq" in (p.get("narration") or "").lower() else "CRED" if "cred" in (p.get("narration") or "").lower() else "net banking"
+                guess = {"amount": amt(p), "day": ist_day(p["date"]), "via": via}
+        fold_out = float(c.get("outstanding") or 0)
+        out_now = max(0.0, fold_out - guess["amount"]) if guess else fold_out
         out.append({
             "name": (lambda i, n: n if n.lower().startswith(i.lower()) else f"{i} {n}".strip())(c.get('issuer_name') or '', (c.get('card_name') or '').title()), "last4": c.get("card_last_four"),
             "spent_cycle": (sum(amt(t) for t in tx) - refunds) if (start and tx) else float(cc.get("amount_spent_this_cycle") or 0),
             "cycle_start": start, "statement_date": (cc.get("statement_date") or "")[:10],
-            "outstanding": float(c.get("outstanding") or 0), "limit": lim,
+            "outstanding": out_now, "outstanding_fold": fold_out, "paid_guess": guess, "limit": lim,
             "last_bill": float(pc.get("total_amount_due") or 0), "last_due": (pc.get("payment_due_date") or "")[:10],
             "last_paid_recorded": float(pc.get("amount_paid") or 0),
             "synced": synced, "stale_days": stale_days,
@@ -328,7 +372,7 @@ def alerts(fin, pf, li, today):
         nm = f"{c['name']} ••{c.get('last4') or ''}"
         bill, due, paid = c.get("last_bill") or 0, c.get("last_due") or "", c.get("last_paid_recorded") or 0
         left = bill - paid
-        if bill > 0 and due and left > 1:
+        if bill > 0 and due and left > 1 and not c.get("paid_guess"):
             d = dt.date.fromisoformat(due)
             if d < today:
                 out.append({"tone": "bad", "text": f"{nm}: the {money(bill)} bill was due {d.strftime('%d %b')} and Fold shows {'no payment' if paid <= 0 else 'only ' + money(paid) + ' paid'}. If you've paid, Fold just hasn't recorded it. If not, pay it soon to avoid late fees and interest."})
@@ -364,7 +408,7 @@ def cmd_build(a):
     cur_t = txns(load(raw, "fold_cur.json"))
     fin = fin_block(cur_t, txns(load(raw, "fold_prev.json")), today)
     if fin.get("ok"):
-        fin["cards"] = cards_block(load(raw, "fold_cards.json"), cur_t, today)
+        fin["cards"] = cards_block(load(raw, "fold_cards.json"), cur_t, today, (cur_t or []) + (txns(load(raw, "fold_prev.json")) or []))
     pf = pf_block(load(raw, "kite_holdings.json"), load(raw, "kite_summary.json"), load(raw, "kite_mf.json"), load(raw, "history.json"), today.isoformat())
     snap = pf.pop("snapshot")
     brief = (rows_of(load(raw, "brief.json")) or [{}])[0]

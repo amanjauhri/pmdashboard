@@ -250,9 +250,9 @@ function cardsHtml(cards, today) {
   if (!cards || !cards.length) return '';
   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>💳 Credit cards</h3><span class="sub">From Fold · new spends can take 1–3 days to show in your bank's app</span></div><div class="grid">${cards.map((c) => {
     const util = c.limit ? c.outstanding / c.limit : 0, stale = c.stale_days != null && c.stale_days > 3;
-    const billLine = c.last_bill > 0 ? `<p class="note">Last bill ${INR(c.last_bill)}${c.last_due ? ' · due ' + esc(fdate(c.last_due)) : ''}${c.last_paid_recorded ? ' · paid ' + INR(c.last_paid_recorded) : ' · no payment recorded in Fold yet'}</p>` : '';
+    const billLine = c.last_bill > 0 ? `<p class="note">Last bill ${INR(c.last_bill)}${c.last_due ? ' · due ' + esc(fdate(c.last_due)) : ''}${c.last_paid_recorded ? ' · paid ' + INR(c.last_paid_recorded) : c.paid_guess ? ` · ✅ looks paid: ${INR(c.paid_guess.amount)} sent via ${esc(c.paid_guess.via)} on ${esc(fdate(c.paid_guess.day))} (Fold hasn't linked it, so its own outstanding shows ${INR(c.outstanding_fold)})` : ' · no payment recorded in Fold yet'}</p>` : '';
     return `<div class="cc"><div class="top"><span class="nm">${esc(c.name)} ••${esc(c.last4)}</span><span class="sub">${stale ? '⚠️ last synced ' + esc(fdate(c.synced, {day: 'numeric', month: 'short', year: 'numeric'})) : 'synced ' + esc(fdate(c.synced))}</span></div>
-    <div class="stats"><span>Spent since ${c.cycle_start ? esc(fdate(c.cycle_start)) : 'last statement'}<b>${INR(c.spent_cycle)}</b></span><span>Outstanding<b>${INR(c.outstanding)}</b></span><span>Next statement<b>${c.statement_date ? esc(fdate(c.statement_date)) : '—'}</b></span><span>Limit used<b class="${util > .3 ? 'down' : ''}">${Math.round(util * 100)}% of ${INRk(c.limit)}</b></span></div>${billLine}
+    <div class="stats"><span>Next bill so far${c.cycle_start ? ' (since ' + esc(fdate(c.cycle_start)) + ')' : ''}<b>${INR(c.spent_cycle)}</b></span><span>Outstanding<b>${INR(c.outstanding)}</b></span><span>Next statement<b>${c.statement_date ? esc(fdate(c.statement_date)) : '—'}</b></span><span>Limit used<b class="${util > .3 ? 'down' : ''}">${Math.round(util * 100)}% of ${INRk(c.limit)}</b></span></div>${billLine}
     ${c.txns && c.txns.length ? `<ul>${c.txns.map((t) => `<li><span>${esc(fdate(t.day))} · ${esc(t.merchant)}</span><b>${INR(t.amount)}</b></li>`).join('')}</ul>${c.n_txns > c.txns.length ? `<p class="note">+${c.n_txns - c.txns.length} more this cycle</p>` : ''}` : `<p class="note">${stale ? 'Fold hasn\'t synced this card recently, so recent spends may be missing. Re-link it in Fold.' : 'No spends this cycle.'}</p>`}</div>`; }).join('')}</div></div>`;
 }
 function liCard(r) {
@@ -302,7 +302,7 @@ function glance(D) {
   const vd = vcDay(V, today), les = V && V.lessons ? V.lessons[Math.max(1, vd) - 1] : null;
   const tile = (href, k, v, sub) => `<a href="${href}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></a>`;
   return `<div class="glance">
-    ${F.ok ? tile('#money', '💸 Spend per day', INR(F.avg_per_day), F.change == null ? 'this month' : `${F.change <= 0 ? '▼' : '▲'} ${Math.abs(Math.round(F.change * 100))}% vs last month`) : ''}
+    ${F.ok && F.yesterday ? tile('#money', `💸 Spent yesterday (${esc(fdate(F.yesterday.day, {weekday: 'short', day: 'numeric', month: 'short'}))})`, INR(F.yesterday.amount), F.yesterday.amount ? esc(F.yesterday.items.map((x) => x.merchant).join(' · ')) : 'No spend') : ''}
     ${P.value != null ? tile('#markets', '📈 Portfolio', INR(P.value), `${P.pnl >= 0 ? '+' : '−'}${INR(Math.abs(P.pnl))} (${(P.pnl_pct * 100).toFixed(1)}%) overall`) : ''}
     ${B.case_prompt ? tile('#case', '🧩 Today\'s case', esc(B.case_type || 'PM case'), esc(B.case_company || '')) : ''}
     ${les ? tile('#vc', '💼 Venture school', `Day ${les.day} of ${V.lessons.length}`, esc(les.title)) : ''}</div>`;
@@ -328,11 +328,11 @@ function render(D) {
   <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
   ${glance(D)}
   ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
-  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Brain gym</a></nav>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a></nav>
 
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
-  <div class="card tint"><div class="grid" style="align-items:start"><div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="kl">Average per day</p><p class="kv">${INR(F.avg_per_day)}</p><p class="kn">Total so far ${INR(F.total)}</p></div><div style="text-align:right"><p class="kl">vs last month</p><p style="margin:2px 0 0">${chip(F.change, true)}</p></div></div>${dayChart(F.daily, F.avg_per_day, D.today)}<p class="note">Red bars are days above 1.5× your average. Top 3 days are labelled.</p></div><div><p class="kl" style="margin-bottom:6px">Day by day, newest first</p>${dayList(F.daily, F.avg_per_day, D.today)}</div></div></div>
+  <div class="card tint"><div class="grid" style="align-items:start"><div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="kl">Spent yesterday${F.yesterday ? ' · ' + esc(fdate(F.yesterday.day, {weekday: 'short', day: 'numeric', month: 'short'})) : ''}</p><p class="kv">${INR(F.yesterday ? F.yesterday.amount : 0)}</p><p class="kn">${F.yesterday && F.yesterday.items.length ? esc(F.yesterday.items.map((x) => x.merchant + ' ' + INR(x.amount)).join(' · ')) + '<br>' : ''}This month ${INR(F.total)} · average ${INR(F.avg_per_day)}/day</p></div><div style="text-align:right"><p class="kl">vs last month</p><p style="margin:2px 0 0">${chip(F.change, true)}</p></div></div>${dayChart(F.daily, F.avg_per_day, D.today)}<p class="note">Red bars are days above 1.5× your average. Top 3 days are labelled.</p></div><div><p class="kl" style="margin-bottom:6px">Day by day, newest first</p>${dayList(F.daily, F.avg_per_day, D.today)}</div></div></div>
   <div class="grid">
   <div class="card"><h3>Top categories</h3><div class="bars">${(F.cats || []).slice(0, 6).map((c) => `<div class="bar"><span>${esc(c.category)}</span><div class="track"><div class="fill" style="width:${Math.max(3, c.amount / cmax * 100)}%"></div></div><b>${INR(c.amount)}</b>${(c.merchants || []).length ? `<div class="catm">${esc(c.merchants.map((m) => m.name + ' ' + INR(m.amount)).join(' · '))}</div>` : ''}</div>`).join('') || '<p class="note">No tagged spending yet.</p>'}</div></div>
   <div class="card"><h3>What's good, what to watch</h3>${insights(F.insights)}</div></div>${cardsHtml(F.cards, D.today)}</section>
@@ -383,15 +383,28 @@ function render(D) {
   <section class="sec" id="vc" style="--acc:var(--vc)"><div class="sec-h"><div class="ico">💼</div><h2>Venture school</h2><p class="sub">Venture capital from zero, 6 weeks, one lesson each weekday</p></div>
   <div id="vc-root"></div>
 </section>
-  <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Brain gym</h2><p class="sub">About 5 minutes: memory, speed and focus</p></div>
+  <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day, built on what research shows actually works</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
-  <p class="note" style="font-size:11px">Games mainly make you better at the game itself. What helps everyday memory most is regularly recalling what you learned, good sleep, and exercise.</p>
+  <div class="grid">
+    <div class="card"><h3>🧪 Why these drills</h3><ul class="ins">
+      <li class="good"><span>🔁</span><span><b>Recall cards</b> use the two methods with the strongest evidence: pulling answers out of memory (practice testing) and spacing reviews over days. Cards you get right come back later; ones you forget come back tomorrow.</span></li>
+      <li class="good"><span>🏠</span><span><b>Memory palace</b> is the technique memory champions use. In a 2017 study, beginners who practised it for about 30 minutes a day for 6 weeks more than doubled how many words they could recall, and still remembered more 4 months later.</span></li>
+      <li class="info"><span>➗</span><span><b>Mental maths</b> stays because estimation questions come up in PM interviews. It trains the skill itself, not general memory.</span></li>
+      <li class="info"><span>🎮</span><span>Removed: the number-span and colour games. Large reviews find these make you better at the game itself but not at remembering things in daily life.</span></li></ul></div>
+    <div class="card"><h3>🌱 The habits that matter most</h3><ul class="ins">
+      <li class="info"><span>👀</span><span><b>Pay attention at the moment.</b> A lot of 'forgetting' is never storing the thing at all. Put the phone face-down when someone tells you something, and say it back in your own words.</span></li>
+      <li class="info"><span>✍️</span><span><b>Capture it straight away.</b> Write tasks, names and promises down in one place the moment you hear them. Your brain is for thinking, not for storage.</span></li>
+      <li class="info"><span>😴</span><span><b>Sleep 7–9 hours.</b> The brain files the day's memories during sleep; short nights mean weaker recall the next day.</span></li>
+      <li class="info"><span>🏃</span><span><b>Move regularly.</b> In a study of adults aged 55–80, a year of brisk walking 3 times a week grew the brain's memory centre (the hippocampus) by about 2% and improved memory.</span></li>
+      <li class="info"><span>🗣️</span><span><b>Teach it back.</b> Explaining what you learned to someone (or out loud) makes it stick far better than re-reading.</span></li></ul>
+      <p class="note" style="font-size:11px;margin:10px 0 0">If forgetting is new, getting worse, or affecting your work, it's worth mentioning to a doctor. Stress, poor sleep, low mood, and things like thyroid or vitamin B12 levels can all affect memory and are easy to check.</p></div>
+  </div>
 </section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
   </div>`;
   const hs = document.getElementById('hs'); if (hs) hs.addEventListener('change', () => { document.getElementById('hb').innerHTML = holdingsRows(h, hs.value); });
   document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
-  initBrain();
+  initBrain(D);
   initVC(D.vc, D.today);
 }
 function initVC(V, todayIso) {
@@ -433,102 +446,123 @@ function initVC(V, todayIso) {
   }
   draw();
 }
-function initBrain() {
+function initBrain(D) {
   const stage = document.getElementById('bg-stage'), tabs = document.getElementById('bg-tabs'), statsEl = document.getElementById('bg-stats');
   if (!stage) return;
   const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-  const load = () => { try { return JSON.parse(localStorage.getItem('pmd_brain') || '{}') || {}; } catch (_) { return {}; } };
-  const store = (o) => { try { localStorage.setItem('pmd_brain', JSON.stringify(o)); } catch (_) {} };
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) { return {}; } };
+  const store = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (_) {} };
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   let timers = [];
   const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function streak(days) {
     const set = new Set(days || []); let n = 0; const d = new Date(today + 'T12:00:00Z');
     if (!set.has(today)) d.setUTCDate(d.getUTCDate() - 1);
-    for (let i = 0; i < 90; i++) { const k = d.toISOString().slice(0, 10), wd = d.getUTCDay();
+    for (let i = 0; i < 120; i++) { const k = d.toISOString().slice(0, 10), wd = d.getUTCDay();
       if (set.has(k)) n++; else if (wd !== 0 && wd !== 6) break;
       d.setUTCDate(d.getUTCDate() - 1); }
     return n;
   }
-  function stats() {
-    const s = load(), b = s.best || {};
-    statsEl.innerHTML = `<span>🔥 Streak <b>${streak(s.days)}</b> day${streak(s.days) === 1 ? '' : 's'} (weekends don't break it)</span><span>🔢 Best memory <b>${b.digits || '–'}</b> digits</span><span>➗ Best maths <b>${b.maths || '–'}</b>/min</span><span>🎨 Best focus <b>${b.colour ?? '–'}</b></span>`;
-  }
-  function save(key, val) {
-    const s = load(); s.best = s.best || {}; s.days = s.days || [];
-    const isBest = s.best[key] === undefined || val > s.best[key];
-    if (isBest) s.best[key] = val;
-    if (!s.days.includes(today)) { s.days.push(today); s.days = s.days.slice(-120); }
-    store(s); stats(); return isBest;
-  }
-  const intro = (title, what, why, start) => { stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">${title}</div><p class="bg-sub">${what}</p><p class="bg-sub"><b>Trains:</b> ${why}</p><button class="bg-btn pri" id="bg-go">Start</button>`; document.getElementById('bg-go').onclick = start; };
+  function practised() { const s = load('pmd_brain'); s.days = s.days || []; if (!s.days.includes(today)) { s.days.push(today); s.days = s.days.slice(-150); } store('pmd_brain', s); }
+  function best(key, val) { const s = load('pmd_brain'); s.best = s.best || {}; const nb = s.best[key] === undefined || val > s.best[key]; if (nb) s.best[key] = val; store('pmd_brain', s); practised(); stats(); return nb; }
 
-  function digits() {
-    let len = 4, round = 0, best = 0; const ROUNDS = 8;
-    const next = () => {
-      if (round >= ROUNDS) return done();
-      round++; let n = String(rnd(1, 9)); while (n.length < len) n += rnd(0, 9);
-      stage.innerHTML = `<p class="bg-sub">Round ${round} of ${ROUNDS} · ${len} digits · memorise</p><div class="bg-big">${n.replace(/(\d{3})(?=\d)/g, '$1 ')}</div>`;
-      later(() => {
-        stage.innerHTML = `<p class="bg-sub">Type the number you saw</p><form id="bg-f" class="bg-row"><input id="bg-i" class="bg-in" inputmode="numeric" autocomplete="off"><button class="bg-btn pri">Check</button></form>`;
-        const i = document.getElementById('bg-i'); i.focus();
-        document.getElementById('bg-f').onsubmit = (e) => { e.preventDefault();
-          const ok = i.value.replace(/\D/g, '') === n;
-          if (ok) { best = Math.max(best, len); len++; } else len = Math.max(3, len - 1);
-          stage.innerHTML = `<div class="bg-big ${ok ? 'ok' : 'no'}">${ok ? '✓ Correct' : '✗ It was ' + n}</div>`;
-          later(next, ok ? 700 : 1500); };
-      }, 900 + len * 500);
+  // ---- card deck: built from what Aman has actually studied on this page ----
+  function deck() {
+    const out = [], B = D.brief || {}, V = D.vc;
+    const add = (id, q, a, src) => { if (q && a) out.push({id, q, a, src}); };
+    const termCard = (t, src) => { const [w, mean] = String(t || '').split('|'); if (w && mean) add('t:' + w.trim().toLowerCase(), `What does "${w.trim()}" mean, and why does it matter?`, mean.trim(), src); };
+    const conceptCard = (name, eli5, src) => { if (name && eli5) add('c:' + name.trim().toLowerCase(), `Explain "${name.trim()}" in simple words.`, eli5.trim(), src); };
+    termCard(B.lab_term, 'Fintech Lab'); conceptCard(B.concept_name, B.concept_eli5, 'AI concept');
+    (D.past || []).forEach((p) => { termCard(p.lab_term, 'Fintech Lab'); conceptCard(p.concept_name, p.concept_eli5, 'AI concept'); });
+    if (V && V.lessons) { const vd = vcDay(V, today); V.lessons.filter((l) => l.day <= vd).forEach((l) => { add('vc:' + l.day, l.q, l.a, 'Venture school · day ' + l.day); add('vci:' + l.day, `Venture school day ${l.day}, "${l.title}": what's the big idea?`, l.idea, 'Venture school · day ' + l.day); }); }
+    const seen = new Set(); return out.filter((c) => !seen.has(c.id) && seen.add(c.id));
+  }
+  const GAPS = [1, 2, 4, 8, 16, 32];
+  function cards() {
+    const all = deck(), st = load('pmd_cards');
+    const due = all.filter((c) => !st[c.id] || st[c.id].due <= today);
+    const fresh = due.filter((c) => !st[c.id]), old = due.filter((c) => st[c.id]);
+    let queue = [...old, ...fresh.slice(0, 5)].slice(0, 12), right = 0, done = 0;
+    if (!all.length) { stage.innerHTML = `<p class="bg-sub">Cards appear as you learn: today's term, the AI concept, and each Venture school lesson you reach become cards.</p>`; return; }
+    if (!queue.length) { const next = Object.values(st).map((x) => x.due).filter((d) => d > today).sort()[0];
+      stage.innerHTML = `<div class="bg-big" style="font-size:24px">All caught up ✓</div><p class="bg-sub">${all.length} cards in your deck. Next review ${next ? esc(fdate(next)) : 'soon'}. Coming back when they're due is what makes memories last.</p>`; return; }
+    const show = () => {
+      if (!queue.length) { practised(); stats();
+        stage.innerHTML = `<div class="bg-big" style="font-size:24px">Done: ${right} of ${done} remembered</div><p class="bg-sub">Cards you got right come back in a few days, then a week, then longer. Missed ones return tomorrow.</p>`; return; }
+      const c = queue[0], box = (st[c.id] || {}).box || 0;
+      stage.innerHTML = `<p class="bg-sub">${queue.length} to go · ${esc(c.src)}${st[c.id] ? '' : ' · new'}</p><div style="font-size:18px;font-weight:600;max-width:620px">${esc(c.q)}</div><p class="bg-sub">Say your answer out loud first, then check.</p><button class="bg-btn pri" id="bg-show">Show answer</button>`;
+      document.getElementById('bg-show').onclick = () => {
+        stage.innerHTML = `<p class="bg-sub">${esc(c.src)}</p><div style="font-size:16px;font-weight:600;max-width:620px">${esc(c.q)}</div><div style="max-width:620px;font-size:14px;line-height:1.55;padding:12px;border-radius:10px;background:rgba(255,255,255,.05);text-align:left">${esc(c.a)}</div><div class="bg-row"><button class="bg-btn" id="bg-no">😕 I forgot</button><button class="bg-btn pri" id="bg-yes">✅ I remembered</button></div>`;
+        const grade = (ok) => { const nbox = ok ? Math.min(box + 1, GAPS.length) : 0;
+          st[c.id] = {box: nbox, due: addDays(today, ok ? GAPS[Math.max(0, nbox - 1)] : 1)}; store('pmd_cards', st);
+          done++; if (ok) right++; queue.shift(); show(); };
+        document.getElementById('bg-no').onclick = () => grade(false);
+        document.getElementById('bg-yes').onclick = () => grade(true);
+      };
     };
-    const done = () => { const nb = save('digits', best);
-      stage.innerHTML = `<div class="bg-big">${best || 0} digits</div><p class="bg-sub">${nb && best ? 'New personal best! ' : ''}Most adults hold about 7. Tip: group digits in threes, like a phone number, and say them in your head.</p><button class="bg-btn pri" id="bg-again">Go again</button>`;
-      document.getElementById('bg-again').onclick = digits; };
-    intro('Number memory', 'A number flashes up, then hides. Type it back. It grows by one digit when you get it right.', 'working memory, the mental notepad you use to hold numbers, names and ideas while you think.', next);
+    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Recall cards</div><p class="bg-sub">${queue.length} card${queue.length === 1 ? '' : 's'} due today from things you've learned on this page. Try to answer before you look.</p><p class="bg-sub"><b>Trains:</b> long-term memory, through retrieval and spaced repetition.</p><button class="bg-btn pri" id="bg-go">Start</button>`;
+    document.getElementById('bg-go').onclick = show;
   }
 
+  // ---- memory palace (method of loci) ----
+  const WORDS = ['umbrella', 'pineapple', 'elephant', 'guitar', 'candle', 'rocket', 'cricket bat', 'mango', 'bicycle', 'teapot', 'camera', 'ladder', 'tiger', 'scooter', 'balloon', 'diamond', 'lighthouse', 'pillow', 'parrot', 'trumpet', 'volcano', 'samosa', 'anchor', 'robot', 'cactus', 'kite', 'crown', 'penguin', 'drum', 'mirror', 'snowman', 'auto-rickshaw', 'banana', 'whistle', 'dinosaur', 'helmet'];
+  const ROUTE = ['front door', 'shoe rack', 'sofa', 'TV', 'dining table', 'kitchen stove', 'fridge', 'bathroom sink', 'bed', 'window'];
+  function palace() {
+    const list = shuffle(WORDS.slice()).slice(0, 10);
+    const study = () => { let end = Date.now() + 90000;
+      stage.innerHTML = `<p class="bg-sub"><span id="bg-t">90</span>s · picture each item at its spot on your route, in a vivid or silly way</p><div class="tw" style="width:100%;max-width:520px"><table><tbody>${list.map((w, k) => `<tr><td>${k + 1}. ${esc(ROUTE[k])}</td><td class="r"><b>${esc(w)}</b></td></tr>`).join('')}</tbody></table></div><button class="bg-btn" id="bg-ready">I'm ready</button>`;
+      document.getElementById('bg-ready').onclick = recall;
+      const tick = () => { const t = document.getElementById('bg-t'); if (!t) return; const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); t.textContent = left; if (left <= 0) return recall(); later(tick, 250); }; tick(); };
+    const recall = () => { clear();
+      stage.innerHTML = `<p class="bg-sub">Walk your route in your head. What was at each spot?</p><form id="bg-f" style="width:100%;max-width:520px;display:grid;gap:6px">${ROUTE.map((r, k) => `<label style="display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;font-size:13px;text-align:left">${k + 1}. ${esc(r)}<input class="bg-in" style="font-size:15px;width:100%" autocomplete="off" data-k="${k}"></label>`).join('')}<button class="bg-btn pri">Check</button></form>`;
+      stage.querySelector('input').focus();
+      document.getElementById('bg-f').onsubmit = (e) => { e.preventDefault();
+        const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+        const got = [...stage.querySelectorAll('[data-k]')].map((inp) => norm(inp.value));
+        const sc = list.filter((w, k) => got[k] && (got[k] === norm(w) || norm(w).startsWith(got[k]) && got[k].length >= 4)).length;
+        const nb = best('palace', sc);
+        stage.innerHTML = `<div class="bg-big">${sc} / 10 in order</div><p class="bg-sub">${nb && sc ? 'New personal best! ' : ''}${list.map((w, k) => `${k + 1}. ${esc(w)}`).join(' · ')}</p><p class="bg-sub">Most people get 4–6 without the technique. Make the pictures bigger, funnier or more disgusting: odd images stick.</p><button class="bg-btn pri" id="bg-again">Go again</button>`;
+        document.getElementById('bg-again').onclick = palace; };
+    };
+    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Memory palace</div><p class="bg-sub">Imagine walking through your home: front door, shoe rack, sofa and so on. You'll get 10 items. "Place" each one at a spot with a vivid picture (a pineapple jammed in the front door, an elephant sitting on the shoe rack). Then walk the route again to recall them.</p><p class="bg-sub"><b>Trains:</b> the technique memory champions use. Use the same route for names, points in a talk, or your interview answer structure.</p><button class="bg-btn pri" id="bg-go">Start</button>`;
+    document.getElementById('bg-go').onclick = study;
+  }
+
+  // ---- mental maths (kept for estimation questions) ----
   function maths() {
     let score = 0, ans = 0, end = 0;
-    const gen = () => { const op = rnd(0, 2); let a, b, q;
+    const gen = () => { const op = rnd(0, 3); let a, b, q;
       if (op === 0) { a = rnd(12, 99); b = rnd(12, 99); q = `${a} + ${b}`; ans = a + b; }
       else if (op === 1) { a = rnd(20, 120); b = rnd(3, a - 1); q = `${a} − ${b}`; ans = a - b; }
-      else { a = rnd(3, 12); b = rnd(3, 19); q = `${a} × ${b}`; ans = a * b; }
+      else if (op === 2) { a = rnd(3, 12); b = rnd(3, 19); q = `${a} × ${b}`; ans = a * b; }
+      else { b = [10, 20, 25, 50][rnd(0, 3)]; a = rnd(2, 40) * (100 / b) * (b === 25 ? 4 : 1); q = `${b}% of ${a}`; ans = a * b / 100; }
       document.getElementById('bg-q').textContent = q; const i = document.getElementById('bg-i'); i.value = ''; i.focus(); };
     const start = () => { score = 0; end = Date.now() + 60000;
       stage.innerHTML = `<p class="bg-sub"><span id="bg-t">60</span>s left · <span id="bg-s">0</span> correct</p><div class="bg-big" id="bg-q"></div><div class="bg-row"><input id="bg-i" class="bg-in" inputmode="numeric" autocomplete="off"><button class="bg-btn" id="bg-skip">Skip</button></div>`;
       const i = document.getElementById('bg-i');
-      i.oninput = () => { if (Number(i.value) === ans && i.value !== '') { score++; document.getElementById('bg-s').textContent = score; gen(); } };
+      i.oninput = () => { if (i.value !== '' && Number(i.value) === ans) { score++; document.getElementById('bg-s').textContent = score; gen(); } };
       document.getElementById('bg-skip').onclick = gen; gen();
-      const tick = () => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); const t = document.getElementById('bg-t'); if (!t) return; t.textContent = left; if (left <= 0) return done(); later(tick, 250); }; tick(); };
-    const done = () => { const nb = save('maths', score);
-      stage.innerHTML = `<div class="bg-big">${score} in a minute</div><p class="bg-sub">${nb && score ? 'New personal best! ' : ''}Tip: for 47 + 38, do 47 + 40 − 2. Rounding and adjusting is faster than carrying digits.</p><button class="bg-btn pri" id="bg-again">Go again</button>`;
+      const tick = () => { const t = document.getElementById('bg-t'); if (!t) return; const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); t.textContent = left; if (left <= 0) return done(); later(tick, 250); }; tick(); };
+    const done = () => { const nb = best('maths', score);
+      stage.innerHTML = `<div class="bg-big">${score} in a minute</div><p class="bg-sub">${nb && score ? 'New personal best! ' : ''}Tip: for 47 + 38, do 47 + 40 − 2. For 25% of 360, halve twice.</p><button class="bg-btn pri" id="bg-again">Go again</button>`;
       document.getElementById('bg-again').onclick = start; };
-    intro('Quick maths', 'Solve as many as you can in 60 seconds. The next one appears as soon as your answer is right.', 'processing speed, useful for estimation questions and quick numbers in meetings.', start);
+    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Mental maths</div><p class="bg-sub">As many as you can in 60 seconds. The next one appears as soon as your answer is right.</p><p class="bg-sub"><b>Trains:</b> quick numbers for estimation questions and meetings.</p><button class="bg-btn pri" id="bg-go">Start</button>`;
+    document.getElementById('bg-go').onclick = start;
   }
 
-  function colour() {
-    const C = [['RED', '#f43f5e'], ['GREEN', '#22c55e'], ['BLUE', '#3b82f6'], ['YELLOW', '#eab308']];
-    let ok = 0, bad = 0, ink = 0, shownAt = 0, times = [], end = 0;
-    const gen = () => { const w = rnd(0, 3); ink = Math.random() < 0.75 ? (w + rnd(1, 3)) % 4 : w;
-      const el = document.getElementById('bg-w'); el.textContent = C[w][0]; el.style.color = C[ink][1]; shownAt = performance.now(); };
-    const start = () => { ok = 0; bad = 0; times = []; end = Date.now() + 30000;
-      stage.innerHTML = `<p class="bg-sub"><span id="bg-t">30</span>s · tap the colour of the INK, not the word</p><div class="bg-big" id="bg-w"></div><div class="bg-row">${C.map((c, k) => `<button class="bg-btn" data-k="${k}">${c[0].toLowerCase()}</button>`).join('')}</div>`;
-      stage.querySelectorAll('[data-k]').forEach((btn) => { btn.onclick = () => { if (Date.now() > end) return; times.push(performance.now() - shownAt);
-        if (Number(btn.dataset.k) === ink) ok++; else { bad++; stage.style.outline = '2px solid var(--down)'; later(() => { stage.style.outline = ''; }, 200); } gen(); }; });
-      gen();
-      const tick = () => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); const t = document.getElementById('bg-t'); if (!t) return; t.textContent = left; if (left <= 0) return done(); later(tick, 250); }; tick(); };
-    const done = () => { const sc = ok - bad, avg = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0, nb = save('colour', sc);
-      stage.innerHTML = `<div class="bg-big">Score ${sc}</div><p class="bg-sub">${ok} right, ${bad} wrong, about ${(avg / 1000).toFixed(2)}s per answer. ${nb ? 'New personal best! ' : ''}Accuracy first, then speed.</p><button class="bg-btn pri" id="bg-again">Go again</button>`;
-      document.getElementById('bg-again').onclick = start; };
-    intro('Colour clash', 'A colour word appears in a different colour of ink. Tap the ink colour as fast as you can for 30 seconds.', 'focus and fast decisions: ignoring the obvious-but-wrong signal and acting on the right one.', start);
+  function stats() {
+    const s = load('pmd_brain'), b = s.best || {}, st = load('pmd_cards'), all = deck();
+    const due = all.filter((c) => !st[c.id] || st[c.id].due <= today).length, strong = Object.values(st).filter((x) => x.box >= 3).length;
+    statsEl.innerHTML = `<span>🔥 Streak <b>${streak(s.days)}</b> day${streak(s.days) === 1 ? '' : 's'} (weekends don't break it)</span><span>🔁 Cards due <b>${due}</b> of ${all.length}</span><span>💪 Well learned <b>${strong}</b></span><span>🏠 Best palace <b>${b.palace ?? '–'}</b>/10</span><span>➗ Best maths <b>${b.maths ?? '–'}</b>/min</span>`;
   }
-
-  const D = [['🔢 Number memory', digits], ['➗ Quick maths', maths], ['🎨 Colour clash', colour]];
-  const pick = (k) => { clear(); stage.style.outline = ''; tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === k)); D[k][1](); };
-  tabs.innerHTML = D.map((d) => `<button type="button">${d[0]}</button>`).join('');
+  const DR = [['🔁 Recall cards', cards], ['🏠 Memory palace', palace], ['➗ Mental maths', maths]];
+  const pick = (k) => { clear(); tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === k)); DR[k][1](); };
+  tabs.innerHTML = DR.map((d) => `<button type="button">${d[0]}</button>`).join('');
   tabs.querySelectorAll('button').forEach((b, k) => { b.onclick = () => pick(k); });
-  stats();
-  const dow = new Date(today + 'T12:00:00Z').getUTCDay();
-  pick(dow % 3);
+  stats(); pick(0);
 }
 </script>
 </body>
