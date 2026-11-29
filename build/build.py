@@ -419,7 +419,8 @@ def cmd_build(a):
     cn = [c for c in (load(raw, "concalls.json") or []) if isinstance(c, dict) and c.get("points")]
     if held:
         cn = [c for c in cn if c.get("symbol") in held]
-    cn.sort(key=lambda c: -held.get(c.get("symbol"), 0))
+    order = {"positive": 0, "mixed": 1, "negative": 2}
+    cn.sort(key=lambda c: (order.get(c.get("tone"), 1), -held.get(c.get("symbol"), 0)))
     data["concalls"] = cn
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
