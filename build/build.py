@@ -384,9 +384,6 @@ def alerts(fin, pf, li, today):
         out.append({"tone": "info", "text": f"{len(stale)} card{'s' if len(stale) > 1 else ''} ({', '.join(stale)}) haven't synced in Fold for over 2 weeks, so their numbers may be out of date. Re-link them in Fold if you still use them."})
     if pf.get("stale"):
         out.append({"tone": "bad", "text": "Kite's daily login had expired at refresh time, so portfolio numbers are from the last good snapshot. Log in to Kite to fix tomorrow's refresh."})
-    unread = [r for r in (li or []) if r.get("status") == "unreadable" and not r.get("shown_on")]
-    if unread:
-        out.append({"tone": "info", "text": f"{len(unread)} shared link{'s' if len(unread) > 1 else ''} couldn't be opened automatically. They're listed under LinkedIn reads; reshare them as full links or with a few words."})
     return out
 
 
@@ -418,6 +415,12 @@ def cmd_build(a):
             "past": past_briefs(load(raw, "briefs.json"), brief),
             "li": sorted([r for r in rows_of(load(raw, "linkedin.json")) if isinstance(r, dict)], key=lambda r: r.get("shown_on") or r.get("shared_at") or "", reverse=True)[:40]}
     data["alerts"] = alerts(fin, pf, data["li"], today)
+    held = {h["tradingsymbol"]: h["quantity"] * h["last_price"] for h in (pf.get("holdings") or [])}
+    cn = [c for c in (load(raw, "concalls.json") or []) if isinstance(c, dict) and c.get("points")]
+    if held:
+        cn = [c for c in cn if c.get("symbol") in held]
+    cn.sort(key=lambda c: -held.get(c.get("symbol"), 0))
+    data["concalls"] = cn
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
     iv = secrets.token_bytes(12)
