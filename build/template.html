@@ -158,6 +158,20 @@ dl.ans dd{margin:0}
 .vc-map a{color:var(--fg);cursor:pointer}
 .vc-map li.done a{color:var(--muted);text-decoration:line-through}
 .vc-map li.cur a{color:var(--acc);font-weight:700}
+.snav{position:sticky;top:0;z-index:20;margin:0;padding:10px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.snav::-webkit-scrollbar{display:none}
+.snav a{flex:0 0 auto}
+.sec{scroll-margin-top:60px}
+.glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px;position:relative;z-index:1}
+.glance a{display:block;text-decoration:none;color:var(--fg);padding:10px 12px;border-radius:12px;background:rgba(15,17,23,.45);border:1px solid rgba(255,255,255,.08)}
+.glance .k{font-size:11px;color:var(--muted)}
+.glance .v{font-size:16px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glance .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attn{margin-top:14px;position:relative;z-index:1}
+.attn h3{font-size:13px;margin:0 0 8px}
+.past{display:flex;flex-direction:column;gap:10px}
+.past .pc{border-radius:12px;padding:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+@media (max-width:640px){.glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -262,7 +276,7 @@ function lineChart(rows) {
   s += `<polyline fill="none" stroke="#9aa1b2" stroke-dasharray="4 3" points="${rows.map((r, i) => x(i) + ',' + y(r.invested)).join(' ')}"/>`;
   s += `<polyline fill="none" stroke="var(--mkt)" stroke-width="2.5" points="${rows.map((r, i) => x(i) + ',' + y(r.value)).join(' ')}"/>`;
   rows.forEach((r, i) => { s += `<circle cx="${x(i)}" cy="${y(r.value)}" r="3.5" fill="var(--mkt)"><title>${fdate(r.date)} · ${INR(r.value)} (invested ${INR(r.invested)})</title></circle>`; });
-  const every = Math.ceil(rows.length / 7); rows.forEach((r, i) => { if (i % every === 0 || i === rows.length - 1) s += `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${fdate(r.date)}</text>`; });
+  const every = Math.ceil(rows.length / 7); rows.forEach((r, i) => { if (i % every === 0 || i === rows.length - 1) s += `<text x="${x(i)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === rows.length - 1 ? 'end' : 'middle'}">${fdate(r.date)}</text>`; });
   return s + '</svg>';
 }
 const movers = (arr, val, meta) => `<ul class="movers">${arr.map((h) => { const v = val(h); return `<li><div><div class="s">${esc(h.tradingsymbol)}</div><div class="m">${esc(meta(h))}</div></div>${chip(v)}</li>`; }).join('') || '<li>None</li>'}</ul>`;
@@ -273,6 +287,26 @@ function holdingsRows(h, mode) {
   return h.slice().sort((a, b) => key(a) - key(b)).map((r) => { const c = r.pnl >= 0 ? 'up' : 'down', dc = r.day_change_percentage >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(r.tradingsymbol)}</b><span class="sm">${r.quantity} @ ₹${r.average_price.toFixed(0)} → ₹${Math.round(r.last_price).toLocaleString('en-IN')}</span></td><td class="r hm">${r.quantity}</td><td class="r hm">₹${r.average_price.toFixed(2)}</td><td class="r hm">₹${r.last_price.toLocaleString('en-IN')}</td><td class="r ${c}">${SGN(r.pnl)}</td><td class="r ${c}">${PCT(ret(r))}</td><td class="r ${dc}">${PCT(r.day_change_percentage / 100)}</td></tr>`; }).join('');
 }
 
+function greet() {
+  const h = Number(new Date().toLocaleString('en-GB', {hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata'}));
+  return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+function vcDay(V, iso) {
+  if (!V || !V.start) return 0; const s = new Date(V.start + 'T12:00:00Z'), t = new Date(iso + 'T12:00:00Z'); if (t < s) return 0;
+  let n = 0; for (let d = new Date(s); d <= t; d.setUTCDate(d.getUTCDate() + 1)) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+  return Math.min(n, (V.lessons || []).length);
+}
+function glance(D) {
+  const F = D.fin || {}, P = D.pf || {}, B = D.brief || {}, V = D.vc;
+  const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+  const vd = vcDay(V, today), les = V && V.lessons ? V.lessons[Math.max(1, vd) - 1] : null;
+  const tile = (href, k, v, sub) => `<a href="${href}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></a>`;
+  return `<div class="glance">
+    ${F.ok ? tile('#money', '💸 Spend per day', INR(F.avg_per_day), F.change == null ? 'this month' : `${F.change <= 0 ? '▼' : '▲'} ${Math.abs(Math.round(F.change * 100))}% vs last month`) : ''}
+    ${P.value != null ? tile('#markets', '📈 Portfolio', INR(P.value), `${P.pnl >= 0 ? '+' : '−'}${INR(Math.abs(P.pnl))} (${(P.pnl_pct * 100).toFixed(1)}%) overall`) : ''}
+    ${B.case_prompt ? tile('#case', '🧩 Today\'s case', esc(B.case_type || 'PM case'), esc(B.case_company || '')) : ''}
+    ${les ? tile('#vc', '💼 Venture school', `Day ${les.day} of ${V.lessons.length}`, esc(les.title)) : ''}</div>`;
+}
 function render(D) {
   const F = D.fin || {}, P = D.pf || {}, B = D.brief || {}, N = D.news || [];
   const steps = (s) => `<ol class="steps">${lines(s).map((l) => { const [t, ...r] = l.split('|'); return `<li><b>${esc(t)}</b><span>${esc(r.join('|'))}</span></li>`; }).join('')}</ol>`;
@@ -291,8 +325,10 @@ function render(D) {
   const cmax = Math.max(1, ...(F.cats || []).map((c) => c.amount));
 
   document.getElementById('app').innerHTML = `<div class="wrap">
-  <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>Good morning, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
-  <nav class="nav"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Brain gym</a></nav></header>
+  <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
+  ${glance(D)}
+  ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Brain gym</a></nav>
 
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
@@ -318,7 +354,8 @@ function render(D) {
   <details class="d"><summary>Sample answer (summary)</summary>${ans(B.case_solution)}</details>
   ${B.case_full_answer ? `<details class="d"><summary>Full answer, the way you'd say it</summary><div class="script">${lines(B.case_full_answer).map((l) => { const [t, ...r] = l.split('|'); return r.length ? `<p><b>${esc(t)}</b>${esc(r.join('|'))}</p>` : `<p>${esc(t)}</p>`; }).join('')}</div></details>` : ''}
   <details class="d"><summary>Follow-ups interviewers ask</summary>${qa(B.case_followups)}</details>
-  <p class="callout">💡 <b>Interview tip:</b> ${esc(B.case_tip)}</p></section>
+  <p class="callout">💡 <b>Interview tip:</b> ${esc(B.case_tip)}</p>  ${(D.past || []).length ? `<details class="d"><summary>Past cases to practise again (${D.past.length})</summary><div class="past">${D.past.map((p) => `<div class="pc"><div class="row"><span class="pill">${esc(p.case_type || '')}</span><span class="pill">${esc(p.case_company || '')}</span><span class="sub">${esc(fdate(p.date, {day: 'numeric', month: 'short'}))}</span></div><p class="prompt" style="font-size:16px;margin:8px 0">${esc(p.case_prompt)}</p>${p.case_approach ? `<details class="d"><summary>How to approach it</summary>${steps(p.case_approach)}</details>` : ''}${p.case_full_answer ? `<details class="d"><summary>Full answer</summary>${ans(p.case_full_answer)}</details>` : ''}${p.case_followups ? `<details class="d"><summary>Follow-ups</summary>${qa(p.case_followups)}</details>` : ''}${p.concept_name || p.lab_term ? `<p class="note" style="margin:8px 0 0">Also that day: ${esc([p.concept_name, (p.lab_term || '').split('|')[0]].filter(Boolean).join(' · '))}</p>` : ''}</div>`).join('')}</div></details>` : ''}
+</section>
 
   <section class="sec" id="ai" style="--acc:var(--ai)"><div class="sec-h"><div class="ico">🤖</div><h2>AI today</h2><p class="sub">One concept, plus the week's big stories</p></div>
   <div class="card tint"><p class="sub" style="text-transform:uppercase;letter-spacing:.06em">Concept of the day</p><p class="prompt">${esc(B.concept_name)}</p><p style="margin:0">${esc(B.concept_eli5)}</p>${flow(B.concept_flow)}

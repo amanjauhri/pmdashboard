@@ -74,12 +74,50 @@ def spends(rows):
         yield t
 
 
+ALIASES = [("uber", "Uber"), ("swiggy", "Swiggy"), ("instamart", "Instamart"), ("zomato", "Zomato"), ("blinkit", "Blinkit"),
+           ("zepto", "Zepto"), ("amazon", "Amazon"), ("amzn", "Amazon"), ("flipkart", "Flipkart"), ("myntra", "Myntra"),
+           ("districtdining", "District Dining"), ("district", "District"), ("bigbasket", "BigBasket"), ("irctc", "IRCTC"),
+           ("indianrailways", "Indian Railways"), ("ola", "Ola"), ("rapido", "Rapido"), ("netflix", "Netflix"),
+           ("spotify", "Spotify"), ("apple", "Apple"), ("google", "Google"), ("jio", "Jio"), ("airtel", "Airtel"),
+           ("urbancompany", "Urban Company"), ("bookmyshow", "BookMyShow"), ("makemytrip", "MakeMyTrip")]
+
+
+def tidy(name):
+    k = re.sub(r"[^a-z]", "", name.lower())
+    k = re.sub(r"^(ptm|pyu|razp|paytm|payu|cybs)", "", k)
+    for key, nice in ALIASES:
+        if key == "ola" and not k.startswith("ola"):
+            continue
+        if key in k:
+            return nice
+    return name
+
+
 def merchant(t):
     m = t.get("merchant_name")
     if m:
-        return m.strip().title() if (m.isupper() or m.islower()) else m.strip()
-    n = (t.get("narration") or "").split("/")
-    return (n[1].strip().title() if len(n) > 1 and n[1].strip() else "Other")
+        return tidy(m.strip().title() if (m.isupper() or m.islower()) else m.strip())
+    for seg in (t.get("narration") or "").split("/")[1:]:
+        seg = seg.strip()
+        if not seg or re.fullmatch(r"(CARD|UPI|NEFT|IMPS|POS|ACH|OUTGOING|INCOMING|Rs\.?)", seg, re.I) or re.fullmatch(r"[0-9a-fA-F]{10,}|[\d.,]+", seg):
+            continue
+        return tidy(seg.title())
+    return "Other"
+
+
+def group_recent(tx, n=6):
+    out, idx = [], {}
+    for t in tx:
+        key = (ist_day(t["date"]), merchant(t))
+        if key in idx:
+            r = idx[key]; r["amount"] += amt(t); r["n"] += 1
+        else:
+            r = {"day": key[0], "merchant": key[1], "category": cat_of(t), "amount": amt(t), "n": 1}
+            idx[key] = r; out.append(r)
+    for r in out:
+        if r["n"] > 1:
+            r["merchant"] += f" ×{r['n']}"
+    return out[:n]
 
 
 def cat_totals(rows):
@@ -200,7 +238,7 @@ def cards_block(cards, cur, today):
             "last_bill": float(pc.get("total_amount_due") or 0), "last_due": (pc.get("payment_due_date") or "")[:10],
             "last_paid_recorded": float(pc.get("amount_paid") or 0),
             "synced": synced, "stale_days": stale_days,
-            "txns": [{"day": ist_day(t["date"]), "merchant": merchant(t), "category": cat_of(t), "amount": amt(t)} for t in tx[:6]],
+            "txns": group_recent(tx),
             "n_txns": len(tx),
         })
     return out
@@ -283,6 +321,42 @@ def cmd_init(a):
     print(key.hex())
 
 
+def alerts(fin, pf, li, today):
+    out, stale = [], []
+    money = lambda v: "₹" + f"{round(v):,}"
+    for c in (fin.get("cards") or []):
+        nm = f"{c['name']} ••{c.get('last4') or ''}"
+        bill, due, paid = c.get("last_bill") or 0, c.get("last_due") or "", c.get("last_paid_recorded") or 0
+        left = bill - paid
+        if bill > 0 and due and left > 1:
+            d = dt.date.fromisoformat(due)
+            if d < today:
+                out.append({"tone": "bad", "text": f"{nm}: the {money(bill)} bill was due {d.strftime('%d %b')} and Fold shows {'no payment' if paid <= 0 else 'only ' + money(paid) + ' paid'}. If you've paid, Fold just hasn't recorded it. If not, pay it soon to avoid late fees and interest."})
+            elif (d - today).days <= 7:
+                out.append({"tone": "info", "text": f"{nm}: {money(left)} due {d.strftime('%d %b')} (in {(d - today).days} days)."})
+        if (c.get("stale_days") or 0) > 14:
+            stale.append(nm)
+    if stale:
+        out.append({"tone": "info", "text": f"{len(stale)} card{'s' if len(stale) > 1 else ''} ({', '.join(stale)}) haven't synced in Fold for over 2 weeks, so their numbers may be out of date. Re-link them in Fold if you still use them."})
+    if pf.get("stale"):
+        out.append({"tone": "bad", "text": "Kite's daily login had expired at refresh time, so portfolio numbers are from the last good snapshot. Log in to Kite to fix tomorrow's refresh."})
+    unread = [r for r in (li or []) if r.get("status") == "unreadable" and not r.get("shown_on")]
+    if unread:
+        out.append({"tone": "info", "text": f"{len(unread)} shared link{'s' if len(unread) > 1 else ''} couldn't be opened automatically. They're listed under LinkedIn reads; reshare them as full links or with a few words."})
+    return out
+
+
+PAST_KEYS = ["date", "case_type", "case_company", "case_difficulty", "case_prompt", "case_approach", "case_full_answer",
+             "case_followups", "case_tip", "concept_name", "concept_eli5", "lab_title", "lab_term"]
+
+
+def past_briefs(rows, today_brief):
+    cur = (today_brief or {}).get("date") or ""
+    keep = [r for r in (rows or []) if isinstance(r, dict) and r.get("date") and r["date"] != cur and r.get("case_prompt")]
+    keep.sort(key=lambda r: r["date"], reverse=True)
+    return [{k: r.get(k) for k in PAST_KEYS} for r in keep[:20]]
+
+
 def cmd_build(a):
     now = dt.datetime.now(IST)
     today = dt.date.fromisoformat(a.today) if a.today else now.date()
@@ -297,7 +371,9 @@ def cmd_build(a):
     data = {"name": a.name, "today": today.isoformat(), "generated_label": now.strftime("%d %b %Y, %I:%M %p IST"),
             "fin": fin, "pf": pf, "brief": brief, "news": rows_of(load(raw, "news.json")),
             "vc": json.load(open(os.path.join(HERE, "venture.json"))) if os.path.exists(os.path.join(HERE, "venture.json")) else None,
+            "past": past_briefs(load(raw, "briefs.json"), brief),
             "li": sorted([r for r in rows_of(load(raw, "linkedin.json")) if isinstance(r, dict)], key=lambda r: r.get("shown_on") or r.get("shared_at") or "", reverse=True)[:40]}
+    data["alerts"] = alerts(fin, pf, data["li"], today)
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
     iv = secrets.token_bytes(12)
