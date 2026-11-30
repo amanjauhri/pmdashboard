@@ -1077,6 +1077,8 @@ function initGym() {
         const L = o.food[it.date] = o.food[it.date] || [];
         if (!L.some((x) => x.id === it.id)) { L.push({id: it.id, t: +it.t || Date.now(), n: String(it.n), s: String(it.s || '1 serving'), q: +it.q || 1, k: +it.k || 0, p: +it.p || 0, c: +it.c || 0, f: +it.f || 0, m: MEALS.includes(it.m) ? it.m : 'Snacks'}); o.freq[it.n] = (o.freq[it.n] || 0) + 1; }
         if (it.custom && !o.custom.some((c) => c.n === it.n)) o.custom.push({n: String(it.n), s: '1 serving', k: +it.k || 0, p: 0, c: 0, f: 0});
+      } else if (it.type === 'del' && it.id) {
+        o.del[it.id] = +it.t || Date.now(); Object.keys(o.food).forEach((dd) => { o.food[dd] = o.food[dd].filter((x) => x.id !== it.id); if (!o.food[dd].length) delete o.food[dd]; });
       } else if (it.type === 'w' && it.date && +it.w > 30) {
         const key = 'w:' + it.date; if ((o.mt[key] || 0) < (+it.t || 0)) { o.w[it.date] = Math.round(+it.w * 10) / 10; o.mt[key] = +it.t; }
       }
