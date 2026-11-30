@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>PM Dashboard</title>
 <style>
-:root{--bg:#0f1117;--panel:#171a23;--line:#262b38;--fg:#e8eaf0;--muted:#9aa1b2;--fin:#14b8a6;--mkt:#6366f1;--case:#f59e0b;--ai:#ec4899;--lab:#0ea5e9;--li:#0a66c2;--brain:#a855f7;--vc:#10b981;--up:#22c55e;--down:#f43f5e;--serif:Georgia,"Times New Roman",serif}
+:root{--bg:#0f1117;--panel:#171a23;--line:#262b38;--fg:#e8eaf0;--muted:#9aa1b2;--fin:#14b8a6;--mkt:#6366f1;--case:#f59e0b;--ai:#ec4899;--lab:#0ea5e9;--li:#0a66c2;--brain:#a855f7;--vc:#10b981;--gym:#22c55e;--up:#22c55e;--down:#f43f5e;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column;gap:28px}
@@ -180,6 +180,88 @@ dl.ans dd{margin:0}
 .cn .t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:99px}
 .cn .t.positive{background:rgba(34,197,94,.15);color:var(--up)}.cn .t.mixed{background:rgba(234,179,8,.15);color:#eab308}.cn .t.negative{background:rgba(244,63,94,.15);color:var(--down)}
 .cn a{font-size:11px;color:var(--muted)}
+.gy-top{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.gy-top .kpi{padding:12px 14px}
+.gy-meter{position:relative;height:8px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,#0ea5e9 0 18%,#22c55e 18% 52%,#f59e0b 52% 76%,#f43f5e 76%)}
+.gy-meter i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--bg)}
+.gy-meter b{position:absolute;top:-4px;width:2px;height:16px;background:var(--fg);opacity:.55}
+.gy-two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.gy-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gy-week button{font:inherit;color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:11px;min-width:0}
+.gy-week button .e{font-size:17px;line-height:1.2}
+.gy-week button .n{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gy-week button.today{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel))}
+.gy-week button.sel{box-shadow:0 0 0 2px var(--acc)}
+.gy-week button.done .n{color:var(--up);font-weight:700}
+.gy-wh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gy-wh h3{font-family:var(--serif);font-weight:400;font-size:22px}
+.gy-ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gy-ex li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer;user-select:none}
+.gy-ex li .bx{width:22px;height:22px;border-radius:7px;border:2px solid color-mix(in srgb,var(--acc) 60%,var(--line));display:grid;place-items:center;font-size:13px;color:#fff}
+.gy-ex li.ok .bx{background:var(--acc);border-color:var(--acc)}
+.gy-ex li.ok .nm{text-decoration:line-through;color:var(--muted)}
+.gy-ex li .nm{font-size:13.5px;font-weight:600}
+.gy-ex li .tip{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.gy-ex li .sr{font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap;text-align:right}
+.gy-ex li.blk{cursor:default;background:none;padding:6px 2px 0;display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+.gy-btn{font:inherit;font-size:13px;color:var(--fg);background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:999px;padding:7px 14px;cursor:pointer}
+.gy-btn.pri{background:var(--acc);border-color:var(--acc);color:#04130b;font-weight:700}
+.gy-btn:disabled{opacity:.5;cursor:default}
+.gy-timer{font-variant-numeric:tabular-nums;font-weight:700}
+.gy-prog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gy-prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.gy-ring{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gy-ring svg{flex:0 0 auto}
+.gy-ring svg text{fill:var(--fg)}
+.gy-mac{flex:1;min-width:170px;display:flex;flex-direction:column;gap:8px}
+.gy-mac .bar{grid-template-columns:62px 1fr auto}
+.gy-search{position:relative}
+.gy-inrow{display:flex;gap:8px}
+.gy-in{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.gy-in:focus{outline:none;border-color:var(--acc)}
+.gy-mic{flex:0 0 auto;width:46px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:color-mix(in srgb,var(--acc) 14%,var(--panel));color:var(--fg);font-size:19px;cursor:pointer}
+.gy-mic.on{background:var(--down);border-color:var(--down);animation:gyp 1.2s infinite}
+@keyframes gyp{50%{box-shadow:0 0 0 6px rgba(244,63,94,.25)}}
+.gy-sug{position:absolute;left:0;right:54px;top:calc(100% + 4px);z-index:30;list-style:none;margin:0;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);max-height:280px;overflow:auto}
+.gy-sug li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.gy-sug li:hover,.gy-sug li.act{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.gy-sug li span{color:var(--muted);font-size:12px;white-space:nowrap}
+.gy-pend{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--panel));border:1px dashed color-mix(in srgb,var(--acc) 45%,var(--line))}
+.gy-pi{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:13px}
+.gy-pi .q{display:flex;align-items:center;gap:4px}
+.gy-pi .q button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);cursor:pointer;font:inherit}
+.gy-pi .q b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.gy-pi .k{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:62px;text-align:right}
+.gy-pi.miss{grid-template-columns:1fr 90px auto}
+.gy-pi.miss input{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+.gy-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gy-chips button{font:inherit;font-size:12px;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.gy-chips button:hover{border-color:var(--acc)}
+.gy-meal{display:flex;flex-direction:column;gap:4px}
+.gy-meal .mh{display:flex;justify-content:space-between;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin-top:4px}
+.gy-meal .fi{display:grid;grid-template-columns:1fr auto 22px;gap:8px;align-items:center;font-size:13px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03)}
+.gy-meal .fi span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;white-space:nowrap}
+.gy-meal .fi button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0}
+.gy-meal .fi button:hover{color:var(--down)}
+.gy-days{display:flex;align-items:flex-end;gap:6px;height:90px}
+.gy-days div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);height:100%;justify-content:flex-end}
+.gy-days div i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:var(--acc);min-height:2px}
+.gy-days div i.over{background:var(--down)}
+.gy-days div i.none{background:rgba(255,255,255,.08)}
+.gy-wform{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gy-wform input{font:inherit;font-size:14px;width:90px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.gy-plan{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.gy-plan .pd{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.gy-plan .pd.rest{opacity:.75}
+.gy-plan .pd b{font-size:13px}
+.gy-plan .pd .t{font-size:11px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.gy-plan .pd ul{margin:2px 0 0;padding-left:16px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:1px}
+.gy-set{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.gy-set label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.gy-set input,.gy-set select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.gy-rules{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px;line-height:1.5}
+.gy-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--acc);font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s}
+@media (max-width:640px){.gy-top .kpi:last-child:nth-child(odd){grid-column:1/-1}.gy-week button{padding:7px 0;font-size:10px}.gy-week button .e{font-size:15px}.gy-sug{right:0}}
 </style>
 </head>
 <body>
@@ -336,7 +418,7 @@ function render(D) {
   <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
   ${glance(D)}
   ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
-  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a></nav>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a><a href="#gym" style="--acc:var(--gym)">🏋️ Gym</a></nav>
 
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
@@ -396,12 +478,16 @@ function render(D) {
   <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: recall cards, memory palace, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
+  <section class="sec" id="gym" style="--acc:var(--gym)"><div class="sec-h"><div class="ico">🏋️</div><h2>Gym</h2><p class="sub">Lean and fit: today's workout, calories and weight trend</p></div>
+  <div id="gym-root" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
   </div>`;
   const hs = document.getElementById('hs'); if (hs) hs.addEventListener('change', () => { document.getElementById('hb').innerHTML = holdingsRows(h, hs.value); });
   document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
   initBrain(D);
   initVC(D.vc, D.today);
+  initGym();
 }
 function initVC(V, todayIso) {
   const root = document.getElementById('vc-root');
@@ -559,6 +645,333 @@ function initBrain(D) {
   tabs.innerHTML = DR.map((d) => `<button type="button">${d[0]}</button>`).join('');
   tabs.querySelectorAll('button').forEach((b, k) => { b.onclick = () => pick(k); });
   stats(); pick(0);
+}
+function initGym() {
+  const root = document.getElementById('gym-root');
+  if (!root) return;
+  const KEY = 'pmd_gym';
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { return {}; } };
+  let S = load();
+  S.set = Object.assign({age: 29, height: 179, start: 85, goal: 77}, S.set || {});
+  S.w = S.w || {}; S.food = S.food || {}; S.wk = S.wk || {}; S.custom = S.custom || []; S.freq = S.freq || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+  const istToday = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const dow = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
+  const fmtD = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
+  const r50 = (x) => Math.round(x / 50) * 50;
+  const toast = (msg) => { const t = document.createElement('div'); t.className = 'gy-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 350); }, 1800); };
+  const TODAY = istToday();
+  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null;
+
+  // ---------- weekly plan (Mon=1 … Sun=0) ----------
+  const PLAN = {
+    1: {e: '😴', n: 'Rest', title: 'Rest day', mins: 0, burn: 0, rest: true, note: 'Full rest. Aim for 8,000 steps and 10 minutes of easy stretching. Sleep 7.5 hours or more: this is when fat loss and muscle repair actually happen.', ex: []},
+    2: {e: '🏃', n: 'Cardio', title: 'Cardio + core', mins: 60, burn: 550, note: 'Low-key weekday session. Keep the intervals honest; you should be breathing hard on the runs.', ex: [
+      ['Warm-up', 'Brisk walk on treadmill + leg swings, arm circles', '5 min'],
+      ['Treadmill intervals', '1 min run at 10–12 km/h, 1 min walk at 5.5 km/h', '10 rounds'],
+      ['Elliptical', 'Steady, moderate resistance, can talk in short sentences', '10 min'],
+      ['Jump rope', '45 s skipping, 15 s rest', '8 rounds'],
+      ['Core circuit', 'Plank 45 s · dead bug 12/side · bicycle crunch 20 · Russian twist 20', '3 rounds'],
+      ['Cool-down', 'Slow incline walk, then calf and hip-flexor stretch', '5 min']]},
+    3: {e: '🏋️', n: 'Shoulders', title: 'Shoulders + abs', mins: 60, burn: 350, note: 'Wide, capped shoulders make the waist look slimmer. Controlled reps, last 2 reps should be hard.', ex: [
+      ['Warm-up', 'Rower 5 min + band pull-aparts', '2×15'],
+      ['Seated dumbbell shoulder press', 'Elbows slightly forward, don’t lock out hard', '4×8–10'],
+      ['Lateral raises', 'Lead with elbows, slow 2 s lowering', '4×12–15'],
+      ['Rear-delt fly (cable or dumbbell)', 'Squeeze shoulder blades lightly', '3×15'],
+      ['Face pulls', 'Pull rope to forehead, thumbs back', '3×15'],
+      ['Dumbbell shrugs', 'Pause 1 s at the top', '3×12'],
+      ['Hanging knee raises', 'No swinging, curl the pelvis up', '3×12'],
+      ['Incline walk finisher', '12% incline at 5 km/h', '10 min']]},
+    4: {e: '🦵', n: 'Legs', title: 'Legs', mins: 60, burn: 400, note: 'Legs are the biggest muscles, so this day burns the most and lifts your metabolism for hours after.', ex: [
+      ['Warm-up', 'Bike 5 min + 15 bodyweight squats', '5 min'],
+      ['Back squat (or goblet squat)', 'Hips below knees if mobility allows, brace your core', '4×8'],
+      ['Romanian deadlift', 'Soft knees, push hips back, feel the hamstrings', '3×10'],
+      ['Leg press', 'Full range, don’t lock knees', '3×12'],
+      ['Walking lunges', 'Long steps, upright chest', '3×10/leg'],
+      ['Lying leg curl', 'Slow lowering', '3×12'],
+      ['Standing calf raise', 'Pause at the top and bottom', '4×15'],
+      ['Bike sprints', '20 s all-out, 40 s easy', '5 rounds']]},
+    5: {e: '🚶', n: 'Recovery', title: 'Active recovery', mins: 30, burn: 150, rest: true, note: 'Gym off. A 30-minute walk and 15 minutes of mobility keep you fresh for the heavy weekend.', ex: [
+      ['Walk', 'Easy pace, outdoors if you can', '30 min'],
+      ['Mobility flow', 'Cat-cow, 90/90 hips, thoracic rotations, couch stretch', '15 min'],
+      ['Foam roll', 'Quads, upper back, calves', '5 min']]},
+    6: {e: '💪', n: 'Chest', title: 'Chest + triceps + HIIT', mins: 90, burn: 550, note: 'Heavy day. Add 2.5 kg to bench when you hit the top of the rep range on all sets.', ex: [
+      ['Warm-up', 'Rower 5 min + push-ups', '2×12'],
+      ['Barbell bench press', 'Shoulder blades pinned, bar to lower chest', '4×6–8'],
+      ['Incline dumbbell press', '30° bench, upper chest focus', '4×8–10'],
+      ['Cable fly (high to low)', 'Hug a big tree, squeeze 1 s', '3×12–15'],
+      ['Chest dips', 'Lean slightly forward; use assist if needed', '3×8–10'],
+      ['Rope pushdown', 'Elbows pinned to your sides', '3×12'],
+      ['Overhead cable extension', 'Full stretch behind the head', '3×12'],
+      ['HIIT finisher on rower or bike', '30 s hard, 30 s easy', '10 rounds'],
+      ['Plank', 'Squeeze glutes, straight line', '3×45 s']]},
+    0: {e: '💪', n: 'Back', title: 'Back + biceps + zone-2 cardio', mins: 90, burn: 550, note: 'A wide back gives the V-shape. Pull with your elbows, not your hands.', ex: [
+      ['Warm-up', 'Rower 5 min + scapular pull-ups', '2×10'],
+      ['Deadlift (or trap-bar deadlift)', 'Flat back, push the floor away', '4×5'],
+      ['Pull-ups (assisted if needed)', 'Chest to bar, full hang at the bottom', '4×6–10'],
+      ['Lat pulldown', 'Wide grip, bar to upper chest', '3×10–12'],
+      ['Seated cable row', 'Chest tall, pull to belly button', '3×10–12'],
+      ['One-arm dumbbell row', 'Elbow to hip', '3×10/side'],
+      ['EZ-bar curl', 'No swinging, slow lowering', '3×10'],
+      ['Hammer curl', 'Builds forearms and arm thickness', '3×12'],
+      ['Zone-2 cardio', 'Incline walk or elliptical, nose-breathing pace', '20 min']]}
+  };
+  const ORDER = [1, 2, 3, 4, 5, 6, 0];
+  const isTrain = (d) => !PLAN[d].rest;
+
+  // ---------- food database (typical Indian servings) ----------
+  // [name, serving, kcal, protein, carbs, fat, aliases, grams-per-serving]
+  const FOODS = [
+    ['Roti / chapati', '1 medium', 100, 3, 18, 1.5, 'roti chapati chapatti phulka fulka'], ['Roti with ghee', '1 medium', 135, 3, 18, 5.5, 'ghee roti chapati'],
+    ['Paratha (plain)', '1', 200, 4, 28, 8, 'paratha parantha'], ['Aloo paratha', '1', 290, 6, 40, 11, 'aloo paratha potato'], ['Paneer paratha', '1', 320, 12, 34, 14, 'paneer paratha'],
+    ['Thepla', '1', 120, 3, 16, 5, 'thepla'], ['Puri', '1', 100, 1.5, 12, 5, 'puri poori'], ['Bhatura', '1', 300, 6, 40, 13, 'bhatura bhature'],
+    ['Naan', '1', 260, 8, 45, 5, 'naan nan'], ['Butter naan', '1', 320, 8, 45, 11, 'butter naan'],
+    ['Rice (cooked)', '1 bowl, 150 g', 195, 4, 43, 0.5, 'rice chawal steamed white plain', 150], ['Brown rice', '1 bowl, 150 g', 175, 4, 36, 1.5, 'brown rice', 150], ['Jeera rice', '1 bowl', 240, 4, 44, 5, 'jeera rice'],
+    ['Chicken biryani', '1 plate', 600, 28, 70, 22, 'chicken biryani biriyani'], ['Veg biryani', '1 plate', 480, 10, 72, 16, 'veg biryani pulao pulav'],
+    ['Khichdi', '1 bowl', 250, 9, 40, 6, 'khichdi khichri'], ['Fried rice', '1 plate', 450, 10, 65, 15, 'fried rice'], ['Quinoa (cooked)', '1 bowl', 220, 8, 39, 3.5, 'quinoa'],
+    ['Dal tadka', '1 bowl', 180, 9, 24, 5, 'dal daal dhal tadka yellow moong toor arhar'], ['Dal makhani', '1 bowl', 300, 11, 28, 16, 'dal makhani makhni black'],
+    ['Rajma', '1 bowl', 220, 11, 32, 5, 'rajma kidney beans'], ['Chole', '1 bowl', 260, 11, 36, 8, 'chole chana chickpea masala'], ['Sambar', '1 bowl', 140, 6, 20, 4, 'sambar sambhar'], ['Kadhi', '1 bowl', 180, 6, 14, 11, 'kadhi kadi'],
+    ['Paneer (raw)', '100 g', 265, 18, 1.2, 21, 'paneer cottage cheese', 100], ['Low-fat paneer', '100 g', 180, 20, 4, 9, 'low fat paneer', 100],
+    ['Paneer bhurji', '1 bowl', 330, 18, 8, 25, 'paneer bhurji'], ['Paneer butter masala', '1 bowl', 400, 14, 14, 32, 'paneer butter masala makhani shahi'], ['Palak paneer', '1 bowl', 290, 14, 10, 21, 'palak paneer spinach'],
+    ['Paneer tikka', '6 pieces', 300, 18, 8, 22, 'paneer tikka'], ['Tofu', '100 g', 145, 15, 3, 8, 'tofu', 100], ['Soya chunks (dry)', '50 g', 170, 26, 16, 0.3, 'soya chunks nuggets', 50],
+    ['Mixed veg sabzi', '1 bowl', 150, 4, 15, 8, 'mix veg sabzi sabji vegetable'], ['Aloo gobi', '1 bowl', 190, 4, 22, 10, 'aloo gobi cauliflower'], ['Bhindi', '1 bowl', 160, 3, 14, 10, 'bhindi okra ladyfinger'], ['Aloo sabzi', '1 bowl', 200, 3, 26, 10, 'aloo sabzi potato'],
+    ['Boiled egg', '1 egg', 75, 6.3, 0.6, 5, 'egg eggs boiled anda ande'], ['Egg white', '1 egg', 17, 3.6, 0.2, 0, 'egg white whites'],
+    ['Omelette (2 eggs)', '1', 200, 13, 2, 15, 'omelette omelet'], ['Egg bhurji (2 eggs)', '1 bowl', 220, 13, 4, 17, 'egg bhurji scrambled'], ['Egg curry (2 eggs)', '1 bowl', 280, 14, 8, 21, 'egg curry anda'],
+    ['Chicken breast (grilled)', '100 g', 165, 31, 0, 3.6, 'chicken breast grilled boiled', 100], ['Chicken curry', '1 bowl', 300, 26, 8, 18, 'chicken curry masala'],
+    ['Butter chicken', '1 bowl', 450, 28, 12, 32, 'butter chicken murgh makhani'], ['Tandoori chicken', '2 pieces', 260, 30, 4, 13, 'tandoori chicken leg'], ['Chicken tikka', '6 pieces', 230, 35, 4, 8, 'chicken tikka kebab'],
+    ['Chicken shawarma roll', '1', 450, 25, 45, 18, 'shawarma chicken roll wrap kathi'], ['Chicken salad', '1 bowl', 300, 30, 12, 14, 'chicken salad'], ['Chicken sandwich', '1', 350, 24, 35, 12, 'chicken sandwich sub subway'],
+    ['Keema', '1 bowl', 380, 24, 8, 28, 'keema mince'], ['Mutton curry', '1 bowl', 420, 28, 8, 30, 'mutton curry goat lamb'], ['Fish curry', '1 bowl', 250, 24, 8, 13, 'fish curry'], ['Fish fry', '1 piece', 220, 20, 8, 12, 'fish fry fried'], ['Prawns', '100 g', 100, 21, 0, 1.5, 'prawns shrimp', 100],
+    ['Poha', '1 plate', 270, 6, 45, 8, 'poha pohe'], ['Upma', '1 plate', 250, 6, 38, 8, 'upma'], ['Idli', '1', 60, 2, 12, 0.4, 'idli idly'], ['Dosa (plain)', '1', 170, 4, 28, 5, 'dosa plain sada'], ['Masala dosa', '1', 350, 7, 48, 14, 'masala dosa'],
+    ['Uttapam', '1', 210, 6, 34, 6, 'uttapam uthappam'], ['Medu vada', '1', 140, 4, 14, 8, 'vada wada medu'], ['Besan chilla', '1', 150, 7, 18, 6, 'besan chilla cheela'], ['Moong dal chilla', '1', 130, 8, 16, 4, 'moong chilla cheela'], ['Appam', '1', 120, 2, 22, 2, 'appam'],
+    ['Oats with milk', '1 bowl', 300, 12, 45, 8, 'oats oatmeal porridge'], ['Muesli with milk', '1 bowl', 320, 11, 50, 8, 'muesli granola'], ['Cornflakes with milk', '1 bowl', 250, 8, 45, 4, 'cornflakes cereal'],
+    ['Bread slice', '1 slice', 70, 3, 12, 1, 'bread slice toast brown white'], ['Toast with butter', '2 slices', 220, 5, 26, 10, 'butter toast'], ['Peanut butter', '1 tbsp', 95, 4, 3, 8, 'peanut butter pb'], ['Veg sandwich (grilled)', '1', 300, 9, 40, 12, 'veg sandwich grilled'],
+    ['Banana', '1 medium', 105, 1.3, 27, 0.4, 'banana kela'], ['Apple', '1 medium', 95, 0.5, 25, 0.3, 'apple'], ['Orange', '1', 62, 1.2, 15, 0.2, 'orange santra'], ['Papaya', '1 bowl', 60, 0.7, 15, 0.2, 'papaya'],
+    ['Mango', '1', 200, 2.8, 50, 1.3, 'mango aam'], ['Grapes', '1 bowl, 100 g', 69, 0.7, 18, 0.2, 'grapes'], ['Watermelon', '1 bowl', 46, 0.9, 11, 0.2, 'watermelon'], ['Guava', '1', 68, 2.6, 14, 1, 'guava amrood'], ['Dates', '2', 130, 1, 34, 0, 'dates khajur'],
+    ['Almonds', '10', 70, 2.6, 2.5, 6, 'almonds badam'], ['Walnuts', '5 halves', 65, 1.5, 1.4, 6.5, 'walnuts akhrot'], ['Cashews', '10', 90, 3, 5, 7, 'cashew kaju'], ['Peanuts', '30 g', 170, 7.5, 5, 14, 'peanuts moongphali groundnut', 30],
+    ['Roasted chana', '30 g', 110, 6, 18, 2, 'roasted chana chickpeas', 30], ['Makhana (roasted)', '1 cup', 110, 3, 20, 1.5, 'makhana fox nuts lotus seeds'], ['Sprouts salad', '1 bowl', 120, 8, 18, 1.5, 'sprouts moong salad'],
+    ['Green salad', '1 bowl', 50, 2, 10, 0.3, 'salad cucumber tomato kachumber'], ['Sweet potato', '1 medium', 115, 2, 27, 0.2, 'sweet potato shakarkand'], ['Avocado', 'half', 120, 1.5, 6, 11, 'avocado'], ['Hummus', '2 tbsp', 70, 2, 4, 5, 'hummus'],
+    ['Milk (toned)', '1 glass, 250 ml', 145, 8, 12, 7.5, 'milk doodh toned'], ['Milk (full cream)', '1 glass, 250 ml', 180, 8, 12, 11, 'full cream milk'], ['Milk (skimmed)', '1 glass, 250 ml', 85, 8, 12, 0.5, 'skim skimmed milk'],
+    ['Curd / dahi', '1 bowl, 150 g', 90, 5, 7, 5, 'curd dahi yogurt yoghurt'], ['Curd rice', '1 bowl', 280, 7, 45, 8, 'curd rice'], ['Greek yogurt', '100 g', 75, 9, 4, 2.5, 'greek yogurt hung curd', 100], ['Buttermilk / chaas', '1 glass', 40, 2, 4, 1.5, 'buttermilk chaas chaach'],
+    ['Sweet lassi', '1 glass', 250, 8, 38, 7, 'lassi sweet'], ['Whey protein', '1 scoop', 120, 24, 3, 1.5, 'whey protein shake scoop'], ['Protein bar', '1', 200, 20, 20, 7, 'protein bar'],
+    ['Chai with sugar', '1 cup', 90, 3, 12, 3, 'chai tea'], ['Coffee with milk', '1 cup', 90, 3, 12, 3, 'coffee latte cappuccino'], ['Black coffee', '1 cup', 5, 0, 0, 0, 'black coffee americano espresso'], ['Green tea', '1 cup', 2, 0, 0, 0, 'green tea'],
+    ['Cold coffee', '1 glass', 220, 7, 32, 7, 'cold coffee'], ['Fresh juice', '1 glass', 110, 2, 26, 0.5, 'juice orange fresh'], ['Coconut water', '1', 45, 1.7, 9, 0.5, 'coconut water nariyal'], ['Soft drink', '1 can, 330 ml', 140, 0, 35, 0, 'coke pepsi soda cola soft drink thums'],
+    ['Beer', '1 pint, 500 ml', 215, 2, 17, 0, 'beer pint'], ['Whisky', '1 peg, 60 ml', 140, 0, 0, 0, 'whisky whiskey peg rum vodka gin'], ['Wine', '1 glass', 125, 0, 4, 0, 'wine'],
+    ['Samosa', '1', 260, 4, 30, 14, 'samosa'], ['Vada pav', '1', 300, 6, 40, 13, 'vada pav vadapav'], ['Pav bhaji', '1 plate', 550, 12, 70, 24, 'pav bhaji'], ['Pani puri', '6 pieces', 200, 4, 30, 7, 'pani puri golgappa'],
+    ['Bhel puri', '1 plate', 280, 6, 40, 10, 'bhel puri'], ['Dhokla', '4 pieces', 160, 6, 24, 4, 'dhokla'], ['Pakora', '5 pieces', 250, 5, 20, 17, 'pakora pakoda bhajiya'], ['Maggi', '1 pack', 350, 8, 50, 13, 'maggi noodles instant'],
+    ['Pizza', '1 slice', 280, 12, 32, 11, 'pizza slice'], ['Veg burger', '1', 400, 11, 50, 17, 'veg burger'], ['Chicken burger', '1', 450, 22, 42, 20, 'chicken burger'], ['French fries', '1 medium', 330, 4, 43, 16, 'fries french chips'],
+    ['Veg momos (steamed)', '6 pieces', 250, 8, 40, 6, 'veg momos momo'], ['Chicken momos (steamed)', '6 pieces', 300, 16, 36, 10, 'chicken momos momo'], ['Hakka noodles', '1 plate', 450, 10, 65, 16, 'hakka noodles chowmein'],
+    ['Paneer wrap', '1', 450, 18, 45, 20, 'paneer wrap roll'], ['Veg thali', '1 full', 800, 22, 110, 28, 'thali veg meal'],
+    ['Gulab jamun', '1', 150, 2, 25, 6, 'gulab jamun'], ['Rasgulla', '1', 120, 2, 25, 1, 'rasgulla rasagola'], ['Jalebi', '2 pieces', 300, 2, 50, 11, 'jalebi'], ['Kheer', '1 bowl', 250, 7, 38, 8, 'kheer payasam'],
+    ['Ice cream', '1 scoop', 140, 2.5, 17, 7, 'ice cream'], ['Dark chocolate', '2 squares', 110, 1.5, 9, 8, 'dark chocolate'], ['Peanut chikki', '1 piece', 120, 3, 15, 6, 'chikki'],
+    ['Ghee', '1 tsp', 45, 0, 0, 5, 'ghee'], ['Butter', '1 tsp', 36, 0, 0, 4, 'butter makhan'], ['Cooking oil', '1 tsp', 40, 0, 0, 4.5, 'oil'], ['Sugar', '1 tsp', 16, 0, 4, 0, 'sugar cheeni']
+  ].map((f) => ({n: f[0], s: f[1], k: f[2], p: f[3], c: f[4], f: f[5], a: (f[0] + ' ' + (f[6] || '')).toLowerCase(), g: f[7] || 0}));
+  const allFoods = () => FOODS.concat(S.custom.map((c) => Object.assign({a: c.n.toLowerCase(), g: 0}, c)));
+
+  // ---------- targets ----------
+  const latestW = () => { const ks = Object.keys(S.w).sort(); return ks.length ? S.w[ks[ks.length - 1]] : S.set.start; };
+  const targets = (d) => {
+    const w = latestW(), st = S.set;
+    const bmr = 10 * w + 6.25 * st.height - 5 * st.age + 5;
+    const maint = bmr * 1.55;
+    const train = r50(maint - 450), rest = r50(maint - 750);
+    const kcal = isTrain(d) ? train : rest;
+    const p = Math.round(st.goal * 2 / 5) * 5, f = Math.round(kcal * 0.25 / 9), c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
+    return {kcal, p, c, f, train, rest, maint: Math.round(maint), bmr: Math.round(bmr)};
+  };
+  const sumDay = (iso) => (S.food[iso] || []).reduce((a, x) => ({k: a.k + x.k * x.q, p: a.p + x.p * x.q, c: a.c + x.c * x.q, f: a.f + x.f * x.q}), {k: 0, p: 0, c: 0, f: 0});
+
+  // ---------- natural-language parser ----------
+  const NUM = {a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, chaar: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5, adha: 0.5, aadha: 0.5, couple: 2};
+  const FILL = new Set('i ate had have having for my breakfast lunch dinner snack snacks of some the bowl bowls katori plate plates glass glasses cup cups mug piece pieces pcs slice slices scoop scoops serving servings small medium large big full also then today just ml tbsp tsp spoon spoons'.split(' '));
+  const sing = (t) => t.length > 3 && /[^s]s$/.test(t) ? t.slice(0, -1) : t;
+  const toks = (s) => s.toLowerCase().replace(/[^a-z0-9./ ]/g, ' ').split(/\s+/).filter(Boolean);
+  const score = (q, f) => {
+    if (!q.length) return 0;
+    const at = f.a.split(/\s+/), set = new Set(at.concat(at.map(sing)));
+    let hit = 0; q.forEach((t) => { if (set.has(t) || set.has(sing(t)) || at.some((x) => x.length > 3 && t.length > 3 && (x.startsWith(t) || t.startsWith(x)))) hit++; });
+    let s = hit / q.length;
+    if (f.n.toLowerCase().startsWith(q.join(' '))) s += 0.3;
+    const nt = toks(f.n).filter((x) => /[a-z]/.test(x)), qs = new Set(q.concat(q.map(sing)));
+    return s - nt.filter((x) => !qs.has(x) && !qs.has(sing(x))).length * 0.06;
+  };
+  const best = (q) => { let b = null, bs = 0; allFoods().forEach((f) => { const s = score(q, f); if (s > bs) { bs = s; b = f; } }); return bs >= 0.5 ? b : null; };
+  const parse = (text) => text.toLowerCase().split(/\s*(?:,|;|\band\b|\bwith\b|\bplus\b|\baur\b|&|\+|\n)\s*/).map((chunk) => {
+    let q = null, grams = 0; const words = [];
+    toks(chunk).forEach((t, i, arr) => {
+      const m = t.match(/^(\d+(?:\.\d+)?)(g|gm|gms|gram|grams)?$/);
+      if (m && q === null && !grams) { if (m[2] || /^(g|gm|gms|gram|grams)$/.test(arr[i + 1] || '')) grams = +m[1]; else q = +m[1]; return; }
+      if (/^(g|gm|gms|gram|grams)$/.test(t)) return;
+      if (/^\d+\/\d+$/.test(t) && q === null) { const [a, b] = t.split('/'); q = +a / +b; return; }
+      if (NUM[t] !== undefined && q === null) { q = NUM[t]; return; }
+      if (NUM[t] !== undefined) return;
+      if (!FILL.has(t)) words.push(t);
+    });
+    if (!words.length) return null;
+    const f = best(words);
+    if (f && grams && f.g) q = grams / f.g;
+    return {raw: words.join(' '), f, q: Math.max(0.25, Math.round((q || 1) * 4) / 4)};
+  }).filter(Boolean);
+  const suggest = (text) => {
+    const last = text.split(/,|\band\b|\bwith\b|\+/).pop().trim();
+    const q = toks(last).filter((t) => !FILL.has(t) && !/^\d/.test(t) && NUM[t] === undefined);
+    if (!q.length) return [];
+    return allFoods().map((f) => [score(q, f), f]).filter((x) => x[0] >= 0.5).sort((a, b) => b[0] - a[0]).slice(0, 7).map((x) => x[1]);
+  };
+  const mealNow = () => { const hr = +new Date().toLocaleString('en-GB', {hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata'}); return hr < 11 ? 'Breakfast' : hr < 16 ? 'Lunch' : hr < 19 ? 'Snacks' : 'Dinner'; };
+  const MEALS = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+
+  // ---------- drawing helpers ----------
+  const ring = (val, max, label) => {
+    const R = 54, C = 2 * Math.PI * R, pct = max ? Math.min(val / max, 1) : 0, over = val > max;
+    return `<svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="${Math.round(val)} of ${max} calories"><circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="${over ? 'var(--down)' : 'var(--acc)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 70 70)"/><text x="70" y="66" text-anchor="middle" style="font-size:24px;font-family:var(--serif)">${Math.round(Math.abs(max - val))}</text><text x="70" y="86" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${label}</text></svg>`;
+  };
+  const mbar = (nm, v, t, col) => `<div class="bar"><span>${nm}</span><div class="track"><div class="fill" style="width:${Math.min(100, t ? v / t * 100 : 0)}%;background:${col}"></div></div><span class="kn" style="margin:0">${Math.round(v)}/${t} g</span></div>`;
+  const wChart = () => {
+    const pts = Object.keys(S.w).sort().slice(-60).map((k) => [k, S.w[k]]);
+    if (pts.length < 2) return `<p class="note">Log your weight 2–3 times a week (same time, after waking up) and your trend line appears here.</p>`;
+    const W = 520, H = 150, pad = 26, vals = pts.map((p) => p[1]).concat([S.set.goal]);
+    const lo = Math.floor(Math.min(...vals) - 1), hi = Math.ceil(Math.max(...vals) + 1);
+    const x = (i) => pad + i * (W - pad - 8) / (pts.length - 1), y = (v) => 8 + (hi - v) * (H - 30) / (hi - lo);
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weight trend"><line x1="${pad}" x2="${W - 8}" y1="${y(S.set.goal)}" y2="${y(S.set.goal)}" stroke="var(--up)" stroke-dasharray="5 4" opacity=".7"/><text x="${W - 10}" y="${y(S.set.goal) - 5}" text-anchor="end">goal ${S.set.goal} kg</text><text x="2" y="${y(hi) + 4}">${hi}</text><text x="2" y="${y(lo) + 4}">${lo}</text><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[1])}" r="3" fill="var(--acc)"><title>${p[0]}: ${p[1]} kg</title></circle>`).join('')}<text x="${pad}" y="${H - 4}">${fmtD(pts[0][0])}</text><text x="${W - 8}" y="${H - 4}" text-anchor="end">${fmtD(pts[pts.length - 1][0])}</text></svg>`;
+  };
+
+  // ---------- main draw ----------
+  function draw() {
+    const st = S.set, w = latestW(), bmi = w / Math.pow(st.height / 100, 2), gBmi = st.goal / Math.pow(st.height / 100, 2);
+    const T = targets(dow(TODAY)), weeks = Math.max(0, (w - st.goal) / 0.5), eta = addDays(TODAY, Math.round(weeks * 7));
+    const lo = Math.round(18.5 * Math.pow(st.height / 100, 2)), hi = Math.round(24.9 * Math.pow(st.height / 100, 2));
+    const pos = (b) => Math.max(0, Math.min(100, (b - 16) / (35 - 16) * 100));
+    const monday = addDays(TODAY, -((dow(TODAY) + 6) % 7));
+    const weekDone = ORDER.filter((d, i) => isTrain(d) && (S.wk[addDays(monday, i)] || {}).fin).length;
+    root.innerHTML = `
+    <div class="gy-top">
+      <div class="kpi"><p class="kl">Weight now</p><p class="kv">${w.toFixed(1)} kg</p><p class="kn">${w > st.start ? '+' : ''}${(w - st.start).toFixed(1)} kg since start (${st.start} kg)</p></div>
+      <div class="kpi"><p class="kl">BMI</p><p class="kv">${bmi.toFixed(1)}</p><div class="gy-meter" title="Under 18.5 · Healthy 18.5–24.9 · Over 25–29.9 · Obese 30+"><b style="left:${pos(gBmi)}%"></b><i style="left:calc(${pos(bmi)}% - 2px)"></i></div><p class="kn">${bmi >= 25 ? 'Slightly above the healthy range' : 'In the healthy range'} · goal ${gBmi.toFixed(1)}</p></div>
+      <div class="kpi"><p class="kl">Goal weight</p><p class="kv">${st.goal} kg</p><p class="kn">${w > st.goal ? `${(w - st.goal).toFixed(1)} kg to go · about ${fmtD(eta)}` : 'Goal reached: switch to maintenance'}</p></div>
+      <div class="kpi"><p class="kl">Today's target</p><p class="kv">${T.kcal.toLocaleString('en-IN')} kcal</p><p class="kn">${T.p} g protein · ${isTrain(dow(TODAY)) ? 'training day' : 'rest day'}</p></div>
+      <div class="kpi"><p class="kl">This week</p><p class="kv">${weekDone}/5</p><p class="kn">gym sessions done</p></div>
+    </div>
+    <div class="gy-two">
+      <div class="card tint" id="gy-wo"></div>
+      <div class="card tint" id="gy-cal"></div>
+    </div>
+    <div class="gy-two">
+      <div class="card"><div class="row" style="justify-content:space-between"><h3>Weight trend</h3><form class="gy-wform" id="gy-wf"><input id="gy-wi" type="number" step="0.1" min="40" max="200" inputmode="decimal" placeholder="${w.toFixed(1)}" aria-label="Today's weight in kg"><button class="gy-btn pri">Log kg</button></form></div>${wChart()}<p class="note">Healthy weight for ${st.height} cm is ${lo}–${hi} kg (BMI 18.5–24.9). ${st.goal} kg keeps you muscular but lean. Losing about 0.5 kg a week keeps your muscle while the fat comes off.</p></div>
+      <div class="card"><h3>Calories, last 7 days</h3><div class="gy-days" id="gy-7"></div><p class="note" id="gy-7n"></p></div>
+    </div>
+    <details class="d"><summary>📅 Weekly timetable</summary><div class="gy-plan">${ORDER.map((d) => { const P = PLAN[d]; return `<div class="pd ${P.rest ? 'rest' : ''}"><span class="t">${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d]}${P.mins ? ` · ${P.mins} min` : ''}</span><b>${P.e} ${h(P.title)}</b>${P.ex.length ? `<ul>${P.ex.map((x) => `<li>${h(x[0])} <span style="opacity:.8">${h(x[2])}</span></li>`).join('')}</ul>` : `<p class="note">${h(P.note)}</p>`}</div>`; }).join('')}</div></details>
+    <details class="d"><summary>🍽️ How the numbers work</summary><ul class="gy-rules">
+      <li><b>Your body burns about ${T.maint.toLocaleString('en-IN')} kcal a day</b> with 5 gym sessions and a desk job (Mifflin–St Jeor formula: ${T.bmr.toLocaleString('en-IN')} kcal at rest × 1.55).</li>
+      <li><b>Eat ${T.train.toLocaleString('en-IN')} kcal on gym days and ${T.rest.toLocaleString('en-IN')} on rest days.</b> That's roughly a 500 kcal daily gap, which works out to about 0.5 kg of fat a week.</li>
+      <li><b>Protein ${T.p} g every day</b> (2 g per kg of goal weight) protects muscle while you lose fat. Spread it as 30–40 g across 4 meals: eggs, paneer, chicken, dal, curd, whey.</li>
+      <li><b>The jawline comes from body fat, not face exercises.</b> It usually shows at around 12–14% body fat. Cutting salt, alcohol and late-night junk also shrinks face puffiness within days.</li>
+      <li><b>BMI doesn't know muscle from fat.</b> Track your waist at the navel every 2 weeks too: if the waist drops while the weight stays flat, you're still winning.</li>
+      <li>If your weight doesn't move for 2 weeks in a row, cut 150 kcal or add 2,000 daily steps.</li></ul>
+      <div class="gy-set" style="margin-top:12px"><label>Age<input type="number" id="gy-age" value="${st.age}"></label><label>Height (cm)<input type="number" id="gy-ht" value="${st.height}"></label><label>Start weight (kg)<input type="number" step="0.1" id="gy-sw" value="${st.start}"></label><label>Goal weight (kg)<input type="number" step="0.5" id="gy-gw" value="${st.goal}"></label></div>
+      <div class="row" style="margin-top:10px"><button class="gy-btn" id="gy-save">Save settings</button><button class="gy-btn" id="gy-exp">Download backup</button><label class="gy-btn" style="cursor:pointer">Restore backup<input type="file" id="gy-imp" accept="application/json" hidden></label></div>
+      <p class="note" style="margin-top:6px">Your food, workouts and weight are saved in this browser on this device.</p></details>`;
+    drawWorkout(); drawCal(); draw7();
+    document.getElementById('gy-wf').onsubmit = (e) => { e.preventDefault(); const v = parseFloat(document.getElementById('gy-wi').value); if (!(v > 30 && v < 250)) return toast('Enter your weight in kg'); S.w[TODAY] = Math.round(v * 10) / 10; save(); draw(); toast('Weight saved'); };
+    document.getElementById('gy-save').onclick = () => { const n = (id) => parseFloat(document.getElementById(id).value); const v = {age: n('gy-age'), height: n('gy-ht'), start: n('gy-sw'), goal: n('gy-gw')}; if (Object.values(v).some((x) => !(x > 0))) return toast('Check the numbers'); S.set = v; save(); draw(); toast('Settings saved'); };
+    document.getElementById('gy-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: 'application/json'})); a.download = `gym-backup-${TODAY}.json`; a.click(); };
+    document.getElementById('gy-imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const o = JSON.parse(t); if (!o || typeof o !== 'object' || !o.set) throw 0; S = o; save(); location.hash = '#gym'; draw(); toast('Backup restored'); } catch (_) { toast('That file is not a gym backup'); } }); };
+  }
+
+  function drawWorkout() {
+    const el = document.getElementById('gy-wo'), monday = addDays(TODAY, -((dow(TODAY) + 6) % 7));
+    const dayIso = addDays(monday, ORDER.indexOf(planDow)), P = PLAN[planDow], rec = S.wk[dayIso] || {done: []}, done = new Set(rec.done || []);
+    const items = P.ex.length, pct = items ? done.size / items * 100 : 0, isToday = planDow === dow(TODAY), future = dayIso > TODAY;
+    el.innerHTML = `<div class="gy-week">${ORDER.map((d, i) => { const iso = addDays(monday, i), r = S.wk[iso] || {}; return `<button type="button" data-d="${d}" class="${d === dow(TODAY) ? 'today' : ''} ${d === planDow ? 'sel' : ''} ${r.fin ? 'done' : ''}" aria-label="${PLAN[d].title}"><span>${'SMTWTFS'[d]}</span><span class="e">${r.fin ? '✅' : PLAN[d].e}</span><span class="n">${PLAN[d].n}</span></button>`; }).join('')}</div>
+      <div class="gy-wh"><h3>${P.e} ${h(P.title)}</h3><span class="pill">${isToday ? 'Today' : fmtD(dayIso)}${P.mins ? ` · ${P.mins} min` : ''}${P.burn ? ` · ~${P.burn} kcal` : ''}</span></div>
+      <p class="note">${h(P.note)}</p>
+      ${items ? `<div class="gy-prog"><i style="width:${pct}%"></i></div><ul class="gy-ex">${P.ex.map((x, i) => `<li data-i="${i}" class="${done.has(i) ? 'ok' : ''}" role="checkbox" aria-checked="${done.has(i)}" tabindex="0"><span class="bx">${done.has(i) ? '✓' : ''}</span><span class="nm">${h(x[0])}<span class="tip">${h(x[1])}</span></span><span class="sr">${h(x[2])}</span></li>`).join('')}</ul>
+      <div class="row"><button class="gy-btn" id="gy-rest" type="button">⏱ Rest 90 s</button>${rec.fin ? `<span class="pill">✅ Done${rec.at ? ' at ' + h(rec.at) : ''}</span>` : `<button class="gy-btn pri" id="gy-fin" type="button" ${future ? 'disabled' : ''}>Finish workout</button>`}</div>` : ''}`;
+    el.querySelectorAll('.gy-week button').forEach((b) => { b.onclick = () => { planDow = +b.dataset.d; drawWorkout(); }; });
+    el.querySelectorAll('.gy-ex li[data-i]').forEach((li) => {
+      const tog = () => { if (future) return toast('This session is later in the week'); const i = +li.dataset.i; done.has(i) ? done.delete(i) : done.add(i); rec.done = [...done]; if (done.size === items && !rec.fin) { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); toast('Workout complete 💪'); } S.wk[dayIso] = rec; save(); draw(); };
+      li.onclick = tog; li.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tog(); } };
+    });
+    const fin = document.getElementById('gy-fin'); if (fin) fin.onclick = () => { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); S.wk[dayIso] = rec; save(); draw(); toast('Logged. Nice work 💪'); };
+    const rb = document.getElementById('gy-rest');
+    if (rb) rb.onclick = () => { clearInterval(timer); let t = 90; rb.innerHTML = `⏱ <span class="gy-timer">${t}</span> s · tap to stop`; rb.onclick = () => { clearInterval(timer); drawWorkout(); };
+      timer = setInterval(() => { t--; const s = rb.querySelector('.gy-timer'); if (s) s.textContent = t; if (t <= 0) { clearInterval(timer); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) {} toast('Rest over: next set'); drawWorkout(); } }, 1000); };
+  }
+
+  function drawCal() {
+    const el = document.getElementById('gy-cal'), T = targets(dow(viewDay)), tot = sumDay(viewDay), list = S.food[viewDay] || [];
+    const left = T.kcal - tot.k, isT = viewDay === TODAY;
+    const top = Object.entries(S.freq).sort((a, b) => b[1] - a[1]).map((x) => allFoods().find((f) => f.n === x[0])).filter(Boolean).slice(0, 8);
+    const chips = (top.length >= 4 ? top : ['Boiled egg', 'Roti / chapati', 'Dal tadka', 'Rice (cooked)', 'Chicken breast (grilled)', 'Whey protein', 'Curd / dahi', 'Banana'].map((n) => FOODS.find((f) => f.n === n)));
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Calorie tracker</h3><div class="row"><button class="gy-btn" id="gy-prev" type="button" aria-label="Previous day">◀</button><span class="pill">${isT ? 'Today' : fmtD(viewDay)}</span><button class="gy-btn" id="gy-next" type="button" aria-label="Next day" ${isT ? 'disabled' : ''}>▶</button></div></div>
+      <div class="gy-ring">${ring(tot.k, T.kcal, left >= 0 ? 'kcal left' : 'kcal over')}<div class="gy-mac"><p class="kn" style="margin:0">${Math.round(tot.k).toLocaleString('en-IN')} eaten of ${T.kcal.toLocaleString('en-IN')} kcal</p>${mbar('Protein', tot.p, T.p, 'linear-gradient(90deg,#22c55e,#86efac)')}${mbar('Carbs', tot.c, T.c, 'linear-gradient(90deg,#f59e0b,#fcd34d)')}${mbar('Fat', tot.f, T.f, 'linear-gradient(90deg,#ec4899,#f9a8d4)')}</div></div>
+      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" placeholder="e.g. 2 roti, dal and a bowl of curd" autocomplete="off" aria-label="What did you eat?"><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
+      <div class="gy-chips">${chips.map((f) => `<button type="button" data-n="${h(f.n)}">+ ${h(f.n)}</button>`).join('')}</div>
+      <div id="gy-pend"></div>
+      <div class="gy-meal">${list.length ? MEALS.map((m) => { const L = list.map((x, i) => [x, i]).filter((p) => p[0].m === m); if (!L.length) return ''; const mk = L.reduce((a, p) => a + p[0].k * p[0].q, 0); return `<div class="mh"><span>${m}</span><span>${Math.round(mk)} kcal</span></div>${L.map(([x, i]) => `<div class="fi"><div>${h(x.n)} <span>× ${x.q} (${h(x.s)})</span></div><span>${Math.round(x.k * x.q)} kcal · ${Math.round(x.p * x.q)} g P</span><button type="button" data-del="${i}" aria-label="Remove ${h(x.n)}">✕</button></div>`).join('')}`; }).join('') : `<p class="note">Nothing logged ${isT ? 'yet today' : 'on this day'}. Type or tap 🎙️ and say something like “two eggs, one toast and black coffee”.</p>`}</div>`;
+    drawPending();
+    const q = document.getElementById('gy-q'), sug = document.getElementById('gy-sug');
+    let act = -1, cur = [];
+    const showSug = () => { cur = suggest(q.value); act = -1; sug.hidden = !cur.length; sug.innerHTML = cur.map((f, i) => `<li data-i="${i}"><b style="font-weight:500">${h(f.n)}</b><span>${h(f.s)} · ${f.k} kcal</span></li>`).join(''); sug.querySelectorAll('li').forEach((li) => { li.onmousedown = (e) => { e.preventDefault(); pickSug(+li.dataset.i); }; }); };
+    const pickSug = (i) => { const f = cur[i]; if (!f) return; const parts = q.value.split(/(,|\band\b|\bwith\b|\+)/); const last = parts.pop(); const pq = parse(last)[0]; pending.push({raw: f.n, f, q: pq && pq.q ? pq.q : 1}); q.value = parts.join('').replace(/(,|\band\b|\bwith\b|\+)\s*$/, '').trim(); sug.hidden = true; drawPending(); q.focus(); };
+    q.oninput = showSug;
+    q.onkeydown = (e) => {
+      if (e.key === 'ArrowDown' && cur.length) { e.preventDefault(); act = (act + 1) % cur.length; } else if (e.key === 'ArrowUp' && cur.length) { e.preventDefault(); act = (act - 1 + cur.length) % cur.length; }
+      else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0) return pickSug(act); if (q.value.trim()) { pending = pending.concat(parse(q.value)); q.value = ''; sug.hidden = true; drawPending(); } return; }
+      else if (e.key === 'Escape') { sug.hidden = true; return; } else return;
+      sug.querySelectorAll('li').forEach((li, i) => li.classList.toggle('act', i === act));
+    };
+    q.onblur = () => setTimeout(() => { sug.hidden = true; }, 150);
+    el.querySelectorAll('.gy-chips button').forEach((b) => { b.onclick = () => { const f = allFoods().find((x) => x.n === b.dataset.n); if (f) { pending.push({raw: f.n, f, q: 1}); drawPending(); } }; });
+    el.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { S.food[viewDay].splice(+b.dataset.del, 1); save(); draw(); }; });
+    document.getElementById('gy-prev').onclick = () => { viewDay = addDays(viewDay, -1); pending = []; drawCal(); };
+    document.getElementById('gy-next').onclick = () => { if (viewDay < TODAY) { viewDay = addDays(viewDay, 1); pending = []; drawCal(); } };
+    const mic = document.getElementById('gy-mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    mic.onclick = () => {
+      if (!SR) { q.focus(); return toast('Voice isn’t available in this browser. Use the mic on your keyboard instead.'); }
+      const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.maxAlternatives = 1; let finalT = '';
+      mic.classList.add('on'); q.placeholder = 'Listening… say what you ate';
+      rec.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) finalT = t; } q.value = t; };
+      rec.onerror = (e) => { mic.classList.remove('on'); q.placeholder = 'e.g. 2 roti, dal and a bowl of curd'; if (e.error === 'not-allowed') toast('Allow microphone access to log by voice'); };
+      rec.onend = () => { mic.classList.remove('on'); q.placeholder = 'e.g. 2 roti, dal and a bowl of curd'; const t = (finalT || q.value).trim(); if (t) { pending = pending.concat(parse(t)); q.value = ''; drawPending(); } };
+      try { rec.start(); } catch (_) { mic.classList.remove('on'); }
+    };
+  }
+
+  function drawPending() {
+    const box = document.getElementById('gy-pend'); if (!box) return;
+    if (!pending.length) { box.innerHTML = ''; return; }
+    const meal = mealNow(), tk = pending.reduce((a, x) => a + (x.f ? x.f.k * x.q : (+x.k || 0)), 0);
+    box.innerHTML = `<div class="gy-pend"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Check and add · ${Math.round(tk)} kcal</b><select id="gy-meal" aria-label="Meal">${MEALS.map((m) => `<option ${m === meal ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+      ${pending.map((x, i) => x.f ? `<div class="gy-pi"><span>${h(x.f.n)} <span class="kn" style="display:inline">${h(x.f.s)}</span></span><span class="q"><button type="button" data-m="${i}" aria-label="Less">−</button><b>${x.q}</b><button type="button" data-p="${i}" aria-label="More">+</button></span><span class="k">${Math.round(x.f.k * x.q)} kcal</span></div>`
+        : `<div class="gy-pi miss"><span>“${h(x.raw)}” <span class="kn" style="display:inline">not in the list: enter kcal</span></span><input type="number" inputmode="numeric" data-k="${i}" placeholder="kcal" value="${x.k || ''}" aria-label="Calories for ${h(x.raw)}"><button type="button" class="gy-btn" data-x="${i}" aria-label="Remove">✕</button></div>`).join('')}
+      <div class="row"><button class="gy-btn pri" id="gy-add" type="button">Add to log</button><button class="gy-btn" id="gy-clr" type="button">Clear</button></div></div>`;
+    box.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { const x = pending[+b.dataset.m]; x.q = Math.max(0, x.q - (x.q > 1 ? 1 : 0.25)); if (!x.q) pending.splice(+b.dataset.m, 1); drawPending(); }; });
+    box.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { const x = pending[+b.dataset.p]; x.q = x.q < 1 ? x.q + 0.25 : x.q + 1; drawPending(); }; });
+    box.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { pending.splice(+b.dataset.x, 1); drawPending(); }; });
+    box.querySelectorAll('[data-k]').forEach((inp) => { inp.oninput = () => { pending[+inp.dataset.k].k = inp.value; }; });
+    document.getElementById('gy-clr').onclick = () => { pending = []; drawPending(); };
+    document.getElementById('gy-add').onclick = () => {
+      const m = document.getElementById('gy-meal').value, day = S.food[viewDay] = S.food[viewDay] || [];
+      for (const x of pending) {
+        if (x.f) { day.push({n: x.f.n, s: x.f.s, q: x.q, k: x.f.k, p: x.f.p, c: x.f.c, f: x.f.f, m}); S.freq[x.f.n] = (S.freq[x.f.n] || 0) + 1; }
+        else { const k = parseFloat(x.k); if (!(k > 0)) return toast(`Add calories for “${x.raw}” or remove it`); const name = x.raw.replace(/\b\w/g, (c) => c.toUpperCase()); const cf = {n: name, s: '1 serving', k, p: 0, c: 0, f: 0}; if (!S.custom.some((c) => c.n === name)) S.custom.push(cf); day.push(Object.assign({q: 1, m}, cf)); }
+      }
+      pending = []; save(); draw(); toast('Added to your log');
+    };
+  }
+
+  function draw7() {
+    const el = document.getElementById('gy-7'), days = Array.from({length: 7}, (_, i) => addDays(TODAY, i - 6));
+    const vals = days.map((d) => [d, sumDay(d).k, targets(dow(d)).kcal]), mx = Math.max(...vals.map((v) => Math.max(v[1], v[2])), 1);
+    el.innerHTML = vals.map(([d, k, t]) => `<div title="${fmtD(d)}: ${Math.round(k)} of ${t} kcal"><i class="${!k ? 'none' : k > t + 100 ? 'over' : ''}" style="height:${Math.max(3, k / mx * 72)}px"></i>${'SMTWTFS'[dow(d)]}</div>`).join('');
+    const logged = vals.filter((v) => v[1] > 0), avg = logged.length ? logged.reduce((a, v) => a + v[1], 0) / logged.length : 0;
+    document.getElementById('gy-7n').textContent = logged.length ? `Average ${Math.round(avg).toLocaleString('en-IN')} kcal on ${logged.length} logged day${logged.length > 1 ? 's' : ''}. Red bars are more than 100 kcal over target.` : 'Bars fill in as you log food. Green = on target, red = over.';
+  }
+
+  draw();
 }
 </script>
 </body>
