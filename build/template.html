@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="PM Dash">
+<meta name="theme-color" content="#0f1117">
+<link rel="apple-touch-icon" href="build/icon-180.png">
 <title>PM Dashboard</title>
 <style>
 :root{--bg:#0f1117;--panel:#171a23;--line:#262b38;--fg:#e8eaf0;--muted:#9aa1b2;--fin:#14b8a6;--mkt:#6366f1;--case:#f59e0b;--ai:#ec4899;--lab:#0ea5e9;--li:#0a66c2;--brain:#a855f7;--vc:#10b981;--gym:#22c55e;--up:#22c55e;--down:#f43f5e;--serif:Georgia,"Times New Roman",serif}
@@ -1094,6 +1100,16 @@ function initGym() {
     return {later, show};
   })();
   draw();
+  // Deep links for iPhone Shortcuts and home-screen icons: ?log=2 roti and dal · ?w=84.6 · #gym
+  try {
+    const u = new URL(location.href), lg = (u.searchParams.get('log') || '').trim(), wq = u.searchParams.get('w');
+    if (lg || wq || location.hash === '#gym') {
+      if (lg) { pending = parse(lg); drawPending(); if (!pending.length) toast('Could not find food in: ' + lg); }
+      if (wq) { const wi = document.getElementById('gy-wi'); if (wi) wi.value = parseFloat(String(wq).replace(',', '.')) || ''; }
+      if (lg || wq) { u.searchParams.delete('log'); u.searchParams.delete('w'); history.replaceState(null, '', u.pathname + (u.search || '') + '#gym'); }
+      setTimeout(() => { const el = document.getElementById(lg ? 'gy-pend' : wq ? 'gy-wf' : 'gym'); if (el) el.scrollIntoView({block: lg || wq ? 'center' : 'start'}); }, 60);
+    }
+  } catch (_) {}
 }
 </script>
 </body>
