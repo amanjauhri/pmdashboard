@@ -262,6 +262,7 @@ dl.ans dd{margin:0}
 .gy-rules{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px;line-height:1.5}
 .gy-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--acc);font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s}
 @media (max-width:640px){.gy-top .kpi:last-child:nth-child(odd){grid-column:1/-1}.gy-week button{padding:7px 0;font-size:10px}.gy-week button .e{font-size:15px}.gy-sug{right:0}}
+.gy-sync{font-size:12px;color:var(--muted);margin:-4px 0 0}.gy-sync.ok{color:var(--up)}.gy-sync.err{color:#f59e0b}
 </style>
 </head>
 <body>
@@ -279,7 +280,9 @@ dl.ans dd{margin:0}
 const PAYLOAD = /*__PAYLOAD__*/null;
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const ub64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
+let PMD_RAW = null;
 async function openWithKey(raw) {
+  PMD_RAW = raw;
   const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(PAYLOAD.iv)}, k, b64(PAYLOAD.ct));
   return JSON.parse(new TextDecoder().decode(pt));
@@ -654,8 +657,12 @@ function initGym() {
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { return {}; } };
   let S = load();
   S.set = Object.assign({age: 29, height: 179, start: 85, goal: 77}, S.set || {});
-  S.w = S.w || {}; S.food = S.food || {}; S.wk = S.wk || {}; S.custom = S.custom || []; S.freq = S.freq || {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const norm = (o) => { o.set = Object.assign({age: 29, height: 179, start: 85, goal: 77}, o.set || {}); o.w = o.w || {}; o.food = o.food || {}; o.wk = o.wk || {}; o.custom = o.custom || []; o.freq = o.freq || {}; o.mt = o.mt || {}; o.del = o.del || {};
+    Object.values(o.food).forEach((L) => L.forEach((x) => { if (!x.id) { x.id = uid(); x.t = x.t || 1; } })); return o; };
+  norm(S);
+  const touch = (k) => { S.mt[k] = Date.now(); };
+  const save = (push = true) => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} if (push) SYNC.later(); };
   const istToday = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const dow = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
@@ -846,7 +853,7 @@ function initGym() {
     const pos = (b) => Math.max(0, Math.min(100, (b - 16) / (35 - 16) * 100));
     const monday = addDays(TODAY, -((dow(TODAY) + 6) % 7));
     const weekDone = ORDER.filter((d, i) => isTrain(d) && (S.wk[addDays(monday, i)] || {}).fin).length;
-    root.innerHTML = `
+    root.innerHTML = `<div class="gy-sync" id="gy-sync"></div>
     <div class="gy-top">
       <div class="kpi"><p class="kl">Weight now</p><p class="kv">${w.toFixed(1)} kg</p><p class="kn">${w > st.start ? '+' : ''}${(w - st.start).toFixed(1)} kg since start (${st.start} kg)</p></div>
       <div class="kpi"><p class="kl">BMI</p><p class="kv">${bmi.toFixed(1)}</p><div class="gy-meter" title="Under 18.5 · Healthy 18.5–24.9 · Over 25–29.9 · Obese 30+"><b style="left:${pos(gBmi)}%"></b><i style="left:calc(${pos(bmi)}% - 2px)"></i></div><p class="kn">${bmi >= 25 ? 'Slightly above the healthy range' : 'In the healthy range'} · goal ${gBmi.toFixed(1)}</p></div>
@@ -873,11 +880,11 @@ function initGym() {
       <div class="gy-set" style="margin-top:12px"><label>Age<input type="number" id="gy-age" value="${st.age}"></label><label>Height (cm)<input type="number" id="gy-ht" value="${st.height}"></label><label>Start weight (kg)<input type="number" step="0.1" id="gy-sw" value="${st.start}"></label><label>Goal weight (kg)<input type="number" step="0.5" id="gy-gw" value="${st.goal}"></label></div>
       <div class="row" style="margin-top:10px"><button class="gy-btn" id="gy-save">Save settings</button><button class="gy-btn" id="gy-exp">Download backup</button><label class="gy-btn" style="cursor:pointer">Restore backup<input type="file" id="gy-imp" accept="application/json" hidden></label></div>
       <p class="note" style="margin-top:6px">Your food, workouts and weight are saved in this browser on this device.</p></details>`;
-    drawWorkout(); drawCal(); draw7();
-    document.getElementById('gy-wf').onsubmit = (e) => { e.preventDefault(); const v = parseFloat(document.getElementById('gy-wi').value); if (!(v > 30 && v < 250)) return toast('Enter your weight in kg'); S.w[TODAY] = Math.round(v * 10) / 10; save(); draw(); toast('Weight saved'); };
-    document.getElementById('gy-save').onclick = () => { const n = (id) => parseFloat(document.getElementById(id).value); const v = {age: n('gy-age'), height: n('gy-ht'), start: n('gy-sw'), goal: n('gy-gw')}; if (Object.values(v).some((x) => !(x > 0))) return toast('Check the numbers'); S.set = v; save(); draw(); toast('Settings saved'); };
+    drawWorkout(); drawCal(); draw7(); SYNC.show();
+    document.getElementById('gy-wf').onsubmit = (e) => { e.preventDefault(); const v = parseFloat(document.getElementById('gy-wi').value); if (!(v > 30 && v < 250)) return toast('Enter your weight in kg'); S.w[TODAY] = Math.round(v * 10) / 10; touch('w:' + TODAY); save(); draw(); toast('Weight saved'); };
+    document.getElementById('gy-save').onclick = () => { const n = (id) => parseFloat(document.getElementById(id).value); const v = {age: n('gy-age'), height: n('gy-ht'), start: n('gy-sw'), goal: n('gy-gw')}; if (Object.values(v).some((x) => !(x > 0))) return toast('Check the numbers'); S.set = v; touch('set'); save(); draw(); toast('Settings saved'); };
     document.getElementById('gy-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: 'application/json'})); a.download = `gym-backup-${TODAY}.json`; a.click(); };
-    document.getElementById('gy-imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const o = JSON.parse(t); if (!o || typeof o !== 'object' || !o.set) throw 0; S = o; save(); location.hash = '#gym'; draw(); toast('Backup restored'); } catch (_) { toast('That file is not a gym backup'); } }); };
+    document.getElementById('gy-imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const o = JSON.parse(t); if (!o || typeof o !== 'object' || !o.set) throw 0; S = norm(o); Object.keys(S.w).forEach((k) => touch('w:' + k)); Object.keys(S.wk).forEach((k) => touch('wk:' + k)); touch('set'); save(); location.hash = '#gym'; draw(); toast('Backup restored'); } catch (_) { toast('That file is not a gym backup'); } }); };
   }
 
   function drawWorkout() {
@@ -891,10 +898,10 @@ function initGym() {
       <div class="row"><button class="gy-btn" id="gy-rest" type="button">⏱ Rest 90 s</button>${rec.fin ? `<span class="pill">✅ Done${rec.at ? ' at ' + h(rec.at) : ''}</span>` : `<button class="gy-btn pri" id="gy-fin" type="button" ${future ? 'disabled' : ''}>Finish workout</button>`}</div>` : ''}`;
     el.querySelectorAll('.gy-week button').forEach((b) => { b.onclick = () => { planDow = +b.dataset.d; drawWorkout(); }; });
     el.querySelectorAll('.gy-ex li[data-i]').forEach((li) => {
-      const tog = () => { if (future) return toast('This session is later in the week'); const i = +li.dataset.i; done.has(i) ? done.delete(i) : done.add(i); rec.done = [...done]; if (done.size === items && !rec.fin) { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); toast('Workout complete 💪'); } S.wk[dayIso] = rec; save(); draw(); };
+      const tog = () => { if (future) return toast('This session is later in the week'); const i = +li.dataset.i; done.has(i) ? done.delete(i) : done.add(i); rec.done = [...done]; if (done.size === items && !rec.fin) { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); toast('Workout complete 💪'); } S.wk[dayIso] = rec; touch('wk:' + dayIso); save(); draw(); };
       li.onclick = tog; li.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tog(); } };
     });
-    const fin = document.getElementById('gy-fin'); if (fin) fin.onclick = () => { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); S.wk[dayIso] = rec; save(); draw(); toast('Logged. Nice work 💪'); };
+    const fin = document.getElementById('gy-fin'); if (fin) fin.onclick = () => { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); S.wk[dayIso] = rec; touch('wk:' + dayIso); save(); draw(); toast('Logged. Nice work 💪'); };
     const rb = document.getElementById('gy-rest');
     if (rb) rb.onclick = () => { clearInterval(timer); let t = 90; rb.innerHTML = `⏱ <span class="gy-timer">${t}</span> s · tap to stop`; rb.onclick = () => { clearInterval(timer); drawWorkout(); };
       timer = setInterval(() => { t--; const s = rb.querySelector('.gy-timer'); if (s) s.textContent = t; if (t <= 0) { clearInterval(timer); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) {} toast('Rest over: next set'); drawWorkout(); } }, 1000); };
@@ -925,7 +932,7 @@ function initGym() {
     };
     q.onblur = () => setTimeout(() => { sug.hidden = true; }, 150);
     el.querySelectorAll('.gy-chips button').forEach((b) => { b.onclick = () => { const f = allFoods().find((x) => x.n === b.dataset.n); if (f) { pending.push({raw: f.n, f, q: 1}); drawPending(); } }; });
-    el.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { S.food[viewDay].splice(+b.dataset.del, 1); save(); draw(); }; });
+    el.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { const gone = S.food[viewDay].splice(+b.dataset.del, 1)[0]; if (gone && gone.id) S.del[gone.id] = Date.now(); save(); draw(); }; });
     document.getElementById('gy-prev').onclick = () => { viewDay = addDays(viewDay, -1); pending = []; drawCal(); };
     document.getElementById('gy-next').onclick = () => { if (viewDay < TODAY) { viewDay = addDays(viewDay, 1); pending = []; drawCal(); } };
     const mic = document.getElementById('gy-mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -956,8 +963,8 @@ function initGym() {
     document.getElementById('gy-add').onclick = () => {
       const m = document.getElementById('gy-meal').value, day = S.food[viewDay] = S.food[viewDay] || [];
       for (const x of pending) {
-        if (x.f) { day.push({n: x.f.n, s: x.f.s, q: x.q, k: x.f.k, p: x.f.p, c: x.f.c, f: x.f.f, m}); S.freq[x.f.n] = (S.freq[x.f.n] || 0) + 1; }
-        else { const k = parseFloat(x.k); if (!(k > 0)) return toast(`Add calories for “${x.raw}” or remove it`); const name = x.raw.replace(/\b\w/g, (c) => c.toUpperCase()); const cf = {n: name, s: '1 serving', k, p: 0, c: 0, f: 0}; if (!S.custom.some((c) => c.n === name)) S.custom.push(cf); day.push(Object.assign({q: 1, m}, cf)); }
+        if (x.f) { day.push({id: uid(), t: Date.now(), n: x.f.n, s: x.f.s, q: x.q, k: x.f.k, p: x.f.p, c: x.f.c, f: x.f.f, m}); S.freq[x.f.n] = (S.freq[x.f.n] || 0) + 1; }
+        else { const k = parseFloat(x.k); if (!(k > 0)) return toast(`Add calories for “${x.raw}” or remove it`); const name = x.raw.replace(/\b\w/g, (c) => c.toUpperCase()); const cf = {n: name, s: '1 serving', k, p: 0, c: 0, f: 0}; if (!S.custom.some((c) => c.n === name)) S.custom.push(cf); day.push(Object.assign({id: uid(), t: Date.now(), q: 1, m}, cf)); }
       }
       pending = []; save(); draw(); toast('Added to your log');
     };
@@ -971,6 +978,70 @@ function initGym() {
     document.getElementById('gy-7n').textContent = logged.length ? `Average ${Math.round(avg).toLocaleString('en-IN')} kcal on ${logged.length} logged day${logged.length > 1 ? 's' : ''}. Red bars are more than 100 kcal over target.` : 'Bars fill in as you log food. Green = on target, red = over.';
   }
 
+
+  // ---------- cross-device sync (end-to-end encrypted, stored in Supabase) ----------
+  function merge(a, b) {
+    const o = norm(JSON.parse(JSON.stringify(a))), r = norm(JSON.parse(JSON.stringify(b)));
+    const newer = (k) => (r.mt[k] || 0) > (o.mt[k] || 0);
+    if (newer('set')) { o.set = r.set; o.mt.set = r.mt.set; }
+    ['w', 'wk'].forEach((m) => Object.keys(r[m]).forEach((d) => { const k = m + ':' + d; if (!(d in o[m]) || newer(k)) { o[m][d] = r[m][d]; if (r.mt[k]) o.mt[k] = r.mt[k]; } }));
+    Object.assign(o.del, r.del);
+    const days = new Set(Object.keys(o.food).concat(Object.keys(r.food)));
+    days.forEach((d) => { const seen = new Map(); (o.food[d] || []).concat(r.food[d] || []).forEach((x) => { if (!o.del[x.id] && !seen.has(x.id)) seen.set(x.id, x); }); const L = [...seen.values()].sort((x, y) => (x.t || 0) - (y.t || 0)); if (L.length) o.food[d] = L; else delete o.food[d]; });
+    r.custom.forEach((c) => { if (!o.custom.some((x) => x.n === c.n)) o.custom.push(c); });
+    Object.keys(r.freq).forEach((k) => { o.freq[k] = Math.max(o.freq[k] || 0, r.freq[k]); });
+    return o;
+  }
+  const SYNC = (() => {
+    let cfg = null, ck = null, st = 'off', at = null, t = null, busy = false, again = false;
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const ready = (async () => {
+      try {
+        if (typeof GYM_CFG === 'undefined' || !PMD_RAW) return;
+        const k = await crypto.subtle.importKey('raw', PMD_RAW, 'AES-GCM', false, ['encrypt', 'decrypt']);
+        cfg = JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(GYM_CFG.iv)}, k, b64(GYM_CFG.ct)))); ck = k; st = 'idle';
+      } catch (_) { cfg = null; }
+    })();
+    const H = () => ({apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'x-gym-key': cfg.row, 'Content-Type': 'application/json'});
+    const api = (q, opt = {}) => fetch(`${cfg.url}/rest/v1/gym_sync${q}`, Object.assign({headers: Object.assign(H(), opt.headers || {})}, opt, {headers: Object.assign(H(), opt.headers || {})})).then(async (res) => { if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 120)); const tx = await res.text(); return tx ? JSON.parse(tx) : null; });
+    const seal = async (o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, ck, enc.encode(JSON.stringify(o))); return JSON.stringify({iv: ub64(iv), ct: ub64(ct)}); };
+    const open = async (s) => { const j = JSON.parse(s); return JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(j.iv)}, ck, b64(j.ct)))); };
+    const fetchRow = async () => { const rows = await api(`?id=eq.${encodeURIComponent(cfg.row)}&select=blob,ver`); return rows && rows[0] ? {ver: rows[0].ver, data: await open(rows[0].blob)} : null; };
+    const apply = (o) => { const before = JSON.stringify(S); S = norm(o); if (JSON.stringify(S) !== before) { save(false); const a = document.activeElement; if (pending.length || (a && root.contains(a) && a.tagName === 'INPUT')) { dirty = true; } else draw(); } };
+    let dirty = false;
+    root.addEventListener('focusout', () => setTimeout(() => { if (dirty && !pending.length && !(document.activeElement && root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { dirty = false; draw(); } }, 300));
+    const run = async (push) => {
+      await ready; if (!cfg) return;
+      if (busy) { again = again || push; return; } busy = true; st = 'busy'; show();
+      try {
+        for (let tries = 0; tries < 4; tries++) {
+          const row = await fetchRow();
+          const merged = row ? merge(S, row.data) : S;
+          apply(merged);
+          if (!push && row && JSON.stringify(norm(JSON.parse(JSON.stringify(row.data)))) === JSON.stringify(S)) break;
+          const blob = await seal(S);
+          if (!row) { try { await api('', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({id: cfg.row, blob, ver: 1})}); break; } catch (e) { if (!/^409/.test(e.message)) throw e; continue; } }
+          const upd = await api(`?id=eq.${encodeURIComponent(cfg.row)}&ver=eq.${row.ver}`, {method: 'PATCH', headers: {Prefer: 'return=representation'}, body: JSON.stringify({blob, ver: row.ver + 1, updated_at: new Date().toISOString()})});
+          if (upd && upd.length) break;
+        }
+        st = 'ok'; at = new Date();
+      } catch (e) { st = 'err'; console.warn('gym sync', e); }
+      busy = false; show();
+      if (again) { again = false; run(true); }
+    };
+    function show() {
+      const el = document.getElementById('gy-sync'); if (!el) return;
+      const tm = at ? at.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}) : '';
+      el.className = 'gy-sync ' + st;
+      el.textContent = !cfg ? (st === 'off' ? '💾 Saved on this device' : '') : st === 'busy' ? '☁️ Syncing…' : st === 'ok' ? `☁️ Synced across your devices · ${tm}` : st === 'err' ? '⚠️ Offline: saved on this device, will sync when you are back online' : '☁️ Connecting…';
+    }
+    const later = () => { clearTimeout(t); t = setTimeout(() => run(true), 1200); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') run(false); });
+    window.addEventListener('online', () => run(true));
+    setInterval(() => { if (document.visibilityState === 'visible') run(false); }, 60000);
+    ready.then(() => { show(); run(false); });
+    return {later, show};
+  })();
   draw();
 }
 </script>
