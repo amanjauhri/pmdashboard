@@ -281,6 +281,7 @@ const PAYLOAD = /*__PAYLOAD__*/null;
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const ub64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
 let PMD_RAW = null;
+const GYM_CFG = {"iv": "n3YAWqhzMkUycT0H", "ct": "vERxd0KHGpo7gdMZwSZQMZst+WoKmpFq582IYZnCV8mJGjfrF7L6QuJj6vZc7jURVHDPy9Z4tonMAJBnYm8QC1e/wVQK+XS6pnHOdp8usBdZhrAFVamim3QxJeo7f38tQHaEQYAvqaTFqhC+MMnRxI0VQdVJo6b6BJJ4ra0FVPdmQcBUZnTcSSwieGcIDRHUdHFEi3riOL16R7v5iRFHQsDtBJAIBJOdR5I+x3ngvfUyqcL1RnF72q54DUPXhjjRfiIed26/fPPr+QRiOBYz3hnHRDoS30YPMEn5ttYt1PoPN9MPm1dzjA7bd5RFnbREY74p9aE9seQOZylVBDO4lveHSafifjUiQr8o8368g95JFx3ZYV6TCoXP6z3OnS+aWSxPz0k+tmGcJduC+IenLUbS8BrWRA7pO3V3de9mqjMyd41ko5BYpn2Y7xQA"};
 async function openWithKey(raw) {
   PMD_RAW = raw;
   const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -1002,11 +1003,10 @@ function initGym() {
         cfg = JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(GYM_CFG.iv)}, k, b64(GYM_CFG.ct)))); ck = k; st = 'idle';
       } catch (_) { cfg = null; }
     })();
-    const H = () => ({apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'x-gym-key': cfg.row, 'Content-Type': 'application/json'});
-    const api = (q, opt = {}) => fetch(`${cfg.url}/rest/v1/gym_sync${q}`, Object.assign({headers: Object.assign(H(), opt.headers || {})}, opt, {headers: Object.assign(H(), opt.headers || {})})).then(async (res) => { if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 120)); const tx = await res.text(); return tx ? JSON.parse(tx) : null; });
+    const rpc = (fn, args) => fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json'}, body: JSON.stringify(args)}).then(async (res) => { if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 120)); return res.json(); });
     const seal = async (o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, ck, enc.encode(JSON.stringify(o))); return JSON.stringify({iv: ub64(iv), ct: ub64(ct)}); };
     const open = async (s) => { const j = JSON.parse(s); return JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(j.iv)}, ck, b64(j.ct)))); };
-    const fetchRow = async () => { const rows = await api(`?id=eq.${encodeURIComponent(cfg.row)}&select=blob,ver`); return rows && rows[0] ? {ver: rows[0].ver, data: await open(rows[0].blob)} : null; };
+    const fetchRow = async () => { const rows = await rpc('gym_get', {k: cfg.row}); return rows && rows[0] ? {ver: rows[0].ver, data: await open(rows[0].blob)} : null; };
     const apply = (o) => { const before = JSON.stringify(S); S = norm(o); if (JSON.stringify(S) !== before) { save(false); const a = document.activeElement; if (pending.length || (a && root.contains(a) && a.tagName === 'INPUT')) { dirty = true; } else draw(); } };
     let dirty = false;
     root.addEventListener('focusout', () => setTimeout(() => { if (dirty && !pending.length && !(document.activeElement && root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { dirty = false; draw(); } }, 300));
@@ -1020,9 +1020,8 @@ function initGym() {
           apply(merged);
           if (!push && row && JSON.stringify(norm(JSON.parse(JSON.stringify(row.data)))) === JSON.stringify(S)) break;
           const blob = await seal(S);
-          if (!row) { try { await api('', {method: 'POST', headers: {Prefer: 'return=minimal'}, body: JSON.stringify({id: cfg.row, blob, ver: 1})}); break; } catch (e) { if (!/^409/.test(e.message)) throw e; continue; } }
-          const upd = await api(`?id=eq.${encodeURIComponent(cfg.row)}&ver=eq.${row.ver}`, {method: 'PATCH', headers: {Prefer: 'return=representation'}, body: JSON.stringify({blob, ver: row.ver + 1, updated_at: new Date().toISOString()})});
-          if (upd && upd.length) break;
+          const nv = await rpc('gym_put', {k: cfg.row, b: blob, v: row ? row.ver : 0});
+          if (nv > 0) break;
         }
         st = 'ok'; at = new Date();
       } catch (e) { st = 'err'; console.warn('gym sync', e); }
