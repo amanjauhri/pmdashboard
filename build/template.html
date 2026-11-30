@@ -835,7 +835,7 @@ function initGym() {
     ['Roasted chana', '30 g', 110, 6, 18, 2, 'roasted chana chickpeas', 30], ['Makhana (roasted)', '1 cup', 110, 3, 20, 1.5, 'makhana fox nuts lotus seeds'], ['Sprouts salad', '1 bowl', 120, 8, 18, 1.5, 'sprouts moong salad'],
     ['Green salad', '1 bowl', 50, 2, 10, 0.3, 'salad cucumber tomato kachumber'], ['Sweet potato', '1 medium', 115, 2, 27, 0.2, 'sweet potato shakarkand'], ['Avocado', 'half', 120, 1.5, 6, 11, 'avocado'], ['Hummus', '2 tbsp', 70, 2, 4, 5, 'hummus'],
     ['Milk (toned)', '1 glass, 250 ml', 145, 8, 12, 7.5, 'milk doodh toned'], ['Milk (full cream)', '1 glass, 250 ml', 180, 8, 12, 11, 'full cream milk'], ['Milk (skimmed)', '1 glass, 250 ml', 85, 8, 12, 0.5, 'skim skimmed milk'],
-    ['Curd / dahi', '1 bowl, 150 g', 90, 5, 7, 5, 'curd dahi yogurt yoghurt'], ['Curd rice', '1 bowl', 280, 7, 45, 8, 'curd rice'], ['Greek yogurt', '100 g', 75, 9, 4, 2.5, 'greek yogurt hung curd', 100], ['Buttermilk / chaas', '1 glass', 40, 2, 4, 1.5, 'buttermilk chaas chaach'],
+    ['Curd / dahi', '1 bowl, 150 g', 90, 5, 7, 5, 'curd dahi yogurt yoghurt'], ['Curd rice', '1 bowl', 280, 7, 45, 8, 'curd rice'], ['Greek yogurt', '100 g', 75, 9, 4, 2.5, 'greek yogurt hung curd', 100], ['Buttermilk / chaas', '1 glass', 40, 2, 4, 1.5, 'buttermilk chaas chaach'], ['Raita', '1 bowl', 80, 3, 6, 4, 'raita'],
     ['Sweet lassi', '1 glass', 250, 8, 38, 7, 'lassi sweet'], ['Whey protein', '1 scoop', 120, 24, 3, 1.5, 'whey protein shake scoop'], ['Protein bar', '1', 200, 20, 20, 7, 'protein bar'],
     ['Chai with sugar', '1 cup', 90, 3, 12, 3, 'chai tea'], ['Coffee with milk', '1 cup', 90, 3, 12, 3, 'coffee latte cappuccino'], ['Black coffee', '1 cup', 5, 0, 0, 0, 'black coffee americano espresso'], ['Green tea', '1 cup', 2, 0, 0, 0, 'green tea'],
     ['Cold coffee', '1 glass', 220, 7, 32, 7, 'cold coffee'], ['Fresh juice', '1 glass', 110, 2, 26, 0.5, 'juice orange fresh'], ['Coconut water', '1', 45, 1.7, 9, 0.5, 'coconut water nariyal'], ['Soft drink', '1 can, 330 ml', 140, 0, 35, 0, 'coke pepsi soda cola soft drink thums'],
@@ -879,7 +879,9 @@ function initGym() {
     return s - nt.filter((x) => !qs.has(x) && !qs.has(sing(x))).length * 0.06;
   };
   const best = (q) => { let b = null, bs = 0; allFoods().forEach((f) => { const s = score(q, f); if (s > bs) { bs = s; b = f; } }); return bs >= 0.5 ? b : null; };
-  const parse = (text) => text.toLowerCase().split(/\s*(?:,|;|\band\b|\bwith\b|\bplus\b|\baur\b|&|\+|\n)\s*/).map((chunk) => {
+  const isQty = (x) => /^\d+(\.\d+)?$/.test(x) || (NUM[x] !== undefined && x !== 'a' && x !== 'an');
+  const splitNums = (chunk) => { const out = []; let cur = []; chunk.split(/\s+/).filter(Boolean).forEach((x) => { if (isQty(x) && cur.some((y) => !FILL.has(y) && !isQty(y) && NUM[y] === undefined && !/^(g|gm|gms|gram|grams)$/.test(y))) { out.push(cur.join(' ')); cur = []; } cur.push(x); }); if (cur.length) out.push(cur.join(' ')); return out; };
+  const parse = (text) => text.toLowerCase().split(/\s*(?:,|;|\band\b|\bwith\b|\bplus\b|\baur\b|&|\+|\n)\s*/).flatMap(splitNums).map((chunk) => {
     let q = null, grams = 0; const words = [];
     toks(chunk).forEach((t, i, arr) => {
       const m = t.match(/^(\d+(?:\.\d+)?)(g|gm|gms|gram|grams)?$/);
@@ -891,10 +893,12 @@ function initGym() {
       if (!FILL.has(t)) words.push(t);
     });
     if (!words.length) return null;
-    const f = best(words);
-    if (f && grams && f.g) q = grams / f.g;
-    return {raw: words.join(' '), f, q: Math.max(0.25, Math.round((q || 1) * 4) / 4)};
-  }).filter(Boolean);
+    // "roti dal" or "idli sambar" spoken without a pause: split into foods when every piece matches
+    const hits = (f, ws) => { const at = f.a.split(/\s+/), set = new Set(at.concat(at.map(sing))); return ws.filter((t) => set.has(t) || set.has(sing(t)) || at.some((x) => x.length > 3 && t.length > 3 && (x.startsWith(t) || t.startsWith(x)))).length; };
+    const seg = (ws) => { const f = best(ws); if (f && hits(f, ws) === ws.length) return [[ws, f]]; for (let i = 1; i < ws.length; i++) { const a = best(ws.slice(0, i)); if (a && hits(a, ws.slice(0, i)) === i) { const rest = seg(ws.slice(i)); if (rest) return [[ws.slice(0, i), a]].concat(rest); } } return null; };
+    const parts = (words.length > 1 && seg(words)) || [[words, best(words)]];
+    return parts.map(([ws, f], j) => { let qq = j === 0 ? q : null; if (j === 0 && f && grams && f.g) qq = grams / f.g; return {raw: ws.join(' '), f, q: Math.max(0.25, Math.round((qq || 1) * 4) / 4)}; });
+  }).flat().filter(Boolean);
   const suggest = (text) => {
     const last = text.split(/,|\band\b|\bwith\b|\+/).pop().trim();
     const q = toks(last).filter((t) => !FILL.has(t) && !/^\d/.test(t) && NUM[t] === undefined);
@@ -1067,11 +1071,24 @@ function initGym() {
     const fetchRow = async () => { const rows = await rpc('gym_get', {k: cfg.row}); return rows && rows[0] ? {ver: rows[0].ver, data: await open(rows[0].blob)} : null; };
     const apply = (o) => { const before = JSON.stringify(S); S = norm(o); if (JSON.stringify(S) !== before) { save(false); const a = document.activeElement; if (pending.length || (a && root.contains(a) && a.tagName === 'INPUT')) { dirty = true; } else draw(); } };
     let dirty = false;
+    // Entries sent from the iPhone widget wait in an inbox until a device with the key picks them up.
+    const takeInbox = (o, it) => {
+      if (it.type === 'food' && it.id && it.date && it.n && !o.del[it.id]) {
+        const L = o.food[it.date] = o.food[it.date] || [];
+        if (!L.some((x) => x.id === it.id)) { L.push({id: it.id, t: +it.t || Date.now(), n: String(it.n), s: String(it.s || '1 serving'), q: +it.q || 1, k: +it.k || 0, p: +it.p || 0, c: +it.c || 0, f: +it.f || 0, m: MEALS.includes(it.m) ? it.m : 'Snacks'}); o.freq[it.n] = (o.freq[it.n] || 0) + 1; }
+        if (it.custom && !o.custom.some((c) => c.n === it.n)) o.custom.push({n: String(it.n), s: '1 serving', k: +it.k || 0, p: 0, c: 0, f: 0});
+      } else if (it.type === 'w' && it.date && +it.w > 30) {
+        const key = 'w:' + it.date; if ((o.mt[key] || 0) < (+it.t || 0)) { o.w[it.date] = Math.round(+it.w * 10) / 10; o.mt[key] = +it.t; }
+      }
+    };
     root.addEventListener('focusout', () => setTimeout(() => { if (dirty && !pending.length && !(document.activeElement && root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { dirty = false; draw(); } }, 300));
     const run = async (push) => {
       await ready; if (!cfg) return;
       if (busy) { again = again || push; return; } busy = true; st = 'busy'; show();
       try {
+        let inbox = [], pushed = false;
+        try { inbox = (await rpc('gym_inbox_list', {k: cfg.row})) || []; } catch (_) { inbox = []; }
+        if (inbox.length) { const o = norm(JSON.parse(JSON.stringify(S))); inbox.forEach((r) => takeInbox(o, r.item || {})); apply(o); push = true; }
         for (let tries = 0; tries < 4; tries++) {
           const row = await fetchRow();
           const merged = row ? merge(S, row.data) : S;
@@ -1079,8 +1096,9 @@ function initGym() {
           if (!push && row && JSON.stringify(norm(JSON.parse(JSON.stringify(row.data)))) === JSON.stringify(S)) break;
           const blob = await seal(S);
           const nv = await rpc('gym_put', {k: cfg.row, b: blob, v: row ? row.ver : 0});
-          if (nv > 0) break;
+          if (nv > 0) { pushed = true; break; }
         }
+        if (inbox.length && pushed) { try { await rpc('gym_inbox_ack', {k: cfg.row, ids: inbox.map((r) => r.id)}); } catch (_) {} }
         st = 'ok'; at = new Date();
       } catch (e) { st = 'err'; console.warn('gym sync', e); }
       busy = false; show();
