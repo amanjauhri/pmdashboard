@@ -275,6 +275,29 @@ dl.ans dd{margin:0}
 .gy-stats b{font-family:var(--serif);font-weight:400;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gy-stats em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.gy-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gy-stats div:nth-child(3){border-left:0}.gy-stats div:nth-child(n+3){border-top:1px solid var(--line)}.gy-stats b{font-size:18px}}
+.gy-ex li .bx{padding:0;background:none;cursor:pointer;font:inherit}
+.gy-how{all:unset;cursor:pointer;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.gy-how i{font-style:normal;font-size:9px;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+.gy-how:hover i,.gy-how:focus-visible i{background:var(--acc);color:#04130b}
+.gy-how:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.gy-modal{position:fixed;inset:0;z-index:80;background:rgba(5,7,12,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;--acc:var(--gym)}
+.gy-sheet{width:min(460px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.gy-sh-h{display:flex;align-items:center;gap:8px}
+.gy-sh-h b{font-size:16px;flex:1;min-width:0}
+.gy-x{border:0;background:rgba(255,255,255,.06);color:var(--fg);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;flex:0 0 auto}
+.gy-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.gy-tabs button{flex:0 0 auto;font:inherit;font-size:12px;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.gy-tabs button.on{background:var(--acc);border-color:var(--acc);color:#04130b;font-weight:700}
+.gy-anim{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#1d212c}
+.gy-anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.gy-anim img.on{opacity:1}
+.gy-step{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(15,17,23,.8);color:#fff}
+.gy-mus{display:flex;flex-wrap:wrap;gap:6px}
+.gy-mus span{font-size:11px;text-transform:capitalize;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--fg)}
+.gy-cue{margin:0;font-size:13px;color:var(--muted)}
+a.gy-btn{text-decoration:none}
+@media (max-width:640px){.gy-modal{place-items:end center;padding:0}.gy-sheet{border-radius:18px 18px 0 0;width:100%;padding-bottom:22px}}
+@media (prefers-reduced-motion:reduce){.gy-anim img{transition:none}}
 </style>
 </head>
 <body>
@@ -739,6 +762,39 @@ function initGym() {
       ['Zone-2 cardio', 'Incline walk or elliptical, nose-breathing pace', '20 min']]}
   };
   const ORDER = [1, 2, 3, 4, 5, 6, 0];
+  const DEMO = {"Warm-up|2": ["Walking_Treadmill"], "Treadmill intervals": ["Running_Treadmill", "Walking_Treadmill"], "Elliptical": ["Elliptical_Trainer"], "Jump rope": ["Rope_Jumping"], "Core circuit": ["Plank", "Dead_Bug", "Air_Bike", "Russian_Twist"], "Cool-down": ["Walking_Treadmill", "Kneeling_Hip_Flexor"], "Warm-up|3": ["Rowing_Stationary", "Band_Pull_Apart"], "Seated dumbbell shoulder press": ["Seated_Dumbbell_Press"], "Lateral raises": ["Side_Lateral_Raise"], "Rear-delt fly (cable or dumbbell)": ["Cable_Rear_Delt_Fly", "Reverse_Flyes"], "Face pulls": ["Face_Pull"], "Dumbbell shrugs": ["Dumbbell_Shrug"], "Hanging knee raises": ["Hanging_Leg_Raise"], "Incline walk finisher": ["Walking_Treadmill"], "Warm-up|4": ["Bicycling_Stationary", "Bodyweight_Squat"], "Back squat (or goblet squat)": ["Barbell_Squat", "Goblet_Squat"], "Romanian deadlift": ["Romanian_Deadlift"], "Leg press": ["Leg_Press"], "Walking lunges": ["Bodyweight_Walking_Lunge", "Dumbbell_Lunges"], "Lying leg curl": ["Lying_Leg_Curls"], "Standing calf raise": ["Standing_Calf_Raises"], "Bike sprints": ["Bicycling_Stationary"], "Walk": ["Walking_Treadmill"], "Mobility flow": ["Cat_Stretch", "Worlds_Greatest_Stretch", "90_90_Hamstring", "Kneeling_Hip_Flexor"], "Foam roll": ["Quadriceps-SMR", "Calves-SMR"], "Warm-up|6": ["Rowing_Stationary", "Pushups"], "Barbell bench press": ["Barbell_Bench_Press_-_Medium_Grip"], "Incline dumbbell press": ["Incline_Dumbbell_Press"], "Cable fly (high to low)": ["Cable_Crossover"], "Chest dips": ["Dips_-_Chest_Version"], "Rope pushdown": ["Triceps_Pushdown_-_Rope_Attachment"], "Overhead cable extension": ["Cable_Rope_Overhead_Triceps_Extension"], "HIIT finisher on rower or bike": ["Rowing_Stationary", "Bicycling_Stationary"], "Plank": ["Plank"], "Warm-up|0": ["Rowing_Stationary", "Scapular_Pull-Up"], "Deadlift (or trap-bar deadlift)": ["Barbell_Deadlift", "Trap_Bar_Deadlift"], "Pull-ups (assisted if needed)": ["Pullups", "Band_Assisted_Pull-Up"], "Lat pulldown": ["Wide-Grip_Lat_Pulldown"], "Seated cable row": ["Seated_Cable_Rows"], "One-arm dumbbell row": ["One-Arm_Dumbbell_Row"], "EZ-bar curl": ["EZ-Bar_Curl"], "Hammer curl": ["Hammer_Curls"], "Zone-2 cardio": ["Walking_Treadmill", "Elliptical_Trainer"]};
+  const LIB = {"90_90_Hamstring": ["90/90 Hamstring", ["hamstrings"]], "Air_Bike": ["Air Bike", ["abdominals"]], "Band_Assisted_Pull-Up": ["Band Assisted Pull-Up", ["lats"]], "Band_Pull_Apart": ["Band Pull Apart", ["shoulders"]], "Barbell_Bench_Press_-_Medium_Grip": ["Barbell Bench Press - Medium Grip", ["chest"]], "Barbell_Deadlift": ["Barbell Deadlift", ["lower back"]], "Barbell_Squat": ["Barbell Squat", ["quadriceps"]], "Bicycling_Stationary": ["Bicycling, Stationary", ["quadriceps"]], "Bodyweight_Squat": ["Bodyweight Squat", ["quadriceps"]], "Bodyweight_Walking_Lunge": ["Bodyweight Walking Lunge", ["quadriceps"]], "Cable_Crossover": ["Cable Crossover", ["chest"]], "Cable_Rear_Delt_Fly": ["Cable Rear Delt Fly", ["shoulders"]], "Cable_Rope_Overhead_Triceps_Extension": ["Cable Rope Overhead Triceps Extension", ["triceps"]], "Calves-SMR": ["Calves-SMR", ["calves"]], "Cat_Stretch": ["Cat Stretch", ["lower back"]], "Dead_Bug": ["Dead Bug", ["abdominals"]], "Dips_-_Chest_Version": ["Dips - Chest Version", ["chest"]], "Dumbbell_Lunges": ["Dumbbell Lunges", ["quadriceps"]], "Dumbbell_Shrug": ["Dumbbell Shrug", ["traps"]], "EZ-Bar_Curl": ["EZ-Bar Curl", ["biceps"]], "Elliptical_Trainer": ["Elliptical Trainer", ["quadriceps"]], "Face_Pull": ["Face Pull", ["shoulders"]], "Goblet_Squat": ["Goblet Squat", ["quadriceps"]], "Hammer_Curls": ["Hammer Curls", ["biceps"]], "Hanging_Leg_Raise": ["Hanging Leg Raise", ["abdominals"]], "Incline_Dumbbell_Press": ["Incline Dumbbell Press", ["chest"]], "Kneeling_Hip_Flexor": ["Kneeling Hip Flexor", ["quadriceps"]], "Leg_Press": ["Leg Press", ["quadriceps"]], "Lying_Leg_Curls": ["Lying Leg Curls", ["hamstrings"]], "One-Arm_Dumbbell_Row": ["One-Arm Dumbbell Row", ["middle back"]], "Plank": ["Plank", ["abdominals"]], "Pullups": ["Pullups", ["lats"]], "Pushups": ["Pushups", ["chest"]], "Quadriceps-SMR": ["Quadriceps-SMR", ["quadriceps"]], "Reverse_Flyes": ["Reverse Flyes", ["shoulders"]], "Romanian_Deadlift": ["Romanian Deadlift", ["hamstrings"]], "Rope_Jumping": ["Rope Jumping", ["quadriceps"]], "Rowing_Stationary": ["Rowing, Stationary", ["quadriceps"]], "Running_Treadmill": ["Running, Treadmill", ["quadriceps"]], "Russian_Twist": ["Russian Twist", ["abdominals"]], "Scapular_Pull-Up": ["Scapular Pull-Up", ["traps"]], "Seated_Cable_Rows": ["Seated Cable Rows", ["middle back"]], "Seated_Dumbbell_Press": ["Seated Dumbbell Press", ["shoulders"]], "Side_Lateral_Raise": ["Side Lateral Raise", ["shoulders"]], "Standing_Calf_Raises": ["Standing Calf Raises", ["calves"]], "Trap_Bar_Deadlift": ["Trap Bar Deadlift", ["quadriceps"]], "Triceps_Pushdown_-_Rope_Attachment": ["Triceps Pushdown - Rope Attachment", ["triceps"]], "Walking_Treadmill": ["Walking, Treadmill", ["quadriceps"]], "Wide-Grip_Lat_Pulldown": ["Wide-Grip Lat Pulldown", ["lats"]], "Worlds_Greatest_Stretch": ["World's Greatest Stretch", ["hamstrings"]]};
+  const SHA = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
+  const IMG = (id, n) => `https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@${SHA}/exercises/${encodeURIComponent(id)}/${n}.jpg`;
+  const IMG2 = (id, n) => `https://raw.githubusercontent.com/yuhonas/free-exercise-db/${SHA}/exercises/${encodeURIComponent(id)}/${n}.jpg`;
+  let demoTimer = null;
+  function openDemo(d, i) {
+    const x = PLAN[d].ex[i]; if (!x) return;
+    const ids = DEMO[x[0] + '|' + d] || DEMO[x[0]] || [];
+    let cur = 0;
+    const box = document.createElement('div'); box.className = 'gy-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', x[0]);
+    const close = () => { clearInterval(demoTimer); box.remove(); document.removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    const paint = () => {
+      clearInterval(demoTimer);
+      const id = ids[cur], L = id ? LIB[id] : null;
+      box.innerHTML = `<div class="gy-sheet"><div class="gy-sh-h"><b>${h(x[0])}</b><span class="pill">${h(x[2])}</span><button type="button" class="gy-x" aria-label="Close">✕</button></div>
+        ${ids.length > 1 ? `<div class="gy-tabs">${ids.map((k, j) => `<button type="button" data-j="${j}" class="${j === cur ? 'on' : ''}">${h(LIB[k][0])}</button>`).join('')}</div>` : ''}
+        ${id ? `<div class="gy-anim"><img alt="${h(L[0])}: start position" src="${IMG(id, 0)}" data-alt="${IMG2(id, 0)}"><img alt="${h(L[0])}: end position" src="${IMG(id, 1)}" data-alt="${IMG2(id, 1)}"><span class="gy-step">Start</span></div>` : ''}
+        <div class="gy-mus">${id ? L[1].map((m) => `<span>${h(m)}</span>`).join('') : ''}</div>
+        <p class="gy-cue">${h(x[1])}</p>
+        <div class="row"><a class="gy-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent((id ? L[0] : x[0]) + ' proper form')}">▶ Watch a video</a></div></div>`;
+      box.querySelector('.gy-x').onclick = close;
+      box.querySelectorAll('.gy-tabs button').forEach((b) => { b.onclick = () => { cur = +b.dataset.j; paint(); }; });
+      const imgs = box.querySelectorAll('.gy-anim img'), lab = box.querySelector('.gy-step');
+      imgs.forEach((im) => { im.onerror = () => { if (im.dataset.alt && im.src !== im.dataset.alt) im.src = im.dataset.alt; }; });
+      if (imgs.length === 2) { let f = 0; imgs[0].classList.add('on'); demoTimer = setInterval(() => { f ^= 1; imgs[0].classList.toggle('on', !f); imgs[1].classList.toggle('on', !!f); lab.textContent = f ? 'Finish' : 'Start'; }, 1100); }
+    };
+    box.onclick = (e) => { if (e.target === box) close(); };
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(box); paint();
+    const xb = box.querySelector('.gy-x'); if (xb) xb.focus();
+  }
   const isTrain = (d) => !PLAN[d].rest;
 
   // ---------- food database (typical Indian servings) ----------
@@ -893,12 +949,12 @@ function initGym() {
     const items = P.ex.length, pct = items ? done.size / items * 100 : 0, isToday = planDow === dow(TODAY), future = dayIso > TODAY;
     el.innerHTML = `<div class="gy-week">${ORDER.map((d, i) => { const iso = addDays(monday, i), r = S.wk[iso] || {}; return `<button type="button" data-d="${d}" class="${d === dow(TODAY) ? 'today' : ''} ${d === planDow ? 'sel' : ''} ${r.fin ? 'done' : ''}" aria-label="${PLAN[d].title}"><span>${'SMTWTFS'[d]}</span><span class="e">${r.fin ? '✅' : PLAN[d].e}</span><span class="n">${PLAN[d].n}</span></button>`; }).join('')}</div>
       <div class="gy-wh"><h3>${P.e} ${h(P.title)}</h3><span class="pill">${isToday ? 'Today' : fmtD(dayIso)}${P.mins ? ` · ${P.mins} min` : ''}</span></div>${items ? '' : `<p class="note">${P.rest && planDow === 1 ? 'Rest. 8,000 steps and a 10-minute stretch.' : ''}</p>`}
-      ${items ? `<div class="gy-prog"><i style="width:${pct}%"></i></div><ul class="gy-ex">${P.ex.map((x, i) => `<li data-i="${i}" class="${done.has(i) ? 'ok' : ''}" role="checkbox" aria-checked="${done.has(i)}" tabindex="0" title="${h(x[1])}"><span class="bx">${done.has(i) ? '✓' : ''}</span><span class="nm" title="${h(x[1])}">${h(x[0])}</span><span class="sr">${h(x[2])}</span></li>`).join('')}</ul>
+      ${items ? `<div class="gy-prog"><i style="width:${pct}%"></i></div><ul class="gy-ex">${P.ex.map((x, i) => `<li data-i="${i}" class="${done.has(i) ? 'ok' : ''}" ><button type="button" class="bx" role="checkbox" aria-checked="${done.has(i)}" aria-label="Done: ${h(x[0])}">${done.has(i) ? '✓' : ''}</button><span class="nm"><button type="button" class="gy-how" aria-label="How to do ${h(x[0])}">${h(x[0])} <i>▶</i></button></span><span class="sr">${h(x[2])}</span></li>`).join('')}</ul>
       <div class="row"><button class="gy-btn" id="gy-rest" type="button">⏱ Rest 90 s</button>${rec.fin ? `<span class="pill">✅ Done${rec.at ? ' at ' + h(rec.at) : ''}</span>` : `<button class="gy-btn pri" id="gy-fin" type="button" ${future ? 'disabled' : ''}>Finish workout</button>`}</div>` : ''}`;
     el.querySelectorAll('.gy-week button').forEach((b) => { b.onclick = () => { planDow = +b.dataset.d; drawWorkout(); }; });
     el.querySelectorAll('.gy-ex li[data-i]').forEach((li) => {
       const tog = () => { if (future) return toast('This session is later in the week'); const i = +li.dataset.i; done.has(i) ? done.delete(i) : done.add(i); rec.done = [...done]; if (done.size === items && !rec.fin) { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); toast('Workout complete 💪'); } S.wk[dayIso] = rec; touch('wk:' + dayIso); save(); draw(); };
-      li.onclick = tog; li.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tog(); } };
+      li.onclick = (e) => { if (e.target.closest('.gy-how')) return openDemo(planDow, +li.dataset.i); tog(); };
     });
     const fin = document.getElementById('gy-fin'); if (fin) fin.onclick = () => { rec.fin = true; rec.at = new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'}); S.wk[dayIso] = rec; touch('wk:' + dayIso); save(); draw(); toast('Logged. Nice work 💪'); };
     const rb = document.getElementById('gy-rest');
