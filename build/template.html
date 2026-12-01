@@ -1308,6 +1308,7 @@ function initGym() {
         }
         if (inbox.length && pushed) { try { await rpc('gym_inbox_ack', {k: cfg.row, ids: inbox.map((r) => r.id)}); } catch (_) {} }
         st = 'ok'; at = new Date();
+        pushToday();
       } catch (e) { st = 'err'; console.warn('gym sync', e); }
       busy = false; show();
       if (again) { again = false; run(true); }
@@ -1318,6 +1319,16 @@ function initGym() {
       el.className = 'gy-sync ' + st;
       el.textContent = !cfg ? (st === 'off' ? '💾 Saved on this device' : '') : st === 'busy' ? '☁️ Syncing…' : st === 'ok' ? `☁️ Synced · ${tm}` : st === 'err' ? '⚠️ Offline · saved here, will sync later' : '☁️ Connecting…';
     }
+    // A small plain summary for the iPhone widget: today's calories and workout ticks (no food names, no weights).
+    let lastToday = '';
+    const pushToday = () => {
+      try {
+        const d = istToday(), T = targets(dow(d)), tot = sumDay(d), P = PLAN[dow(d)], r = S.wk[d] || {};
+        const sum = {date: d, eaten: Math.round(tot.k), target: T.kcal, p: Math.round(tot.p), pt: T.p, title: P.title, e: P.e, mins: P.mins, ex: P.ex.map((x) => [x[0], x[2]]), done: r.done || [], fin: !!r.fin};
+        const js = JSON.stringify(sum); if (js === lastToday) return;
+        rpc('gym_today_put', {k: cfg.row, d: sum}).then(() => { lastToday = js; }).catch(() => {});
+      } catch (_) {}
+    };
     const later = () => { clearTimeout(t); t = setTimeout(() => run(true), 1200); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') run(false); });
     window.addEventListener('online', () => run(true));
