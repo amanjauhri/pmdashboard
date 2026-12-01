@@ -1324,7 +1324,7 @@ function initGym() {
     const pushToday = () => {
       try {
         const d = istToday(), T = targets(dow(d)), tot = sumDay(d), P = PLAN[dow(d)], r = S.wk[d] || {};
-        const sum = {date: d, eaten: Math.round(tot.k), target: T.kcal, p: Math.round(tot.p), pt: T.p, title: P.title, e: P.e, mins: P.mins, ex: P.ex.map((x) => [x[0], x[2]]), done: r.done || [], fin: !!r.fin};
+        const sum = {date: d, eaten: Math.round(tot.k), target: T.kcal, p: Math.round(tot.p), pt: T.p, title: P.title, e: P.e, mins: P.mins, burn: P.burn || 0, ex: P.ex.map((x) => [x[0], x[2]]), done: r.done || [], fin: !!r.fin};
         const js = JSON.stringify(sum); if (js === lastToday) return;
         rpc('gym_today_put', {k: cfg.row, d: sum}).then(() => { lastToday = js; }).catch(() => {});
       } catch (_) {}
