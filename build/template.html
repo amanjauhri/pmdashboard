@@ -148,6 +148,33 @@ dl.ans dd{margin:0}
 .bg-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .bg-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .bg-stats b{color:var(--fg)}
+.pv{transition:filter .2s}
+body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;pointer-events:none}
+.pv-eye{font:inherit;font-size:13px;color:var(--fg);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.pv-eye:hover{border-color:var(--acc)}
+.glance a{position:relative}
+.glance .pv-mini{position:absolute;top:6px;right:6px;border:0;background:rgba(255,255,255,.08);border-radius:999px;width:26px;height:26px;font-size:13px;cursor:pointer;color:var(--fg);padding:0}
+.sp-prompt{font-size:18px;font-weight:600;max-width:640px;line-height:1.45}
+.sp-modes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sp-modes button{font:inherit;font-size:12px;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.sp-modes button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.sp-live{width:100%;max-width:640px;min-height:70px;max-height:180px;overflow:auto;text-align:left;font-size:14px;line-height:1.55;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05)}
+.sp-live i{color:var(--muted)}
+.sp-live mark{background:color-mix(in srgb,var(--down) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.sp-time{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.sp-bar{width:100%;max-width:640px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.sp-bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.sp-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));width:100%;max-width:640px}
+.sp-grid div{padding:10px;border-radius:10px;background:rgba(255,255,255,.05);text-align:left}
+.sp-grid span{display:block;font-size:11px;color:var(--muted)}
+.sp-grid b{font-size:18px}
+.sp-grid em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
+.sp-tips{width:100%;max-width:640px;text-align:left;margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.sp-check{width:100%;max-width:640px;display:grid;gap:6px;text-align:left;font-size:13.5px}
+.sp-check label{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer}
+.sp-model{width:100%;max-width:640px;text-align:left}
+.sp-model summary{cursor:pointer;font-size:13px;color:var(--acc)}
+.sp-model p{font-size:13.5px;line-height:1.55;margin:6px 0}
 .vc-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .vc-prog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
 .vc-prog i{display:block;height:100%;background:var(--acc)}
@@ -249,6 +276,17 @@ dl.ans dd{margin:0}
 .gy-meal .fi span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;white-space:nowrap}
 .gy-meal .fi button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0}
 .gy-meal .fi button:hover{color:var(--down)}
+.gy-meal .fi{grid-template-columns:1fr auto auto 22px}
+.gy-meal .fi .fq{display:flex;align-items:center;gap:3px}
+.gy-meal .fi .fq button{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);font-size:13px;line-height:1}
+.gy-meal .fi .fq b{min-width:24px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.gy-meal .fi .est{color:var(--acc);font-size:11px}
+.gy-meal .fi [data-kc]{cursor:pointer;text-decoration:underline dotted}
+.gy-sug li.smart{flex-direction:column;align-items:flex-start;gap:2px;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.gy-sug li.smart span{white-space:normal}
+.gy-sug li .tag{font-size:10.5px;color:var(--acc);margin-left:6px}
+.gy-heard{font-size:12px;color:var(--muted);min-height:16px}
+.gy-mealsel{font:inherit;font-size:12px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .gy-days{display:flex;align-items:flex-end;gap:6px;height:90px}
 .gy-days div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);height:100%;justify-content:flex-end}
 .gy-days div i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:var(--acc);min-height:2px}
@@ -438,7 +476,7 @@ function glance(D) {
   const tile = (href, k, v, sub) => `<a href="${href}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></a>`;
   return `<div class="glance">
     ${F.ok && F.yesterday ? tile('#money', `💸 Spent yesterday (${esc(fdate(F.yesterday.day, {weekday: 'short', day: 'numeric', month: 'short'}))})`, INR(F.yesterday.amount), F.yesterday.amount ? esc(F.yesterday.items.map((x) => x.merchant).join(' · ')) : 'No spend') : ''}
-    ${P.value != null ? tile('#markets', '📈 Portfolio', INR(P.value), `${P.pnl >= 0 ? '+' : '−'}${INR(Math.abs(P.pnl))} (${(P.pnl_pct * 100).toFixed(1)}%) overall`) : ''}
+    ${P.value != null ? `<a href="#markets"><button type="button" class="pv-mini pv-tog" aria-label="Show or hide portfolio numbers">👁️</button><div class="k">📈 Portfolio</div><div class="v pv">${INR(P.value)}</div><div class="s pv">${P.pnl >= 0 ? '+' : '−'}${INR(Math.abs(P.pnl))} (${(P.pnl_pct * 100).toFixed(1)}%) overall</div></a>` : ''}
     ${B.case_prompt ? tile('#case', '🧩 Today\'s case', esc(B.case_type || 'PM case'), esc(B.case_company || '')) : ''}
     ${les ? tile('#vc', '💼 Venture school', `Day ${les.day} of ${V.lessons.length}`, esc(les.title)) : ''}</div>`;
 }
@@ -472,14 +510,14 @@ function render(D) {
   <div class="card"><h3>Top categories</h3><div class="bars">${(F.cats || []).slice(0, 6).map((c) => `<div class="bar"><span>${esc(c.category)}</span><div class="track"><div class="fill" style="width:${Math.max(3, c.amount / cmax * 100)}%"></div></div><b>${INR(c.amount)}</b>${(c.merchants || []).length ? `<div class="catm">${esc(c.merchants.map((m) => m.name + ' ' + INR(m.amount)).join(' · '))}</div>` : ''}</div>`).join('') || '<p class="note">No tagged spending yet.</p>'}</div></div>
   </div>${cardsHtml(F.cards, D.today)}</section>
 
-  <section class="sec" id="markets" style="--acc:var(--mkt)"><div class="sec-h"><div class="ico">📈</div><h2>Portfolio</h2><p class="sub">Zerodha Kite · stocks and Coin mutual funds</p></div>${pfWarn}
-  <div class="kpis"><div class="kpi"><p class="kl">Total value</p><p class="kv">${INR(P.value)}</p><p class="kn">Invested ${INR(P.invested)}</p></div>
+  <section class="sec" id="markets" style="--acc:var(--mkt)"><div class="sec-h"><div class="ico">📈</div><h2>Portfolio</h2><p class="sub">Zerodha Kite · stocks and Coin mutual funds</p><button type="button" class="pv-eye pv-tog" aria-label="Show or hide portfolio numbers">👁️ Show</button></div>${pfWarn}
+  <div class="kpis pv"><div class="kpi"><p class="kl">Total value</p><p class="kv">${INR(P.value)}</p><p class="kn">Invested ${INR(P.invested)}</p></div>
   <div class="kpi"><p class="kl">Overall gain</p><p class="kv ${P.pnl == null ? '' : P.pnl >= 0 ? 'up' : 'down'}">${SGN(P.pnl)}</p><p class="kn">${chip(P.pnl_pct)}</p></div>
   <div class="kpi"><p class="kl">Stocks, last session</p><p class="kv ${P.stale ? '' : P.today_pnl >= 0 ? 'up' : 'down'}">${P.stale ? '—' : SGN(P.today_pnl)}</p><p class="kn">${P.stale ? '' : chip(P.today_pct)}</p></div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div>${lineChart(P.history)}</div>
-  ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · ${INRk(a.value)} · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div><div class="pv">${lineChart(P.history)}</div></div>
+  ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · <span class="pv">${INRk(a.value)}</span> · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}
   ${h.length ? `<div class="grid"><div class="card"><h3>🟢 Biggest winners</h3>${movers(winners, ret, (r) => SGN(r.pnl))}</div><div class="card"><h3>🔴 Biggest losers</h3>${movers(losers, ret, (r) => SGN(r.pnl))}</div><div class="card"><h3>⚡ Last session's movers</h3>${movers(sess, (r) => r.day_change_percentage / 100, (r) => '₹' + r.last_price.toLocaleString('en-IN'))}</div></div>` : ''}
-  <div class="grid">${(P.mf || []).length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Mutual funds</h3><span class="sub">${P.mf.length} funds on Coin</span></div><div class="tw"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></div>` : ''}
+  <div class="grid">${(P.mf || []).length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Mutual funds</h3><span class="sub">${P.mf.length} funds on Coin</span></div><div class="tw pv"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></div>` : ''}
   ${(P.health || []).length ? `<div class="card tint"><h3>Portfolio health check</h3>${insights(P.health)}<p class="note" style="font-size:11px">The checks above are facts about your portfolio, not buy or sell advice.</p></div>` : ''}</div>
   ${(D.concalls || []).length ? (() => { const C = D.concalls, box = (c) => `<div class="cn"><div class="hd"><b>${esc(c.symbol)}</b><span class="t ${esc(c.tone || 'mixed')}">${esc(c.tone || '')}</span></div><div class="sub" style="font-size:11px">${esc(c.company)} · ${esc(c.quarter || '')}${c.date ? ' · ' + esc(fdate(c.date)) : ''}</div><ul>${(c.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${/^https?:[/][/]/.test(String(c.url || '')) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source || 'Source')} ↗</a>` : ''}</div>`;
     const n = (t) => C.filter((c) => (c.tone || 'mixed') === t).length;
@@ -520,7 +558,7 @@ function render(D) {
   <section class="sec" id="vc" style="--acc:var(--vc)"><div class="sec-h"><div class="ico">💼</div><h2>Venture school</h2><p class="sub">Venture capital from zero, 6 weeks, one lesson each weekday</p></div>
   <div id="vc-root"></div>
 </section>
-  <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: recall cards, memory palace, mental maths</p></div>
+  <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: speaking practice, memory palace, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
   <section class="sec" id="gym" style="--acc:var(--gym)"><div class="sec-h"><div class="ico">🏋️</div><h2>Gym</h2><p class="sub">Lean and fit: today's workout, calories and weight trend</p></div>
@@ -530,6 +568,10 @@ function render(D) {
   </div>`;
   const hs = document.getElementById('hs'); if (hs) hs.addEventListener('change', () => { document.getElementById('hb').innerHTML = holdingsRows(h, hs.value); });
   document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
+  // Portfolio numbers start hidden every time the page opens; the 👁️ buttons reveal them.
+  const pvSet = (hide) => { document.body.classList.toggle('pv-hide', hide); document.querySelectorAll('.pv-tog').forEach((x) => { x.setAttribute('aria-pressed', String(!hide)); x.textContent = x.classList.contains('pv-mini') ? (hide ? '👁️' : '🙈') : (hide ? '👁️ Show' : '🙈 Hide'); }); };
+  pvSet(true);
+  document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
   initBrain(D);
   initVC(D.vc, D.today);
   initGym();
@@ -596,43 +638,108 @@ function initBrain(D) {
   function practised() { const s = load('pmd_brain'); s.days = s.days || []; if (!s.days.includes(today)) { s.days.push(today); s.days = s.days.slice(-150); } store('pmd_brain', s); }
   function best(key, val) { const s = load('pmd_brain'); s.best = s.best || {}; const nb = s.best[key] === undefined || val > s.best[key]; if (nb) s.best[key] = val; store('pmd_brain', s); practised(); stats(); return nb; }
 
-  // ---- card deck: built from what Aman has actually studied on this page ----
-  function deck() {
-    const out = [], B = D.brief || {}, V = D.vc;
-    const add = (id, q, a, src) => { if (q && a) out.push({id, q, a, src}); };
-    const termCard = (t, src) => { const [w, mean] = String(t || '').split('|'); if (w && mean) add('t:' + w.trim().toLowerCase(), `What does "${w.trim()}" mean, and why does it matter?`, mean.trim(), src); };
-    const conceptCard = (name, eli5, src) => { if (name && eli5) add('c:' + name.trim().toLowerCase(), `Explain "${name.trim()}" in simple words.`, eli5.trim(), src); };
-    termCard(B.lab_term, 'Fintech Lab'); conceptCard(B.concept_name, B.concept_eli5, 'AI concept');
-    (D.past || []).forEach((p) => { termCard(p.lab_term, 'Fintech Lab'); conceptCard(p.concept_name, p.concept_eli5, 'AI concept'); });
-    if (V && V.lessons) { const vd = vcDay(V, today); V.lessons.filter((l) => l.day <= vd).forEach((l) => { add('vc:' + l.day, l.q, l.a, 'Venture school · day ' + l.day); add('vci:' + l.day, `Venture school day ${l.day}, "${l.title}": what's the big idea?`, l.idea, 'Venture school · day ' + l.day); }); }
-    const seen = new Set(); return out.filter((c) => !seen.has(c.id) && seen.add(c.id));
+  // ---- speaking practice: answer out loud, then get pace, filler and structure feedback ----
+  const BR = D.brief || {};
+  const STORY = ['Tell me about yourself in 90 seconds, ending with why you want to move to an AI lab.', 'Tell me about a time you disagreed with an engineer or designer. What happened and how did it end?', 'Tell me about a launch that did not go to plan. What did you learn?', 'Tell me about a time you used data to change a decision someone senior had already made.', 'Describe the hardest trade-off you made as a payments or lending PM.', 'Why Anthropic or OpenAI, and why now?'];
+  const TALK = ['Pitch the recommendation engine you own to a new joiner in one minute.', 'Should banks let AI agents pay bills on their own? Pick a side and defend it.', 'Pick an app you use daily. What one thing would you change, and why?', 'Explain UPI to someone visiting India for the first time.', 'Convince your team to cut a feature everyone likes.', 'What makes a great product manager? Give one real example.', 'The best idea you came across this week, in 60 seconds.', 'Explain to your parents what an AI agent is.'];
+  const MODES = [['interview', '🎯 Interview answer'], ['explain', '💡 Explain simply'], ['story', '📖 Story (STAR)'], ['talk', '🎙️ Impromptu talk']];
+  const joinAns = (s) => lines(s).map((l) => { const p = l.split('|'); return p.length > 1 ? p.slice(1).join('|') : p[0]; }).join(' ');
+  function prompts(kind) {
+    const out = [], add = (q, model, secs, src) => { if (q) out.push({q: String(q).trim(), model: model || '', secs, src}); };
+    if (kind === 'interview') { add(BR.case_prompt, joinAns(BR.case_full_answer), 150, "Today's PM case"); add(BR.lab_interview, BR.lab_answer, 90, 'Fintech PM Lab'); (D.past || []).slice(0, 8).forEach((p) => add(p.case_prompt, joinAns(p.case_full_answer), 150, 'Past case' + (p.case_company ? ' · ' + p.case_company : ''))); }
+    if (kind === 'explain') { if (BR.concept_name) add(`Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), 60, 'AI concept'); if (BR.lab_term) { const t = String(BR.lab_term).split('|'); add(`Explain "${t[0]}" and why it matters, in plain words.`, t[1], 60, 'Term of the day'); } (D.past || []).slice(0, 8).forEach((p) => { if (p.concept_name) add(`Explain "${p.concept_name}" simply, with an everyday example.`, p.concept_eli5, 60, 'Earlier concept'); }); }
+    if (kind === 'story') STORY.forEach((q) => add(q, '', 120, 'Behavioural (STAR)'));
+    if (kind === 'talk') TALK.forEach((q) => add(q, '', 60, 'Impromptu talk'));
+    return out;
   }
-  const GAPS = [1, 2, 4, 8, 16, 32];
-  function cards() {
-    const all = deck(), st = load('pmd_cards');
-    const due = all.filter((c) => !st[c.id] || st[c.id].due <= today);
-    const fresh = due.filter((c) => !st[c.id]), old = due.filter((c) => st[c.id]);
-    let queue = [...old, ...fresh.slice(0, 5)].slice(0, 12), right = 0, done = 0;
-    if (!all.length) { stage.innerHTML = `<p class="bg-sub">Cards appear as you learn: today's term, the AI concept, and each Venture school lesson you reach become cards.</p>`; return; }
-    if (!queue.length) { const next = Object.values(st).map((x) => x.due).filter((d) => d > today).sort()[0];
-      stage.innerHTML = `<div class="bg-big" style="font-size:24px">All caught up ✓</div><p class="bg-sub">${all.length} cards in your deck. Next review ${next ? esc(fdate(next)) : 'soon'}. Coming back when they're due is what makes memories last.</p>`; return; }
-    const show = () => {
-      if (!queue.length) { practised(); stats();
-        stage.innerHTML = `<div class="bg-big" style="font-size:24px">Done: ${right} of ${done} remembered</div><p class="bg-sub">Cards you got right come back in a few days, then a week, then longer. Missed ones return tomorrow.</p>`; return; }
-      const c = queue[0], box = (st[c.id] || {}).box || 0;
-      stage.innerHTML = `<p class="bg-sub">${queue.length} to go · ${esc(c.src)}${st[c.id] ? '' : ' · new'}</p><div style="font-size:18px;font-weight:600;max-width:620px">${esc(c.q)}</div><p class="bg-sub">Say your answer out loud first, then check.</p><button class="bg-btn pri" id="bg-show">Show answer</button>`;
-      document.getElementById('bg-show').onclick = () => {
-        stage.innerHTML = `<p class="bg-sub">${esc(c.src)}</p><div style="font-size:16px;font-weight:600;max-width:620px">${esc(c.q)}</div><div style="max-width:620px;font-size:14px;line-height:1.55;padding:12px;border-radius:10px;background:rgba(255,255,255,.05);text-align:left">${esc(c.a)}</div><div class="bg-row"><button class="bg-btn" id="bg-no">😕 I forgot</button><button class="bg-btn pri" id="bg-yes">✅ I remembered</button></div>`;
-        const grade = (ok) => { const nbox = ok ? Math.min(box + 1, GAPS.length) : 0;
-          st[c.id] = {box: nbox, due: addDays(today, ok ? GAPS[Math.max(0, nbox - 1)] : 1)}; store('pmd_cards', st);
-          done++; if (ok) right++; queue.shift(); show(); };
-        document.getElementById('bg-no').onclick = () => grade(false);
-        document.getElementById('bg-yes').onclick = () => grade(true);
-      };
+  const FILLER = /\b(um+|uh+|uhm+|erm*|ah+|hmm+|basically|actually|literally|you know|i mean|sort of|kind of)\b/gi;
+  const HEDGE = /\b(i think|i guess|maybe|probably|i feel like|just)\b/gi;
+  const SIGN = /\b(first|firstly|second|secondly|third|finally|lastly|to summari[sz]e|in short|overall|my recommendation|two things|three things|for example|for instance|the reason)\b/gi;
+  const cnt = (t, re) => (String(t).match(re) || []).length;
+  function speak(kind, idx) {
+    clear();
+    kind = kind || 'interview';
+    const list = prompts(kind).length ? prompts(kind) : prompts('talk');
+    const i = (idx == null ? 0 : idx) % list.length, P = list[i];
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    stage.innerHTML = `<div class="sp-modes">${MODES.map((m) => `<button type="button" data-k="${m[0]}" class="${m[0] === kind ? 'on' : ''}">${m[1]}</button>`).join('')}</div>
+      <p class="bg-sub">${esc(P.src)} · aim for about ${P.secs >= 120 ? String(P.secs / 60).replace('.5', '½') + ' min' : P.secs + ' s'}</p>
+      <div class="sp-prompt">${esc(P.q)}</div>
+      <p class="bg-sub"><b>Trains:</b> clear, structured speaking. Answer out loud as if the interviewer is in front of you.</p>
+      <div class="bg-row"><button class="bg-btn pri" id="sp-go">Start · 15 s to think</button><button class="bg-btn" id="sp-now">Start now</button><button class="bg-btn" id="sp-next">🔀 Another prompt</button></div>`;
+    stage.querySelectorAll('.sp-modes button').forEach((b) => { b.onclick = () => speak(b.dataset.k, 0); });
+    document.getElementById('sp-next').onclick = () => speak(kind, i + 1);
+    document.getElementById('sp-now').onclick = () => talk(P, kind, i);
+    document.getElementById('sp-go').onclick = () => {
+      let left = 15;
+      stage.innerHTML = `<p class="bg-sub">Think: what's your headline, and what are your 2–3 points?</p><div class="sp-prompt">${esc(P.q)}</div><div class="sp-time" id="sp-t">15</div><button class="bg-btn" id="sp-skip">I'm ready</button>`;
+      document.getElementById('sp-skip').onclick = () => talk(P, kind, i);
+      const tick = () => { const t = document.getElementById('sp-t'); if (!t) return; t.textContent = left; if (left-- <= 0) return talk(P, kind, i); later(tick, 1000); }; tick();
     };
-    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Recall cards</div><p class="bg-sub">${queue.length} card${queue.length === 1 ? '' : 's'} due today from things you've learned on this page. Try to answer before you look.</p><p class="bg-sub"><b>Trains:</b> long-term memory, through retrieval and spaced repetition.</p><button class="bg-btn pri" id="bg-go">Start</button>`;
-    document.getElementById('bg-go').onclick = show;
+    function talk(P, kind, i) {
+      clear();
+      let finalT = '', interim = '', on = true, restarts = 0, srOk = !!SR, rec = null, mr = null, chunks = [], audioUrl = '', stream = null;
+      const t0 = Date.now();
+      stage.innerHTML = `<p class="bg-sub" id="sp-st">🔴 Listening… speak now</p><div class="sp-prompt" style="font-size:15px">${esc(P.q)}</div><div class="sp-time" id="sp-t">0:00</div><div class="sp-bar"><i id="sp-b" style="width:0"></i></div><div class="sp-live" id="sp-live"><i>Your words appear here as you speak.</i></div><button class="bg-btn pri" id="sp-stop">■ I'm done</button>`;
+      const live = document.getElementById('sp-live');
+      const paint = () => { const txt = (finalT + ' ' + interim).trim(); if (!txt) return; live.innerHTML = esc(txt).replace(FILLER, (m) => `<mark>${m}</mark>`); live.scrollTop = live.scrollHeight; };
+      const noSR = (why) => { srOk = false; const st = document.getElementById('sp-st'); if (st) st.textContent = '🔴 Recording audio · ' + why; if (live && !finalT) live.innerHTML = `<i>${esc(why)} You can still play your answer back afterwards.</i>`; startRec(); };
+      const startRec = () => {
+        if (mr || !navigator.mediaDevices || !window.MediaRecorder) return;
+        navigator.mediaDevices.getUserMedia({audio: true}).then((s) => { if (!on) { s.getTracks().forEach((x) => x.stop()); return; } stream = s; mr = new MediaRecorder(s); mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); }).catch(() => {});
+      };
+      if (SR) {
+        const begin = () => {
+          rec = new SR(); rec.lang = 'en-IN'; rec.continuous = true; rec.interimResults = true;
+          rec.onresult = (e) => { interim = ''; for (let k = e.resultIndex; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) finalT += ' ' + r[0].transcript; else interim += r[0].transcript; } paint(); };
+          rec.onerror = (e) => { if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) { rec = null; noSR(e.error === 'audio-capture' ? 'No microphone found.' : 'Live transcript is blocked here (on iPhone it works in Safari, not from the home-screen icon).'); } };
+          rec.onend = () => { if (on && rec && srOk && ++restarts < 40) { finalT += interim ? ' ' + interim : ''; interim = ''; try { begin(); } catch (_) {} } };
+          try { rec.start(); } catch (_) { noSR('Live transcript could not start.'); }
+        };
+        begin();
+      } else noSR('Live transcript is not supported in this browser.');
+      const tick = () => { const t = document.getElementById('sp-t'); if (!t) return; const s = Math.floor((Date.now() - t0) / 1000); t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); const b = document.getElementById('sp-b'); if (b) { b.style.width = Math.min(100, s / P.secs * 100) + '%'; b.style.background = s > P.secs * 1.25 ? 'var(--down)' : ''; } if (s >= P.secs * 2 + 60) return stop(); later(tick, 500); }; tick();
+      const stop = () => {
+        if (!on) return; on = false; clear();
+        const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+        try { rec && rec.stop(); } catch (_) {}
+        finalT = (finalT + ' ' + interim).trim(); interim = '';
+        const done = () => { if (stream) stream.getTracks().forEach((x) => x.stop()); review(P, kind, i, finalT, secs, audioUrl, srOk); };
+        if (mr && mr.state !== 'inactive') { mr.onstop = () => { try { audioUrl = URL.createObjectURL(new Blob(chunks, {type: mr.mimeType || 'audio/mp4'})); } catch (_) {} done(); }; mr.stop(); } else setTimeout(done, 350);
+      };
+      document.getElementById('sp-stop').onclick = stop;
+    }
   }
+  function review(P, kind, i, text, secs, audioUrl, srOk) {
+    const words = text ? text.split(/\s+/).filter(Boolean).length : 0, mins = secs / 60;
+    const wpm = words ? Math.round(words / mins) : 0, fil = cnt(text, FILLER), hed = cnt(text, HEDGE), sig = cnt(text, SIGN), nums = cnt(text, /\b\d[\d,.%]*\b|\b(percent|lakh|crore|million|billion|thousand|hundred)\b/gi);
+    const fpm = words ? Math.round(fil / mins * 10) / 10 : 0, ratio = secs / P.secs, has = words >= 15;
+    const tips = [];
+    if (has) {
+      if (wpm < 110) tips.push(`Pace was ${wpm} words a minute, a bit slow. Aim for 130–160: shorter sentences help.`);
+      else if (wpm > 170) tips.push(`Pace was ${wpm} words a minute, a little fast. Pause for a beat after each point.`);
+      if (fpm > 3) tips.push(`${fil} filler words (about ${fpm} a minute). Swap each one for a short silent pause; it sounds more confident.`);
+      if (!sig) tips.push('No signposts heard. Try "I\'ll cover three things…" then "First… Second… Finally…".');
+      if (!nums && kind !== 'explain') tips.push('No numbers heard. One concrete figure or example makes an answer stick.');
+      if (hed > 3) tips.push(`${hed} hedges ("I think", "maybe", "just"). Say your view plainly, then give the reason.`);
+    }
+    if (ratio < 0.6) tips.push('Shorter than the target. Add one example and a clear closing line.');
+    else if (ratio > 1.3) tips.push('Longer than the target. Lead with the headline and cut the second example.');
+    if (!tips.length) tips.push('Solid run. Next time, try it without the 15 seconds to think.');
+    const s = load('pmd_brain'); s.talks = (s.talks || []).concat([{d: today, secs, wpm, fpm}]).slice(-200); store('pmd_brain', s); practised(); stats();
+    const pace = !has ? '—' : wpm, paceN = !has ? (srOk ? 'Too few words heard to measure' : 'Needs live transcript') : wpm < 110 ? 'Slow · aim 130–160' : wpm > 170 ? 'Fast · aim 130–160' : 'Good · 130–160 is ideal';
+    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Your answer: ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</div>
+      <div class="sp-grid"><div><span>Pace</span><b>${pace}</b><em>${paceN}</em></div><div><span>Fillers</span><b>${has ? fil : '—'}</b><em>${has ? (fpm <= 3 ? 'Nice and clean' : fpm + ' a minute · aim under 3') : 'um, uh, basically…'}</em></div><div><span>Signposts</span><b>${has ? sig : '—'}</b><em>first, second, for example…</em></div><div><span>Length</span><b>${Math.round(ratio * 100)}%</b><em>of the ${P.secs >= 120 ? String(P.secs / 60).replace('.5', '½') + '-minute' : P.secs + '-second'} target</em></div></div>
+      <ul class="sp-tips">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      ${audioUrl ? `<audio controls src="${audioUrl}" style="width:100%;max-width:640px"></audio>` : ''}
+      ${text ? `<details class="sp-model"><summary>What you said (${words} words)</summary><p>${esc(text).replace(FILLER, (m) => `<mark style="background:color-mix(in srgb,var(--down) 35%,transparent);color:inherit">${m}</mark>`)}</p></details>` : ''}
+      ${P.model ? `<details class="sp-model"><summary>Compare with a model answer</summary><p>${esc(P.model)}</p></details>` : ''}
+      <div class="sp-check"><p class="bg-sub" style="text-align:left">Quick self-check, tick what you did:</p>${['Opened with a one-line headline', 'Gave a clear structure (2–3 points)', 'Used a real example or a number', 'Ended with a clear close or recommendation', 'Spoke steadily, without rushing'].map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join('')}</div>
+      <div class="bg-row"><button class="bg-btn pri" id="sp-again">↻ Try it again</button><button class="bg-btn" id="sp-new">Next prompt</button></div>`;
+    document.getElementById('sp-again').onclick = () => speak(kind, i);
+    document.getElementById('sp-new').onclick = () => speak(kind, i + 1);
+  }
+  const cards = () => speak('interview', 0);
 
   // ---- memory palace (method of loci) ----
   const WORDS = ['umbrella', 'pineapple', 'elephant', 'guitar', 'candle', 'rocket', 'cricket bat', 'mango', 'bicycle', 'teapot', 'camera', 'ladder', 'tiger', 'scooter', 'balloon', 'diamond', 'lighthouse', 'pillow', 'parrot', 'trumpet', 'volcano', 'samosa', 'anchor', 'robot', 'cactus', 'kite', 'crown', 'penguin', 'drum', 'mirror', 'snowman', 'auto-rickshaw', 'banana', 'whistle', 'dinosaur', 'helmet'];
@@ -681,11 +788,10 @@ function initBrain(D) {
   }
 
   function stats() {
-    const s = load('pmd_brain'), b = s.best || {}, st = load('pmd_cards'), all = deck();
-    const due = all.filter((c) => !st[c.id] || st[c.id].due <= today).length, strong = Object.values(st).filter((x) => x.box >= 3).length;
-    statsEl.innerHTML = `<span>🔥 Streak <b>${streak(s.days)}</b> day${streak(s.days) === 1 ? '' : 's'} (weekends don't break it)</span><span>🔁 Cards due <b>${due}</b> of ${all.length}</span><span>💪 Well learned <b>${strong}</b></span><span>🏠 Best palace <b>${b.palace ?? '–'}</b>/10</span><span>➗ Best maths <b>${b.maths ?? '–'}</b>/min</span>`;
+    const s = load('pmd_brain'), b = s.best || {}, T = s.talks || [], last = T[T.length - 1];
+    statsEl.innerHTML = `<span>🔥 Streak <b>${streak(s.days)}</b> day${streak(s.days) === 1 ? '' : 's'} (weekends don't break it)</span><span>🎤 Talks done <b>${T.length}</b></span><span>⏱ Last pace <b>${last && last.wpm ? last.wpm + ' wpm' : '–'}</b></span><span>🏠 Best palace <b>${b.palace ?? '–'}</b>/10</span><span>➗ Best maths <b>${b.maths ?? '–'}</b>/min</span>`;
   }
-  const DR = [['🔁 Recall cards', cards], ['🏠 Memory palace', palace], ['➗ Mental maths', maths]];
+  const DR = [['🎤 Speaking practice', cards], ['🏠 Memory palace', palace], ['➗ Mental maths', maths]];
   const pick = (k) => { clear(); tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === k)); DR[k][1](); };
   tabs.innerHTML = DR.map((d) => `<button type="button">${d[0]}</button>`).join('');
   tabs.querySelectorAll('button').forEach((b, k) => { b.onclick = () => pick(k); });
@@ -712,7 +818,7 @@ function initGym() {
   const r50 = (x) => Math.round(x / 50) * 50;
   const toast = (msg) => { const t = document.createElement('div'); t.className = 'gy-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 350); }, 1800); };
   const TODAY = istToday();
-  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null;
+  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null, listening = false, voice = null;
 
   // ---------- weekly plan (Mon=1 … Sun=0) ----------
   const PLAN = {
@@ -814,7 +920,7 @@ function initGym() {
     ['Chicken biryani', '1 plate', 600, 28, 70, 22, 'chicken biryani biriyani'], ['Veg biryani', '1 plate', 480, 10, 72, 16, 'veg biryani pulao pulav'],
     ['Khichdi', '1 bowl', 250, 9, 40, 6, 'khichdi khichri'], ['Fried rice', '1 plate', 450, 10, 65, 15, 'fried rice'], ['Quinoa (cooked)', '1 bowl', 220, 8, 39, 3.5, 'quinoa'],
     ['Dal tadka', '1 bowl', 180, 9, 24, 5, 'dal daal dhal tadka yellow moong toor arhar'], ['Dal makhani', '1 bowl', 300, 11, 28, 16, 'dal makhani makhni black'],
-    ['Rajma', '1 bowl', 220, 11, 32, 5, 'rajma kidney beans'], ['Chole', '1 bowl', 260, 11, 36, 8, 'chole chana chickpea masala'], ['Sambar', '1 bowl', 140, 6, 20, 4, 'sambar sambhar'], ['Kadhi', '1 bowl', 180, 6, 14, 11, 'kadhi kadi'],
+    ['Rajma', '1 bowl', 220, 11, 32, 5, 'rajma kidney beans'], ['Chole', '1 bowl', 260, 11, 36, 8, 'chole chana chickpea chhole'], ['Sambar', '1 bowl', 140, 6, 20, 4, 'sambar sambhar'], ['Kadhi', '1 bowl', 180, 6, 14, 11, 'kadhi kadi'],
     ['Paneer (raw)', '100 g', 265, 18, 1.2, 21, 'paneer cottage cheese', 100], ['Low-fat paneer', '100 g', 180, 20, 4, 9, 'low fat paneer', 100],
     ['Paneer bhurji', '1 bowl', 330, 18, 8, 25, 'paneer bhurji'], ['Paneer butter masala', '1 bowl', 400, 14, 14, 32, 'paneer butter masala makhani shahi'], ['Palak paneer', '1 bowl', 290, 14, 10, 21, 'palak paneer spinach'],
     ['Paneer tikka', '6 pieces', 300, 18, 8, 22, 'paneer tikka'], ['Tofu', '100 g', 145, 15, 3, 8, 'tofu', 100], ['Soya chunks (dry)', '50 g', 170, 26, 16, 0.3, 'soya chunks nuggets', 50],
@@ -837,7 +943,7 @@ function initGym() {
     ['Milk (toned)', '1 glass, 250 ml', 145, 8, 12, 7.5, 'milk doodh toned'], ['Milk (full cream)', '1 glass, 250 ml', 180, 8, 12, 11, 'full cream milk'], ['Milk (skimmed)', '1 glass, 250 ml', 85, 8, 12, 0.5, 'skim skimmed milk'],
     ['Curd / dahi', '1 bowl, 150 g', 90, 5, 7, 5, 'curd dahi yogurt yoghurt'], ['Curd rice', '1 bowl', 280, 7, 45, 8, 'curd rice'], ['Greek yogurt', '100 g', 75, 9, 4, 2.5, 'greek yogurt hung curd', 100], ['Buttermilk / chaas', '1 glass', 40, 2, 4, 1.5, 'buttermilk chaas chaach'], ['Raita', '1 bowl', 80, 3, 6, 4, 'raita'],
     ['Sweet lassi', '1 glass', 250, 8, 38, 7, 'lassi sweet'], ['Whey protein', '1 scoop', 120, 24, 3, 1.5, 'whey protein shake scoop'], ['Protein bar', '1', 200, 20, 20, 7, 'protein bar'],
-    ['Chai with sugar', '1 cup', 90, 3, 12, 3, 'chai tea'], ['Coffee with milk', '1 cup', 90, 3, 12, 3, 'coffee latte cappuccino'], ['Black coffee', '1 cup', 5, 0, 0, 0, 'black coffee americano espresso'], ['Green tea', '1 cup', 2, 0, 0, 0, 'green tea'],
+    ['Chai with sugar', '1 cup', 90, 3, 12, 3, 'chai tea masala chai cutting adrak'], ['Coffee with milk', '1 cup', 90, 3, 12, 3, 'coffee latte cappuccino'], ['Black coffee', '1 cup', 5, 0, 0, 0, 'black coffee americano espresso'], ['Green tea', '1 cup', 2, 0, 0, 0, 'green tea'],
     ['Cold coffee', '1 glass', 220, 7, 32, 7, 'cold coffee'], ['Fresh juice', '1 glass', 110, 2, 26, 0.5, 'juice orange fresh'], ['Coconut water', '1', 45, 1.7, 9, 0.5, 'coconut water nariyal'], ['Soft drink', '1 can, 330 ml', 140, 0, 35, 0, 'coke pepsi soda cola soft drink thums'],
     ['Beer', '1 pint, 500 ml', 215, 2, 17, 0, 'beer pint'], ['Whisky', '1 peg, 60 ml', 140, 0, 0, 0, 'whisky whiskey peg rum vodka gin'], ['Wine', '1 glass', 125, 0, 4, 0, 'wine'],
     ['Samosa', '1', 260, 4, 30, 14, 'samosa'], ['Vada pav', '1', 300, 6, 40, 13, 'vada pav vadapav'], ['Pav bhaji', '1 plate', 550, 12, 70, 24, 'pav bhaji'], ['Pani puri', '6 pieces', 200, 4, 30, 7, 'pani puri golgappa'],
@@ -847,7 +953,30 @@ function initGym() {
     ['Paneer wrap', '1', 450, 18, 45, 20, 'paneer wrap roll'], ['Veg thali', '1 full', 800, 22, 110, 28, 'thali veg meal'],
     ['Gulab jamun', '1', 150, 2, 25, 6, 'gulab jamun'], ['Rasgulla', '1', 120, 2, 25, 1, 'rasgulla rasagola'], ['Jalebi', '2 pieces', 300, 2, 50, 11, 'jalebi'], ['Kheer', '1 bowl', 250, 7, 38, 8, 'kheer payasam'],
     ['Ice cream', '1 scoop', 140, 2.5, 17, 7, 'ice cream'], ['Dark chocolate', '2 squares', 110, 1.5, 9, 8, 'dark chocolate'], ['Peanut chikki', '1 piece', 120, 3, 15, 6, 'chikki'],
-    ['Ghee', '1 tsp', 45, 0, 0, 5, 'ghee'], ['Butter', '1 tsp', 36, 0, 0, 4, 'butter makhan'], ['Cooking oil', '1 tsp', 40, 0, 0, 4.5, 'oil'], ['Sugar', '1 tsp', 16, 0, 4, 0, 'sugar cheeni']
+    ['Ghee', '1 tsp', 45, 0, 0, 5, 'ghee'], ['Butter', '1 tsp', 36, 0, 0, 4, 'butter makhan'], ['Cooking oil', '1 tsp', 40, 0, 0, 4.5, 'oil'], ['Sugar', '1 tsp', 16, 0, 4, 0, 'sugar cheeni'],
+    ['Matar paneer', '1 bowl', 320, 14, 16, 22, 'matar mutter paneer peas'], ['Kadai paneer', '1 bowl', 360, 15, 12, 28, 'kadai kadhai karahi paneer'], ['Chilli paneer', '1 plate', 380, 16, 20, 26, 'chilli chili paneer'], ['Shahi paneer', '1 bowl', 420, 14, 14, 34, 'shahi paneer'],
+    ['Baingan bharta', '1 bowl', 170, 4, 16, 10, 'baingan bharta brinjal eggplant'], ['Lauki sabzi', '1 bowl', 110, 2, 12, 6, 'lauki dudhi bottle gourd ghiya'], ['Mushroom masala', '1 bowl', 200, 6, 14, 14, 'mushroom masala'], ['Matar sabzi', '1 bowl', 180, 7, 20, 8, 'matar peas sabzi'],
+    ['Cabbage sabzi', '1 bowl', 120, 3, 12, 7, 'cabbage patta gobi'], ['Karela sabzi', '1 bowl', 130, 3, 10, 9, 'karela bitter gourd'], ['Dum aloo', '1 bowl', 260, 4, 30, 14, 'dum aloo'], ['Sarson ka saag', '1 bowl', 200, 6, 12, 14, 'sarson saag'],
+    ['Pav', '1', 120, 4, 22, 2, 'pav bun ladi'], ['Misal pav', '1 plate', 480, 16, 60, 18, 'misal pav'], ['Aloo tikki', '2 pieces', 280, 4, 34, 14, 'aloo tikki cutlet'], ['Kachori', '1', 190, 4, 20, 11, 'kachori kachauri'],
+    ['Sev puri', '1 plate', 300, 6, 38, 14, 'sev puri'], ['Dahi puri', '1 plate', 280, 7, 38, 11, 'dahi puri'], ['Papdi chaat', '1 plate', 320, 8, 40, 14, 'papdi chaat'], ['Sabudana khichdi', '1 bowl', 380, 6, 58, 14, 'sabudana khichdi sago'],
+    ['Egg fried rice', '1 plate', 480, 16, 64, 17, 'egg fried rice'], ['Chicken fried rice', '1 plate', 520, 24, 62, 19, 'chicken fried rice'], ['Veg manchurian', '1 bowl', 320, 7, 34, 17, 'veg manchurian gobi'], ['Chilli chicken', '1 plate', 420, 30, 18, 25, 'chilli chili chicken'],
+    ['Chicken 65', '1 plate', 400, 30, 14, 25, 'chicken 65 sixty five'], ['Schezwan noodles', '1 plate', 500, 11, 68, 20, 'schezwan szechuan noodles'], ['Mutton biryani', '1 plate', 650, 30, 68, 28, 'mutton biryani biriyani'], ['Egg biryani', '1 plate', 550, 20, 70, 20, 'egg biryani anda'],
+    ['Pasta (red sauce)', '1 plate', 420, 13, 70, 10, 'pasta arrabbiata red sauce penne spaghetti'], ['Pasta (white sauce)', '1 plate', 550, 16, 62, 26, 'pasta white sauce alfredo creamy'], ['Margherita pizza', '2 slices', 500, 20, 60, 20, 'margherita pizza'], ['Garlic bread', '2 pieces', 250, 6, 30, 12, 'garlic bread'],
+    ['Egg sandwich', '1', 330, 15, 32, 15, 'egg sandwich'], ['Paneer sandwich', '1', 380, 16, 36, 19, 'paneer sandwich'], ['Cheese sandwich', '1', 350, 13, 34, 18, 'cheese sandwich grilled'], ['Bread omelette', '1', 330, 16, 30, 16, 'bread omelette omelet'],
+    ['Cheese slice', '1 slice', 60, 4, 1, 4.5, 'cheese slice'], ['Egg roll', '1', 380, 14, 40, 18, 'egg roll frankie kathi anda'], ['Paneer roll', '1', 420, 16, 42, 21, 'paneer roll frankie kathi'], ['Chicken roll', '1', 430, 22, 40, 19, 'chicken roll frankie kathi'],
+    ['Seekh kebab', '2 pieces', 280, 20, 4, 21, 'seekh kebab kabab'], ['Grilled fish', '150 g', 210, 33, 0, 8, 'grilled fish tikka', 150], ['Chicken soup', '1 bowl', 120, 10, 8, 5, 'chicken soup clear'], ['Tomato soup', '1 bowl', 110, 3, 16, 4, 'tomato soup'],
+    ['Sweet corn soup', '1 bowl', 130, 3, 22, 3, 'sweet corn soup'], ['Boiled chana', '1 bowl', 210, 11, 35, 3.5, 'boiled chana chickpeas kala'], ['Corn (boiled)', '1 cup', 130, 4, 29, 2, 'corn bhutta sweet corn'], ['Fruit bowl', '1 bowl', 120, 1.5, 30, 0.5, 'fruit bowl mixed fruits salad'],
+    ['Pomegranate', '1 cup', 145, 3, 33, 2, 'pomegranate anar'], ['Pineapple', '1 cup', 82, 1, 22, 0.2, 'pineapple ananas'], ['Pear', '1', 100, 0.6, 27, 0.2, 'pear nashpati'], ['Chikoo', '1', 80, 0.5, 20, 1, 'chikoo chiku sapota'], ['Strawberries', '1 cup', 50, 1, 12, 0.5, 'strawberry strawberries'], ['Kiwi', '1', 42, 0.8, 10, 0.4, 'kiwi'],
+    ['Cucumber', '1', 30, 1, 6, 0.2, 'cucumber kheera kakdi'], ['Carrot', '1', 25, 0.6, 6, 0.1, 'carrot gajar'], ['Banana shake', '1 glass', 260, 9, 42, 7, 'banana shake milkshake'], ['Chocolate shake', '1 glass', 400, 10, 60, 14, 'chocolate shake milkshake cold'],
+    ['Protein shake with milk', '1 glass', 270, 32, 15, 9, 'protein shake milk whey'], ['Smoothie', '1 glass', 220, 6, 40, 4, 'smoothie'], ['Nimbu pani', '1 glass', 60, 0, 15, 0, 'nimbu pani lemonade lime soda shikanji'], ['Sugarcane juice', '1 glass', 180, 0, 45, 0, 'sugarcane ganne ka ras'],
+    ['Energy drink', '1 can', 110, 0, 28, 0, 'energy drink red bull monster'], ['Cold drink (diet)', '1 can', 1, 0, 0, 0, 'diet coke zero sugar'], ['Cocktail', '1 glass', 200, 0, 20, 0, 'cocktail mojito margarita'],
+    ['Biscuits', '2', 90, 1.5, 13, 4, 'biscuit biscuits parle marie good day'], ['Cookies', '2', 160, 2, 22, 8, 'cookie cookies'], ['Cake', '1 slice', 350, 4, 48, 16, 'cake'], ['Pastry', '1', 320, 4, 40, 16, 'pastry'], ['Brownie', '1', 300, 4, 36, 16, 'brownie'],
+    ['Donut', '1', 280, 4, 33, 15, 'donut doughnut'], ['Milk chocolate', '1 small bar', 230, 3, 25, 13, 'chocolate dairy milk kitkat 5 star snickers'], ['Chips', '1 small pack', 160, 2, 15, 10, 'chips lays wafers crisps'], ['Namkeen / bhujia', '30 g', 160, 4, 14, 10, 'namkeen bhujia mixture sev', 30],
+    ['Popcorn', '1 bowl', 110, 3, 22, 1.5, 'popcorn'], ['Ladoo', '1', 180, 3, 22, 9, 'ladoo laddu besan motichoor'], ['Barfi', '1 piece', 150, 3, 18, 7, 'barfi burfi kaju katli'], ['Gajar halwa', '1 bowl', 330, 6, 40, 16, 'gajar halwa carrot'],
+    ['Suji halwa', '1 bowl', 350, 5, 45, 17, 'suji sooji halwa sheera'], ['Rasmalai', '2 pieces', 250, 7, 30, 11, 'rasmalai ras malai'], ['Kulfi', '1', 200, 5, 22, 10, 'kulfi'], ['Shrikhand', '1 bowl', 280, 8, 40, 9, 'shrikhand'],
+    ['Pancakes', '2', 350, 8, 50, 12, 'pancake pancakes'], ['Croissant', '1', 270, 5, 30, 14, 'croissant'], ['Muffin', '1', 380, 5, 52, 17, 'muffin cupcake'], ['Overnight oats', '1 jar', 350, 15, 50, 9, 'overnight oats'],
+    ['Peanut butter toast', '2 slices', 330, 12, 30, 18, 'peanut butter toast'], ['Avocado toast', '2 slices', 320, 8, 32, 18, 'avocado toast'], ['Granola bar', '1', 190, 4, 29, 7, 'granola bar energy bar'], ['Steamed rice + dal', '1 plate', 380, 13, 66, 6, 'dal chawal rice dal'],
+    ['Rajma chawal', '1 plate', 420, 15, 75, 6, 'rajma chawal rice'], ['Chole bhature', '1 plate (2 bhature)', 850, 22, 100, 40, 'chole bhature bhatura'], ['Idli sambar', '3 idli + sambar', 320, 12, 58, 5, 'idli sambar'], ['Dosa with chutney', '1', 260, 6, 36, 10, 'dosa chutney']
   ].map((f) => ({n: f[0], s: f[1], k: f[2], p: f[3], c: f[4], f: f[5], a: (f[0] + ' ' + (f[6] || '')).toLowerCase(), g: f[7] || 0}));
   const allFoods = () => FOODS.concat(S.custom.map((c) => Object.assign({a: c.n.toLowerCase(), g: 0}, c)));
 
@@ -864,24 +993,63 @@ function initGym() {
   };
   const sumDay = (iso) => (S.food[iso] || []).reduce((a, x) => ({k: a.k + x.k * x.q, p: a.p + x.p * x.q, c: a.c + x.c * x.q, f: a.f + x.f * x.q}), {k: 0, p: 0, c: 0, f: 0});
 
-  // ---------- natural-language parser ----------
+  // ---------- food understanding: fuzzy, Hinglish-aware, and estimates dishes it doesn't know ----------
   const NUM = {a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, chaar: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5, adha: 0.5, aadha: 0.5, couple: 2};
-  const FILL = new Set('i ate had have having for my breakfast lunch dinner snack snacks of some the bowl bowls katori plate plates glass glasses cup cups mug piece pieces pcs slice slices scoop scoops serving servings small medium large big full also then today just ml tbsp tsp spoon spoons'.split(' '));
+  const FILL = new Set('i ate had have having for my breakfast lunch dinner snack snacks of some the bowl bowls katori plate plates glass glasses cup cups mug piece pieces pcs slice slices scoop scoops serving servings small medium large big full also then today just ml tbsp tsp spoon spoons eat eating eaten drank drink drinking around about approx roughly like um uh ok okay so'.split(' '));
+  const SYN = {potato: 'aloo', potatoes: 'aloo', alu: 'aloo', cauliflower: 'gobi', gobhi: 'gobi', spinach: 'palak', anda: 'egg', ande: 'egg', eggs: 'egg', murgh: 'chicken', murg: 'chicken', chawal: 'rice', lentil: 'dal', lentils: 'dal', daal: 'dal', chickpea: 'chole', chickpeas: 'chole', okra: 'bhindi', yoghurt: 'curd', yogurt: 'curd', dahi: 'curd', doodh: 'milk', tea: 'chai', chapati: 'roti', chapatti: 'roti', chappati: 'roti', phulka: 'roti', fulka: 'roti', rotis: 'roti', cottage: 'paneer', panir: 'paneer', peas: 'matar', mutter: 'matar', brinjal: 'baingan', eggplant: 'baingan', shrimp: 'prawns', mince: 'keema', noodle: 'noodles', chowmein: 'noodles', sabji: 'sabzi', subzi: 'sabzi', subji: 'sabzi', coke: 'cola', pepsi: 'cola', curd: 'curd', biriyani: 'biryani', briyani: 'biryani', sandwhich: 'sandwich', sandwitch: 'sandwich', omlette: 'omelette', omlet: 'omelette', idly: 'idli', dosai: 'dosa', protien: 'protein', yougurt: 'curd'};
   const sing = (t) => t.length > 3 && /[^s]s$/.test(t) ? t.slice(0, -1) : t;
   const toks = (s) => s.toLowerCase().replace(/[^a-z0-9./ ]/g, ' ').split(/\s+/).filter(Boolean);
-  const score = (q, f) => {
-    if (!q.length) return 0;
-    const at = f.a.split(/\s+/), set = new Set(at.concat(at.map(sing)));
-    let hit = 0; q.forEach((t) => { if (set.has(t) || set.has(sing(t)) || at.some((x) => x.length > 3 && t.length > 3 && (x.startsWith(t) || t.startsWith(x)))) hit++; });
-    let s = hit / q.length;
-    if (f.n.toLowerCase().startsWith(q.join(' '))) s += 0.3;
-    const nt = toks(f.n).filter((x) => /[a-z]/.test(x)), qs = new Set(q.concat(q.map(sing)));
-    return s - nt.filter((x) => !qs.has(x) && !qs.has(sing(x))).length * 0.06;
+  const skel = (w) => w.toLowerCase().replace(/[^a-z]/g, '').replace(/ph/g, 'f').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/ck/g, 'k').replace(/([bcdgjkpt])h/g, '$1').replace(/y$/, 'i').replace(/(.)\1+/g, '$1');
+  const lev = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return max + 1; let prev = Array.from({length: b.length + 1}, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) { const cur = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); lo = Math.min(lo, cur[j]); } if (lo > max) return max + 1; prev = cur; } return prev[b.length]; };
+  const idx = (f) => { if (!f._t) { const at = f.a.split(/\s+/).filter(Boolean); f._t = new Set(at.concat(at.map(sing))); f._k = [...new Set(at.map(skel).filter(Boolean))]; } return f; };
+  // How well one typed/spoken word matches a food: 1 exact, ~0.9 spelling variant, ~0.8 typo or partial word
+  const tokScore = (t, f, partial) => {
+    idx(f); const s1 = sing(t), sy = SYN[t] || SYN[s1];
+    if (f._t.has(t) || f._t.has(s1) || (sy && sy.split(' ').every((x) => f._t.has(x)))) return 1;
+    const st = skel(t); if (!st) return 0;
+    if (f._k.includes(st) || f._k.includes(skel(s1))) return 0.92;
+    let b = 0;
+    for (const x of f._k) {
+      if (st.length >= 4 && x.length >= 4 && lev(st, x, st.length >= 7 ? 2 : 1) <= (st.length >= 7 ? 2 : 1)) b = Math.max(b, 0.85);
+      else if (partial && st.length >= 2 && x.startsWith(st)) b = Math.max(b, 0.8);
+      else if (st.length > 3 && x.length > 3 && (x.startsWith(st) || st.startsWith(x))) b = Math.max(b, 0.72);
+    }
+    return b;
   };
-  const best = (q) => { let b = null, bs = 0; allFoods().forEach((f) => { const s = score(q, f); if (s > bs) { bs = s; b = f; } }); return bs >= 0.5 ? b : null; };
+  const score = (q, f, partial) => {
+    if (!q.length) return 0;
+    let s = q.reduce((a, t, i) => a + tokScore(t, f, partial && i === q.length - 1), 0) / q.length;
+    if (f.n.toLowerCase().startsWith(q.join(' '))) s += 0.3;
+    const nt = toks(f.n).filter((x) => /[a-z]/.test(x) && x.length > 1);
+    const miss = nt.filter((x) => !q.some((t) => tokScore(t, {a: x}) >= 0.85)).length;
+    return s - miss * 0.06;
+  };
+  const best = (q) => { let b = null, bs = 0; allFoods().forEach((f) => { const s = score(q, f); if (s > bs) { bs = s; b = f; } }); return bs >= 0.75 ? b : null; };
+  // Dishes it has never seen: estimate from the kind of dish and its main ingredient
+  const CATS = [
+    [/biryani|biriyani|pulao|pulav/, '1 plate', 500, 18, 65, 18], [/fried rice|noodle|chowmein|hakka|schezwan|manchurian|ramen/, '1 plate', 460, 12, 62, 18], [/pasta|spaghetti|penne|macaroni|lasagna/, '1 plate', 480, 15, 62, 18],
+    [/pizza/, '2 slices', 560, 22, 64, 22], [/burger/, '1', 430, 18, 45, 19], [/sandwich|sub\b|toast|bagel/, '1', 330, 13, 36, 14], [/wrap|roll|frankie|kathi|shawarma|burrito|taco/, '1', 420, 18, 42, 19],
+    [/salad/, '1 bowl', 180, 8, 14, 10], [/soup|rasam|broth/, '1 bowl', 130, 6, 14, 5], [/dosa|uttapam|uthappam|chilla|cheela|pancake|crepe/, '1', 230, 7, 32, 8], [/paratha|parantha|kulcha|thepla/, '1', 270, 7, 36, 11],
+    [/curry|masala|gravy|sabzi|sabji|bhaji|korma|kadai|kadhai|makhani|do pyaza|kofta|bharta|stew|dal|daal/, '1 bowl', 260, 10, 16, 17], [/tikka|kebab|kabab|grilled|tandoori|roast|bbq|steak/, '1 serving', 280, 26, 6, 16],
+    [/fry|fried|pakora|pakoda|bhajiya|cutlet|tikki|samosa|kachori|vada|wada|nuggets/, '1 serving', 300, 8, 28, 18], [/cake|pastry|brownie|cookie|biscuit|dessert|sweet|mithai|halwa|ladoo|laddu|barfi|kheer|pudding|ice cream|kulfi/, '1 serving', 300, 5, 40, 14],
+    [/shake|smoothie|frappe|lassi/, '1 glass', 280, 9, 42, 8], [/juice|soda|drink|cola|lemonade|nimbu|sharbat/, '1 glass', 120, 0, 30, 0], [/chaat|puri|bhel|sev/, '1 plate', 290, 7, 40, 11], [/bowl/, '1 bowl', 420, 22, 45, 15], [/rice|khichdi|khichri|pongal/, '1 bowl', 260, 6, 45, 6]];
+  const PROT = [[/chicken|murgh|mutton|lamb|goat|keema|fish|prawn|shrimp|beef|pork|turkey/, 18, 60, 3], [/paneer|tofu|soya/, 12, 80, 6], [/egg|anda/, 9, 70, 5], [/chole|chana|rajma|dal|lentil|moong|sprout/, 6, 40, 1]];
+  const title = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+  const estimate = (ws) => {
+    const txt = ws.join(' '), c = CATS.find((x) => x[0].test(txt));
+    let e = c ? {s: c[1], k: c[2], p: c[3], c: c[4], f: c[5]} : null;
+    if (!e) { // no dish type: lean on the closest known food in the phrase
+      let bf = null, bs = 0; allFoods().forEach((f) => { const s = score(ws, f); if (s > bs) { bs = s; bf = f; } });
+      e = bf && bs >= 0.4 ? {s: bf.s, k: bf.k, p: bf.p, c: bf.c, f: bf.f} : {s: '1 serving', k: 250, p: 8, c: 30, f: 10, rough: true};
+    }
+    const pr = PROT.find((x) => x[0].test(txt)); if (pr && c) { e.p += pr[1]; e.k += pr[2]; e.f += pr[3]; }
+    return {n: title(txt), s: e.s, k: Math.round(e.k / 10) * 10, p: Math.round(e.p), c: Math.round(e.c), f: Math.round(e.f), est: true, rough: !!e.rough, a: txt};
+  };
   const isQty = (x) => /^\d+(\.\d+)?$/.test(x) || (NUM[x] !== undefined && x !== 'a' && x !== 'an');
   const splitNums = (chunk) => { const out = []; let cur = []; chunk.split(/\s+/).filter(Boolean).forEach((x) => { if (isQty(x) && cur.some((y) => !FILL.has(y) && !isQty(y) && NUM[y] === undefined && !/^(g|gm|gms|gram|grams)$/.test(y))) { out.push(cur.join(' ')); cur = []; } cur.push(x); }); if (cur.length) out.push(cur.join(' ')); return out; };
-  const parse = (text) => text.toLowerCase().split(/\s*(?:,|;|\band\b|\bwith\b|\bplus\b|\baur\b|&|\+|\n)\s*/).flatMap(splitNums).map((chunk) => {
+  const SPLIT = /\s*(?:,|;|\.\s|\band\b|\bwith\b|\bplus\b|\baur\b|\balong with\b|\bthen\b|&|\+|\n)\s*/;
+  const parse = (text) => String(text || '').toLowerCase().split(SPLIT).flatMap(splitNums).map((chunk) => {
     let q = null, grams = 0; const words = [];
     toks(chunk).forEach((t, i, arr) => {
       const m = t.match(/^(\d+(?:\.\d+)?)(g|gm|gms|gram|grams)?$/);
@@ -890,20 +1058,26 @@ function initGym() {
       if (/^\d+\/\d+$/.test(t) && q === null) { const [a, b] = t.split('/'); q = +a / +b; return; }
       if (NUM[t] !== undefined && q === null) { q = NUM[t]; return; }
       if (NUM[t] !== undefined) return;
-      if (!FILL.has(t)) words.push(t);
+      if (!FILL.has(t) && /[a-z]/.test(t)) words.push(t);
     });
     if (!words.length) return null;
-    // "roti dal" or "idli sambar" spoken without a pause: split into foods when every piece matches
-    const hits = (f, ws) => { const at = f.a.split(/\s+/), set = new Set(at.concat(at.map(sing))); return ws.filter((t) => set.has(t) || set.has(sing(t)) || at.some((x) => x.length > 3 && t.length > 3 && (x.startsWith(t) || t.startsWith(x)))).length; };
-    const seg = (ws) => { const f = best(ws); if (f && hits(f, ws) === ws.length) return [[ws, f]]; for (let i = 1; i < ws.length; i++) { const a = best(ws.slice(0, i)); if (a && hits(a, ws.slice(0, i)) === i) { const rest = seg(ws.slice(i)); if (rest) return [[ws.slice(0, i), a]].concat(rest); } } return null; };
-    const parts = (words.length > 1 && seg(words)) || [[words, best(words)]];
+    // "roti dal" or "idli sambar" said without a pause: split into separate foods when every piece is a confident match
+    const full = (f, ws) => f && ws.every((t) => tokScore(t, f) >= 0.85);
+    const seg = (ws) => { const f = best(ws); if (full(f, ws)) return [[ws, f]]; for (let i = 1; i < ws.length; i++) { const a = best(ws.slice(0, i)); if (full(a, ws.slice(0, i))) { const rest = seg(ws.slice(i)); if (rest) return [[ws.slice(0, i), a]].concat(rest); } } return null; };
+    const whole = best(words);
+    // a dish word ("paneer pasta", "egg wrap") means one dish, not two foods
+    const dish = /\b(pasta|spaghetti|sandwich|wrap|roll|frankie|pizza|burger|salad|soup|biryani|curry|masala|noodles|bowl|tikka|kebab|paratha|dosa|shake|smoothie|toast|bhurji|fry|fried)\b/.test(words.join(' '));
+    const parts = whole ? [[words, whole]] : (words.length > 1 && !dish && seg(words)) || [[words, estimate(words)]];
     return parts.map(([ws, f], j) => { let qq = j === 0 ? q : null; if (j === 0 && f && grams && f.g) qq = grams / f.g; return {raw: ws.join(' '), f, q: Math.max(0.25, Math.round((qq || 1) * 4) / 4)}; });
   }).flat().filter(Boolean);
+  const lastChunk = (text) => String(text || '').split(SPLIT).pop();
   const suggest = (text) => {
-    const last = text.split(/,|\band\b|\bwith\b|\+/).pop().trim();
-    const q = toks(last).filter((t) => !FILL.has(t) && !/^\d/.test(t) && NUM[t] === undefined);
+    const q = toks(lastChunk(text)).filter((t) => !FILL.has(t) && !/^\d/.test(t) && NUM[t] === undefined);
     if (!q.length) return [];
-    return allFoods().map((f) => [score(q, f), f]).filter((x) => x[0] >= 0.5).sort((a, b) => b[0] - a[0]).slice(0, 7).map((x) => x[1]);
+    const ranked = allFoods().map((f) => [score(q, f, true), f]).filter((x) => x[0] >= 0.5).sort((a, b) => b[0] - a[0]).slice(0, 6);
+    const out = ranked.map((x) => x[1]);
+    if (!ranked.length || ranked[0][0] < 0.75) out.push(estimate(q));
+    return out;
   };
   const mealNow = () => { const hr = +new Date().toLocaleString('en-GB', {hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata'}); return hr < 11 ? 'Breakfast' : hr < 16 ? 'Lunch' : hr < 19 ? 'Snacks' : 'Dinner'; };
   const MEALS = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
@@ -972,66 +1146,98 @@ function initGym() {
       timer = setInterval(() => { t--; const s = rb.querySelector('.gy-timer'); if (s) s.textContent = t; if (t <= 0) { clearInterval(timer); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (_) {} toast('Rest over: next set'); drawWorkout(); } }, 1000); };
   }
 
+  let mealSel = null;
+  const qtyLabel = (q) => (q % 1 ? q.toFixed(2).replace(/0$/, '') : String(q));
+  // Log straight away: no review step. Wrong guesses are fixed in the list with − / + / ✕ or by tapping the kcal.
+  function logItems(items) {
+    items = (items || []).filter((x) => x && x.f);
+    if (!items.length) return 0;
+    const m = mealSel || mealNow(), day = S.food[viewDay] = S.food[viewDay] || [];
+    items.forEach((x) => { const f = x.f; day.push({id: uid(), t: Date.now(), n: f.n, s: f.s, q: x.q, k: f.k, p: f.p, c: f.c, f: f.f, m, e: f.est ? 1 : 0}); if (!f.est) S.freq[f.n] = (S.freq[f.n] || 0) + 1; });
+    save(); draw();
+    const kc = Math.round(items.reduce((a, x) => a + x.f.k * x.q, 0));
+    toast(`Logged ${items.map((x) => (x.q !== 1 ? qtyLabel(x.q) + '× ' : '') + x.f.n).join(', ')} · ${kc} kcal`);
+    return items.length;
+  }
+  // Editing a logged item replaces it with a new id so the change syncs cleanly to other devices.
+  function editItem(i, ch) {
+    const L = S.food[viewDay] || [], old = L[i]; if (!old) return;
+    const nx = Object.assign({}, old, ch, {id: uid(), t: old.t || Date.now()});
+    if (old.id) S.del[old.id] = Date.now();
+    if (nx.q <= 0) L.splice(i, 1); else L.splice(i, 1, nx);
+    save(); draw();
+  }
+
   function drawCal() {
     const el = document.getElementById('gy-cal'), T = targets(dow(viewDay)), tot = sumDay(viewDay), list = S.food[viewDay] || [];
-    const left = T.kcal - tot.k, isT = viewDay === TODAY;
+    const left = T.kcal - tot.k, isT = viewDay === TODAY, meal = mealSel || mealNow();
     const top = Object.entries(S.freq).sort((a, b) => b[1] - a[1]).map((x) => allFoods().find((f) => f.n === x[0])).filter(Boolean).slice(0, 8);
     const chips = (top.length >= 4 ? top : ['Boiled egg', 'Roti / chapati', 'Dal tadka', 'Rice (cooked)', 'Chicken breast (grilled)', 'Whey protein', 'Curd / dahi', 'Banana'].map((n) => FOODS.find((f) => f.n === n)));
     el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Calorie tracker</h3><div class="row"><button class="gy-btn" id="gy-prev" type="button" aria-label="Previous day">◀</button><span class="pill">${isT ? 'Today' : fmtD(viewDay)}</span><button class="gy-btn" id="gy-next" type="button" aria-label="Next day" ${isT ? 'disabled' : ''}>▶</button></div></div>
       <div class="gy-ring">${ring(tot.k, T.kcal, left >= 0 ? 'kcal left' : 'kcal over')}<div class="gy-mac"><p class="kn" style="margin:0">${Math.round(tot.k).toLocaleString('en-IN')} eaten of ${T.kcal.toLocaleString('en-IN')} kcal</p>${mbar('Protein', tot.p, T.p, 'linear-gradient(90deg,#22c55e,#86efac)')}${mbar('Carbs', tot.c, T.c, 'linear-gradient(90deg,#f59e0b,#fcd34d)')}${mbar('Fat', tot.f, T.f, 'linear-gradient(90deg,#ec4899,#f9a8d4)')}</div></div>
-      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" placeholder="e.g. 2 roti, dal and a bowl of curd" autocomplete="off" aria-label="What did you eat?"><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
+      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" type="search" enterkeyhint="done" placeholder="Type or say it: 2 roti, dal and curd" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="What did you eat?"><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
+      <div class="row" style="justify-content:space-between"><div class="gy-heard" id="gy-heard"></div><label class="kn" style="margin:0">Adding to <select class="gy-mealsel" id="gy-meal">${MEALS.map((m) => `<option ${m === meal ? 'selected' : ''}>${m}</option>`).join('')}</select></label></div>
       <div class="gy-chips">${chips.map((f) => `<button type="button" data-n="${h(f.n)}">+ ${h(f.n)}</button>`).join('')}</div>
-      <div id="gy-pend"></div>
-      <div class="gy-meal">${list.length ? MEALS.map((m) => { const L = list.map((x, i) => [x, i]).filter((p) => p[0].m === m); if (!L.length) return ''; const mk = L.reduce((a, p) => a + p[0].k * p[0].q, 0); return `<div class="mh"><span>${m}</span><span>${Math.round(mk)} kcal</span></div>${L.map(([x, i]) => `<div class="fi"><div>${h(x.n)} <span>× ${x.q} (${h(x.s)})</span></div><span>${Math.round(x.k * x.q)} kcal · ${Math.round(x.p * x.q)} g P</span><button type="button" data-del="${i}" aria-label="Remove ${h(x.n)}">✕</button></div>`).join('')}`; }).join('') : `<p class="note">Nothing logged ${isT ? 'yet today' : 'on this day'}. Type or tap 🎙️ and say something like “two eggs, one toast and black coffee”.</p>`}</div>`;
-    drawPending();
-    const q = document.getElementById('gy-q'), sug = document.getElementById('gy-sug');
-    let act = -1, cur = [];
-    const showSug = () => { cur = suggest(q.value); act = -1; sug.hidden = !cur.length; sug.innerHTML = cur.map((f, i) => `<li data-i="${i}"><b style="font-weight:500">${h(f.n)}</b><span>${h(f.s)} · ${f.k} kcal</span></li>`).join(''); sug.querySelectorAll('li').forEach((li) => { li.onmousedown = (e) => { e.preventDefault(); pickSug(+li.dataset.i); }; }); };
-    const pickSug = (i) => { const f = cur[i]; if (!f) return; const parts = q.value.split(/(,|\band\b|\bwith\b|\+)/); const last = parts.pop(); const pq = parse(last)[0]; pending.push({raw: f.n, f, q: pq && pq.q ? pq.q : 1}); q.value = parts.join('').replace(/(,|\band\b|\bwith\b|\+)\s*$/, '').trim(); sug.hidden = true; drawPending(); q.focus(); };
+      <div class="gy-meal">${list.length ? MEALS.map((m) => { const L = list.map((x, i) => [x, i]).filter((p) => p[0].m === m); if (!L.length) return ''; const mk = L.reduce((a, p) => a + p[0].k * p[0].q, 0); return `<div class="mh"><span>${m}</span><span>${Math.round(mk)} kcal</span></div>${L.map(([x, i]) => `<div class="fi"><div>${h(x.n)} <span>${h(x.s)}${x.e ? ' · <i class="est">estimate</i>' : ''}</span></div><span class="fq"><button type="button" data-qm="${i}" aria-label="Less ${h(x.n)}">−</button><b>${qtyLabel(x.q)}</b><button type="button" data-qp="${i}" aria-label="More ${h(x.n)}">+</button></span><span data-kc="${i}" title="Tap to change calories">${Math.round(x.k * x.q)} kcal · ${Math.round(x.p * x.q)} g P</span><button type="button" data-del="${i}" aria-label="Remove ${h(x.n)}">✕</button></div>`).join('')}`; }).join('') : `<p class="note">Nothing logged ${isT ? 'yet today' : 'on this day'}. Type or tap 🎙️ and say something like “two eggs, one toast and black coffee”, then tap the match.</p>`}</div>`;
+    const q = document.getElementById('gy-q'), sug = document.getElementById('gy-sug'), heard = document.getElementById('gy-heard');
+    let act = -1, cur = [], smart = null;
+    const rows = () => sug.querySelectorAll('li');
+    const showSug = () => {
+      const txt = q.value.trim(); cur = txt ? suggest(txt) : []; act = -1;
+      const all = txt ? parse(txt) : [];
+      smart = all.length > 1 || (all.length === 1 && all[0].q !== 1) ? all : null;
+      const head = smart ? `<li class="smart" data-s="1"><b style="font-weight:600">✨ Log all: ${h(smart.map((x) => (x.q !== 1 ? qtyLabel(x.q) + '× ' : '') + x.f.n).join(', '))}</b><span>${Math.round(smart.reduce((a, x) => a + x.f.k * x.q, 0))} kcal${smart.some((x) => x.f.est) ? ' · includes an estimate' : ''}</span></li>` : '';
+      sug.innerHTML = head + cur.map((f, i) => `<li data-i="${i}"><b style="font-weight:500">${h(f.n)}${f.est ? `<span class="tag">${f.rough ? 'rough guess' : 'estimate'}</span>` : ''}</b><span>${h(f.s)} · ${f.k} kcal</span></li>`).join('');
+      sug.hidden = !(head || cur.length);
+      rows().forEach((li) => { li.onmousedown = (e) => e.preventDefault(); li.onclick = () => { li.dataset.s ? pickSmart() : pickSug(+li.dataset.i); }; });
+    };
+    const done = () => { q.value = ''; sug.hidden = true; heard.textContent = ''; };
+    const pickSmart = () => { if (smart && logItems(smart)) done(); };
+    // Picking one match logs it, along with anything said before it ("2 roti, d…" → 2 roti + the dal you picked)
+    const pickSug = (i) => { const f = cur[i]; if (!f) return; const txt = q.value, last = lastChunk(txt), before = txt.slice(0, txt.length - last.length);
+      const pq = parse(last)[0], items = parse(before).concat([{raw: f.n, f, q: pq && pq.q ? pq.q : 1}]); if (logItems(items)) done(); };
     q.oninput = showSug;
+    q.onfocus = () => { if (q.value.trim()) showSug(); };
     q.onkeydown = (e) => {
-      if (e.key === 'ArrowDown' && cur.length) { e.preventDefault(); act = (act + 1) % cur.length; } else if (e.key === 'ArrowUp' && cur.length) { e.preventDefault(); act = (act - 1 + cur.length) % cur.length; }
-      else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0) return pickSug(act); if (q.value.trim()) { pending = pending.concat(parse(q.value)); q.value = ''; sug.hidden = true; drawPending(); } return; }
+      const n = rows().length;
+      if (e.key === 'ArrowDown' && n) { e.preventDefault(); act = (act + 1) % n; } else if (e.key === 'ArrowUp' && n) { e.preventDefault(); act = (act - 1 + n) % n; }
+      else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0) { const li = rows()[act]; return li.dataset.s ? pickSmart() : pickSug(+li.dataset.i); } if (q.value.trim()) { if (logItems(parse(q.value))) done(); } return; }
       else if (e.key === 'Escape') { sug.hidden = true; return; } else return;
-      sug.querySelectorAll('li').forEach((li, i) => li.classList.toggle('act', i === act));
+      rows().forEach((li, i) => li.classList.toggle('act', i === act));
     };
-    q.onblur = () => setTimeout(() => { sug.hidden = true; }, 150);
-    el.querySelectorAll('.gy-chips button').forEach((b) => { b.onclick = () => { const f = allFoods().find((x) => x.n === b.dataset.n); if (f) { pending.push({raw: f.n, f, q: 1}); drawPending(); } }; });
+    q.onblur = () => setTimeout(() => { if (!listening) sug.hidden = true; }, 200);
+    document.getElementById('gy-meal').onchange = (e) => { mealSel = e.target.value; };
+    el.querySelectorAll('.gy-chips button').forEach((b) => { b.onclick = () => { const f = allFoods().find((x) => x.n === b.dataset.n); if (f) logItems([{raw: f.n, f, q: 1}]); }; });
     el.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { const gone = S.food[viewDay].splice(+b.dataset.del, 1)[0]; if (gone && gone.id) S.del[gone.id] = Date.now(); save(); draw(); }; });
-    document.getElementById('gy-prev').onclick = () => { viewDay = addDays(viewDay, -1); pending = []; drawCal(); };
-    document.getElementById('gy-next').onclick = () => { if (viewDay < TODAY) { viewDay = addDays(viewDay, 1); pending = []; drawCal(); } };
-    const mic = document.getElementById('gy-mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    mic.onclick = () => {
-      if (!SR) { q.focus(); return toast('Voice isn’t available in this browser. Use the mic on your keyboard instead.'); }
-      const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.maxAlternatives = 1; let finalT = '';
-      mic.classList.add('on'); q.placeholder = 'Listening… say what you ate';
-      rec.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) finalT = t; } q.value = t; };
-      rec.onerror = (e) => { mic.classList.remove('on'); q.placeholder = 'e.g. 2 roti, dal and a bowl of curd'; if (e.error === 'not-allowed') toast('Allow microphone access to log by voice'); };
-      rec.onend = () => { mic.classList.remove('on'); q.placeholder = 'e.g. 2 roti, dal and a bowl of curd'; const t = (finalT || q.value).trim(); if (t) { pending = pending.concat(parse(t)); q.value = ''; drawPending(); } };
-      try { rec.start(); } catch (_) { mic.classList.remove('on'); }
-    };
-  }
+    el.querySelectorAll('[data-qm]').forEach((b) => { b.onclick = () => { const x = S.food[viewDay][+b.dataset.qm]; editItem(+b.dataset.qm, {q: x.q > 1 ? x.q - 1 : x.q - 0.25}); }; });
+    el.querySelectorAll('[data-qp]').forEach((b) => { b.onclick = () => { const x = S.food[viewDay][+b.dataset.qp]; editItem(+b.dataset.qp, {q: x.q < 1 ? x.q + 0.25 : x.q + 1}); }; });
+    el.querySelectorAll('[data-kc]').forEach((sp) => { sp.onclick = () => { const i = +sp.dataset.kc, x = S.food[viewDay][i]; const v = parseFloat(prompt(`Calories for one ${x.s} of ${x.n}?`, String(Math.round(x.k)))); if (!(v > 0)) return;
+      const r = v / (x.k || v); editItem(i, {k: v, p: Math.round(x.p * r), c: Math.round(x.c * r), f: Math.round(x.f * r), e: 0});
+      const c = S.custom.find((cf) => cf.n === x.n); if (c) Object.assign(c, {k: v}); else if (!FOODS.some((f) => f.n === x.n)) S.custom.push({n: x.n, s: x.s, k: v, p: Math.round(x.p * r), c: Math.round(x.c * r), f: Math.round(x.f * r)}); save(); }; });
+    document.getElementById('gy-prev').onclick = () => { viewDay = addDays(viewDay, -1); drawCal(); };
+    document.getElementById('gy-next').onclick = () => { if (viewDay < TODAY) { viewDay = addDays(viewDay, 1); drawCal(); } };
 
-  function drawPending() {
-    const box = document.getElementById('gy-pend'); if (!box) return;
-    if (!pending.length) { box.innerHTML = ''; return; }
-    const meal = mealNow(), tk = pending.reduce((a, x) => a + (x.f ? x.f.k * x.q : (+x.k || 0)), 0);
-    box.innerHTML = `<div class="gy-pend"><div class="row" style="justify-content:space-between"><b style="font-size:13px">Check and add · ${Math.round(tk)} kcal</b><select id="gy-meal" aria-label="Meal">${MEALS.map((m) => `<option ${m === meal ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
-      ${pending.map((x, i) => x.f ? `<div class="gy-pi"><span>${h(x.f.n)} <span class="kn" style="display:inline">${h(x.f.s)}</span></span><span class="q"><button type="button" data-m="${i}" aria-label="Less">−</button><b>${x.q}</b><button type="button" data-p="${i}" aria-label="More">+</button></span><span class="k">${Math.round(x.f.k * x.q)} kcal</span></div>`
-        : `<div class="gy-pi miss"><span>“${h(x.raw)}” <span class="kn" style="display:inline">not in the list: enter kcal</span></span><input type="number" inputmode="numeric" data-k="${i}" placeholder="kcal" value="${x.k || ''}" aria-label="Calories for ${h(x.raw)}"><button type="button" class="gy-btn" data-x="${i}" aria-label="Remove">✕</button></div>`).join('')}
-      <div class="row"><button class="gy-btn pri" id="gy-add" type="button">Add to log</button><button class="gy-btn" id="gy-clr" type="button">Clear</button></div></div>`;
-    box.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { const x = pending[+b.dataset.m]; x.q = Math.max(0, x.q - (x.q > 1 ? 1 : 0.25)); if (!x.q) pending.splice(+b.dataset.m, 1); drawPending(); }; });
-    box.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { const x = pending[+b.dataset.p]; x.q = x.q < 1 ? x.q + 0.25 : x.q + 1; drawPending(); }; });
-    box.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { pending.splice(+b.dataset.x, 1); drawPending(); }; });
-    box.querySelectorAll('[data-k]').forEach((inp) => { inp.oninput = () => { pending[+inp.dataset.k].k = inp.value; }; });
-    document.getElementById('gy-clr').onclick = () => { pending = []; drawPending(); };
-    document.getElementById('gy-add').onclick = () => {
-      const m = document.getElementById('gy-meal').value, day = S.food[viewDay] = S.food[viewDay] || [];
-      for (const x of pending) {
-        if (x.f) { day.push({id: uid(), t: Date.now(), n: x.f.n, s: x.f.s, q: x.q, k: x.f.k, p: x.f.p, c: x.f.c, f: x.f.f, m}); S.freq[x.f.n] = (S.freq[x.f.n] || 0) + 1; }
-        else { const k = parseFloat(x.k); if (!(k > 0)) return toast(`Add calories for “${x.raw}” or remove it`); const name = x.raw.replace(/\b\w/g, (c) => c.toUpperCase()); const cf = {n: name, s: '1 serving', k, p: 0, c: 0, f: 0}; if (!S.custom.some((c) => c.n === name)) S.custom.push(cf); day.push(Object.assign({id: uid(), t: Date.now(), q: 1, m}, cf)); }
-      }
-      pending = []; save(); draw(); toast('Added to your log');
+    // ---- voice: words appear in the search box as you speak, then you tap the match ----
+    const mic = document.getElementById('gy-mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const keyboard = (msg) => { listening = false; mic.classList.remove('on'); heard.textContent = msg; q.focus(); };
+    mic.onclick = () => {
+      if (listening && voice) { try { voice.stop(); } catch (_) {} return; }
+      if (!SR) return keyboard('Voice typing isn’t built into this browser. Tap the 🎤 on your keyboard and speak; your words will fill the box.');
+      const base = q.value.trim() ? q.value.trim() + ', ' : '';
+      let got = false, err = '';
+      const rec = voice = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      rec.onstart = () => { heard.textContent = '🔴 Listening… say what you ate'; };
+      rec.onresult = (e) => { got = true; let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; q.value = base + t.trim(); heard.textContent = '🔴 ' + t; showSug(); };
+      rec.onerror = (e) => { err = e.error || 'error'; };
+      rec.onend = () => { clearTimeout(wd); listening = false; voice = null; mic.classList.remove('on');
+        if (got && q.value.trim()) { showSug(); heard.textContent = 'Tap the match to log it (✨ logs everything you said).'; return; }
+        if (err === 'not-allowed' || err === 'service-not-allowed') return keyboard('The microphone is blocked for this page (on iPhone, voice works in Safari, not from the home-screen icon). Tap the 🎤 on your keyboard instead.');
+        if (err === 'audio-capture') return keyboard('No microphone found. Tap the 🎤 on your keyboard instead.');
+        if (err && err !== 'no-speech' && err !== 'aborted') return keyboard('Voice didn’t work here. Tap the 🎤 on your keyboard and speak instead.');
+        heard.textContent = 'Didn’t catch that. Tap 🎙️ and try again, a little closer to the phone.'; };
+      const wd = setTimeout(() => { if (!got) { try { rec.abort(); } catch (_) {} } }, 9000);
+      try { rec.start(); listening = true; mic.classList.add('on'); q.placeholder = 'Listening…'; setTimeout(() => { q.placeholder = 'Type or say it: 2 roti, dal and curd'; }, 4000); }
+      catch (_) { clearTimeout(wd); keyboard('Voice couldn’t start. Tap the 🎤 on your keyboard and speak instead.'); }
     };
   }
 
@@ -1069,7 +1275,7 @@ function initGym() {
     const seal = async (o) => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, ck, enc.encode(JSON.stringify(o))); return JSON.stringify({iv: ub64(iv), ct: ub64(ct)}); };
     const open = async (s) => { const j = JSON.parse(s); return JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(j.iv)}, ck, b64(j.ct)))); };
     const fetchRow = async () => { const rows = await rpc('gym_get', {k: cfg.row}); return rows && rows[0] ? {ver: rows[0].ver, data: await open(rows[0].blob)} : null; };
-    const apply = (o) => { const before = JSON.stringify(S); S = norm(o); if (JSON.stringify(S) !== before) { save(false); const a = document.activeElement; if (pending.length || (a && root.contains(a) && a.tagName === 'INPUT')) { dirty = true; } else draw(); } };
+    const apply = (o) => { const before = JSON.stringify(S); S = norm(o); if (JSON.stringify(S) !== before) { save(false); const a = document.activeElement; if (pending.length || listening || (a && root.contains(a) && a.tagName === 'INPUT')) { dirty = true; } else draw(); } };
     let dirty = false;
     // Entries sent from the iPhone widget wait in an inbox until a device with the key picks them up.
     const takeInbox = (o, it) => {
@@ -1124,10 +1330,10 @@ function initGym() {
   try {
     const u = new URL(location.href), lg = (u.searchParams.get('log') || '').trim(), wq = u.searchParams.get('w');
     if (lg || wq || location.hash === '#gym') {
-      if (lg) { pending = parse(lg); drawPending(); if (!pending.length) toast('Could not find food in: ' + lg); }
+      if (lg && !logItems(parse(lg))) toast('Could not find food in: ' + lg);
       if (wq) { const wi = document.getElementById('gy-wi'); if (wi) wi.value = parseFloat(String(wq).replace(',', '.')) || ''; }
       if (lg || wq) { u.searchParams.delete('log'); u.searchParams.delete('w'); history.replaceState(null, '', u.pathname + (u.search || '') + '#gym'); }
-      setTimeout(() => { const el = document.getElementById(lg ? 'gy-pend' : wq ? 'gy-wf' : 'gym'); if (el) el.scrollIntoView({block: lg || wq ? 'center' : 'start'}); }, 60);
+      setTimeout(() => { const el = document.getElementById(lg ? 'gy-cal' : wq ? 'gy-wf' : 'gym'); if (el) el.scrollIntoView({block: lg || wq ? 'center' : 'start'}); }, 60);
     }
   } catch (_) {}
 }
