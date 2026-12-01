@@ -819,7 +819,7 @@ function initGym() {
   const r50 = (x) => Math.round(x / 50) * 50;
   const toast = (msg) => { const t = document.createElement('div'); t.className = 'gy-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 350); }, 1800); };
   const TODAY = istToday();
-  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null, listening = false, voice = null;
+  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null, listening = false, voice = null, REC = null, recBusy = false;
 
   // ---------- weekly plan (Mon=1 … Sun=0) ----------
   const PLAN = {
@@ -1254,27 +1254,43 @@ function initGym() {
       heard.innerHTML = `${h(msg)} <button type="button" class="gy-btn" id="gy-kbd" style="padding:3px 10px;font-size:12px;margin-top:4px">⌨️ Use keyboard voice</button>`;
       document.getElementById('gy-kbd').onclick = () => { heard.textContent = 'Tap the 🎤 key on your keyboard and speak. Your words fill the box.'; q.focus(); };
     };
-    mic.onclick = () => {
-      if (listening && voice) { try { voice.stop(); } catch (_) {} return; }
-      if (!SR) return fallback('This browser has no built-in voice typing.');
+    // iPhone Safari gets stuck if a second recogniser is created while the first still holds the mic,
+    // so one recogniser is reused, fully stopped between uses, and each session ignores late events from the last one.
+    const startSession = () => {
       const base = q.value.trim() ? q.value.trim() + ', ' : '';
-      let got = false, err = '', lastAt = 0;
-      const rec = voice = new SR(); rec.lang = getLang(); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      rec.onstart = () => { heard.textContent = '🔴 Listening… say what you ate, then pause'; };
-      rec.onresult = (e) => { got = true; lastAt = Date.now(); let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; t = t.replace(/\s+/g, ' ').trim(); q.value = base + t; heard.textContent = '🔴 ' + t; showSug(); };
-      rec.onerror = (e) => { err = e.error || 'error'; };
-      rec.onend = () => { clearInterval(tick); listening = false; voice = null; mic.classList.remove('on');
-        if (got && q.value.trim()) { showSug(); heard.textContent = 'Tap the match to log it (✨ logs everything you said).'; return; }
+      let got = false, err = '', lastAt = 0, ended = false;
+      const rec = REC || (REC = new SR()); voice = rec; recBusy = true;
+      rec.lang = getLang(); rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      const t0 = Date.now();
+      const finish = () => {
+        if (ended) return; ended = true; clearInterval(tick); recBusy = false;
+        if (voice === rec) { listening = false; voice = null; }
+        mic.classList.remove('on');
+        if (got && q.value.trim()) { showSug(); heard.textContent = 'Tap the match to log it (✨ logs everything you said). Tap 🎙️ to add more.'; return; }
         if (err === 'not-allowed' || err === 'service-not-allowed') return fallback('Voice is blocked here. On iPhone, Safari needs Siri & Dictation switched on (Settings → Siri), and it may not work from the home-screen icon.');
         if (err === 'audio-capture') return fallback('No microphone was found.');
         if (err === 'language-not-supported') return fallback('This phone doesn’t support that voice language. Tap EN/हिंदी to switch.');
         if (err && err !== 'no-speech' && err !== 'aborted') return fallback('Voice didn’t work (' + err + ').');
-        fallback('No words came through from the phone’s speech service.'); };
-      const t0 = Date.now();
-      // stop 1.8 s after you stop talking; give up after 6 s if no words arrive at all
-      const tick = setInterval(() => { const now = Date.now(); if ((got && now - lastAt > 1800) || (!got && now - t0 > 6000)) { clearInterval(tick); try { rec.stop(); } catch (_) {} setTimeout(() => { if (voice === rec) { try { rec.abort(); } catch (_) {} rec.onend(); } }, 1200); } }, 300);
-      try { rec.start(); listening = true; mic.classList.add('on'); }
-      catch (_) { clearInterval(tick); fallback('Voice couldn’t start.'); }
+        if (!got) fallback('No words came through. Tap 🎙️ to try again.');
+      };
+      rec.onstart = () => { if (!ended) heard.textContent = '🔴 Listening… say what you ate, then pause'; };
+      rec.onaudiostart = rec.onstart;
+      rec.onresult = (e) => { if (ended) return; got = true; lastAt = Date.now(); let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; t = t.replace(/\s+/g, ' ').trim(); q.value = base + t; heard.textContent = '🔴 ' + t; showSug(); };
+      rec.onerror = (e) => { if (!ended) err = e.error || 'error'; };
+      rec.onend = finish;
+      // stop 1.8 s after you stop talking; give up after 7 s if no words arrive at all
+      const tick = setInterval(() => { const now = Date.now(); if ((got && now - lastAt > 1800) || (!got && now - t0 > 7000)) { clearInterval(tick); try { rec.stop(); } catch (_) {} setTimeout(() => { if (!ended) { try { rec.abort(); } catch (_) {} finish(); } }, 1200); } }, 300);
+      try { rec.start(); listening = true; mic.classList.add('on'); heard.textContent = '🔴 Listening…'; }
+      catch (e) { // still busy from last time: reset it and try once more
+        try { rec.abort(); } catch (_) {}
+        setTimeout(() => { try { rec.start(); listening = true; mic.classList.add('on'); } catch (_) { REC = null; ended = true; clearInterval(tick); recBusy = false; fallback('Voice couldn’t start. Tap 🎙️ again.'); } }, 400);
+      }
+    };
+    mic.onclick = () => {
+      if (listening && voice) { try { voice.stop(); } catch (_) {} return; }
+      if (!SR) return fallback('This browser has no built-in voice typing.');
+      if (recBusy && REC) { try { REC.abort(); } catch (_) {} recBusy = false; heard.textContent = 'Getting the mic ready…'; return setTimeout(startSession, 350); }
+      startSession();
     };
   }
 
