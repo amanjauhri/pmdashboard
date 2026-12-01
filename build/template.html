@@ -253,9 +253,10 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .gy-in{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .gy-in:focus{outline:none;border-color:var(--acc)}
 .gy-mic{flex:0 0 auto;width:46px;border-radius:12px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:color-mix(in srgb,var(--acc) 14%,var(--panel));color:var(--fg);font-size:19px;cursor:pointer}
+.gy-lang{flex:0 0 auto;min-width:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:0 6px}
 .gy-mic.on{background:var(--down);border-color:var(--down);animation:gyp 1.2s infinite}
 @keyframes gyp{50%{box-shadow:0 0 0 6px rgba(244,63,94,.25)}}
-.gy-sug{position:absolute;left:0;right:54px;top:calc(100% + 4px);z-index:30;list-style:none;margin:0;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);max-height:280px;overflow:auto}
+.gy-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;list-style:none;margin:0;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);max-height:280px;overflow:auto}
 .gy-sug li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer}
 .gy-sug li:hover,.gy-sug li.act{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .gy-sug li span{color:var(--muted);font-size:12px;white-space:nowrap}
@@ -994,11 +995,30 @@ function initGym() {
   const sumDay = (iso) => (S.food[iso] || []).reduce((a, x) => ({k: a.k + x.k * x.q, p: a.p + x.p * x.q, c: a.c + x.c * x.q, f: a.f + x.f * x.q}), {k: 0, p: 0, c: 0, f: 0});
 
   // ---------- food understanding: fuzzy, Hinglish-aware, and estimates dishes it doesn't know ----------
-  const NUM = {a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, chaar: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5, adha: 0.5, aadha: 0.5, couple: 2};
-  const FILL = new Set('i ate had have having for my breakfast lunch dinner snack snacks of some the bowl bowls katori plate plates glass glasses cup cups mug piece pieces pcs slice slices scoop scoops serving servings small medium large big full also then today just ml tbsp tsp spoon spoons eat eating eaten drank drink drinking around about approx roughly like um uh ok okay so'.split(' '));
-  const SYN = {potato: 'aloo', potatoes: 'aloo', alu: 'aloo', cauliflower: 'gobi', gobhi: 'gobi', spinach: 'palak', anda: 'egg', ande: 'egg', eggs: 'egg', murgh: 'chicken', murg: 'chicken', chawal: 'rice', lentil: 'dal', lentils: 'dal', daal: 'dal', chickpea: 'chole', chickpeas: 'chole', okra: 'bhindi', yoghurt: 'curd', yogurt: 'curd', dahi: 'curd', doodh: 'milk', tea: 'chai', chapati: 'roti', chapatti: 'roti', chappati: 'roti', phulka: 'roti', fulka: 'roti', rotis: 'roti', cottage: 'paneer', panir: 'paneer', peas: 'matar', mutter: 'matar', brinjal: 'baingan', eggplant: 'baingan', shrimp: 'prawns', mince: 'keema', noodle: 'noodles', chowmein: 'noodles', sabji: 'sabzi', subzi: 'sabzi', subji: 'sabzi', coke: 'cola', pepsi: 'cola', curd: 'curd', biriyani: 'biryani', briyani: 'biryani', sandwhich: 'sandwich', sandwitch: 'sandwich', omlette: 'omelette', omlet: 'omelette', idly: 'idli', dosai: 'dosa', protien: 'protein', yougurt: 'curd'};
+  const NUM = {a: 1, an: 1, one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, four: 4, char: 4, chaar: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, half: 0.5, adha: 0.5, aadha: 0.5, aadhi: 0.5, adhi: 0.5, couple: 2, dedh: 1.5, dhai: 2.5, dhaai: 2.5, paav: 0.25, das: 10, chhe: 6, che: 6, saat: 7, aath: 8, nau: 9, paanch: 5, panch: 5, teen: 3, tin: 3};
+  const FILL = new Set('i ate had have having for my breakfast lunch dinner snack snacks of some the bowl bowls katori plate plates glass glasses cup cups mug piece pieces pcs slice slices scoop scoops serving servings small medium large big full also then today just ml tbsp tsp spoon spoons eat eating eaten drank drink drinking around about approx roughly like um uh ok okay so maine mene meine maine main mai mein me ne ka ki ke ko khaya khayi khaye khaaya khaayi khai kha khana khaana piya pi pee peeya liya lia li le liye aaj subah sham shaam raat dopahar nashta nashte breakfast wala wali wale thoda thodi thode bas bhi hai tha thi the hua hui kiya kiye katori katoriya gilas gilaas glass kap chamach chammach tukda tukde tukdaa plate pura poora puri? sath saath please add log'.split(' ').filter((x) => !/[?]/.test(x)));
+  const SYN = {potato: 'aloo', potatoes: 'aloo', alu: 'aloo', cauliflower: 'gobi', gobhi: 'gobi', spinach: 'palak', anda: 'egg', ande: 'egg', eggs: 'egg', murgh: 'chicken', murg: 'chicken', chawal: 'rice', lentil: 'dal', lentils: 'dal', daal: 'dal', chickpea: 'chole', chickpeas: 'chole', okra: 'bhindi', yoghurt: 'curd', yogurt: 'curd', dahi: 'curd', doodh: 'milk', tea: 'chai', chapati: 'roti', chapatti: 'roti', chappati: 'roti', phulka: 'roti', fulka: 'roti', rotis: 'roti', cottage: 'paneer', panir: 'paneer', peas: 'matar', mutter: 'matar', brinjal: 'baingan', eggplant: 'baingan', shrimp: 'prawns', mince: 'keema', noodle: 'noodles', chowmein: 'noodles', sabji: 'sabzi', subzi: 'sabzi', subji: 'sabzi', coke: 'cola', pepsi: 'cola', curd: 'curd', biriyani: 'biryani', briyani: 'biryani', sandwhich: 'sandwich', sandwitch: 'sandwich', omlette: 'omelette', omlet: 'omelette', idly: 'idli', dosai: 'dosa', protien: 'protein', yougurt: 'curd', kela: 'banana', kele: 'banana', seb: 'apple', santra: 'orange', santre: 'orange', papita: 'papaya', angoor: 'grapes', angur: 'grapes', tarbooj: 'watermelon', tarbuj: 'watermelon', amrud: 'guava', aam: 'mango', murgi: 'chicken', murga: 'chicken', machli: 'fish', machhli: 'fish', macchi: 'fish', jhinga: 'prawns', makhan: 'butter', makkhan: 'butter', chini: 'sugar', cheeni: 'sugar', kofi: 'coffee', kaafi: 'coffee', paneer: 'paneer', gobhi: 'gobi', mungfali: 'peanuts', moongfali: 'peanuts', kaju: 'cashew', badam: 'almonds', akhrot: 'walnuts', khajoor: 'dates', khajur: 'dates', gajar: 'carrot', kheera: 'cucumber', kakdi: 'cucumber', bhutta: 'corn', makka: 'corn', biskut: 'biscuits', mithai: 'barfi', chawal: 'rice', chaawal: 'rice', dudh: 'milk', doodh: 'milk', dahee: 'curd', ande: 'egg', anday: 'egg', salan: 'curry', tari: 'curry', jhol: 'curry', rassa: 'curry', shorba: 'soup', anda: 'egg', andaa: 'egg', omlet: 'omelette', amlet: 'omelette', aamlet: 'omelette'};
+  const DV_C = {'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'n', 'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n', 'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n', 'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n', 'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h', 'ळ': 'l'};
+  const DV_V = {'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऋ': 'ri', 'ऑ': 'o'};
+  const DV_M = {'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ृ': 'ri', 'ॅ': 'e', 'ॉ': 'o'};
+  const DV_NUK = {'k': 'q', 'kh': 'kh', 'g': 'g', 'j': 'z', 'd': 'r', 'dh': 'rh', 'ph': 'f'};
+  const translit = (str) => /[\u0900-\u097F]/.test(str) ? String(str).normalize('NFD').replace(/[\u0900-\u097F]+/g, (w) => {
+    let out = '', pend = false; const ch = [...w];
+    for (let i = 0; i < ch.length; i++) { const c = ch[i];
+      if (DV_C[c]) { if (pend) out += 'a'; out += DV_C[c]; pend = true; if (ch[i + 1] === '\u093C') { out = out.slice(0, -DV_C[c].length) + (DV_NUK[DV_C[c]] || DV_C[c]); i++; } }
+      else if (DV_M[c]) { out += DV_M[c]; pend = false; }
+      else if (c === '\u094D') pend = false;
+      else if (c === 'ं' || c === 'ँ') { if (pend) out += 'a'; out += 'n'; pend = false; }
+      else if (c === 'ः') { if (pend) out += 'a'; out += 'h'; pend = false; }
+      else if (DV_V[c]) { if (pend) out += 'a'; out += DV_V[c]; pend = false; }
+      else if (/[\u0966-\u096F]/.test(c)) { if (pend) out += 'a'; out += String(c.charCodeAt(0) - 0x966); pend = false; }
+    }
+    return out; }).replace(/।/g, ',') : String(str);
   const sing = (t) => t.length > 3 && /[^s]s$/.test(t) ? t.slice(0, -1) : t;
-  const toks = (s) => s.toLowerCase().replace(/[^a-z0-9./ ]/g, ' ').split(/\s+/).filter(Boolean);
+  const red = (t) => t.replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/([a-z])\1+/g, '$1');
+  const isFill = (t) => FILL.has(t) || FILL.has(red(t));
+  const numOf = (t) => NUM[t] !== undefined ? NUM[t] : NUM[red(t)];
+  const toks = (s) => translit(s).toLowerCase().replace(/[^a-z0-9./ ]/g, ' ').split(/\s+/).filter(Boolean);
   const skel = (w) => w.toLowerCase().replace(/[^a-z]/g, '').replace(/ph/g, 'f').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/ck/g, 'k').replace(/([bcdgjkpt])h/g, '$1').replace(/y$/, 'i').replace(/(.)\1+/g, '$1');
   const lev = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return max + 1; let prev = Array.from({length: b.length + 1}, (_, j) => j);
     for (let i = 1; i <= a.length; i++) { const cur = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); lo = Math.min(lo, cur[j]); } if (lo > max) return max + 1; prev = cur; } return prev[b.length]; };
@@ -1006,14 +1026,15 @@ function initGym() {
   // How well one typed/spoken word matches a food: 1 exact, ~0.9 spelling variant, ~0.8 typo or partial word
   const tokScore = (t, f, partial) => {
     idx(f); const s1 = sing(t), sy = SYN[t] || SYN[s1];
-    if (f._t.has(t) || f._t.has(s1) || (sy && sy.split(' ').every((x) => f._t.has(x)))) return 1;
+    const sy2 = sy || SYN[red(t)];
+    if (f._t.has(t) || f._t.has(s1) || f._t.has(red(t)) || (sy2 && sy2.split(' ').every((x) => f._t.has(x)))) return 1;
     const st = skel(t); if (!st) return 0;
     if (f._k.includes(st) || f._k.includes(skel(s1))) return 0.92;
     let b = 0;
     for (const x of f._k) {
-      if (st.length >= 4 && x.length >= 4 && lev(st, x, st.length >= 7 ? 2 : 1) <= (st.length >= 7 ? 2 : 1)) b = Math.max(b, 0.85);
-      else if (partial && st.length >= 2 && x.startsWith(st)) b = Math.max(b, 0.8);
-      else if (st.length > 3 && x.length > 3 && (x.startsWith(st) || st.startsWith(x))) b = Math.max(b, 0.72);
+      if (st.length >= 5 && x.length >= 5 && st[0] === x[0] && lev(st, x, st.length >= 8 ? 2 : 1) <= (st.length >= 8 ? 2 : 1)) b = Math.max(b, 0.85);
+      else if (partial && st.length >= 2 && x.startsWith(st) && st[0] === x[0]) b = Math.max(b, st.length >= 3 ? 0.8 : 0.7);
+      else if (st.length > 4 && x.length > 4 && (x.startsWith(st) || st.startsWith(x))) b = Math.max(b, 0.72);
     }
     return b;
   };
@@ -1025,7 +1046,11 @@ function initGym() {
     const miss = nt.filter((x) => !q.some((t) => tokScore(t, {a: x}) >= 0.85)).length;
     return s - miss * 0.06;
   };
-  const best = (q) => { let b = null, bs = 0; allFoods().forEach((f) => { const s = score(q, f); if (s > bs) { bs = s; b = f; } }); return bs >= 0.75 ? b : null; };
+  const HEAD = {egg: 'Boiled egg', anda: 'Boiled egg', curd: 'Curd / dahi', dahi: 'Curd / dahi', roti: 'Roti / chapati', chapati: 'Roti / chapati', dal: 'Dal tadka', daal: 'Dal tadka', rice: 'Rice (cooked)', chawal: 'Rice (cooked)', milk: 'Milk (toned)', doodh: 'Milk (toned)', chicken: 'Chicken curry', murgh: 'Chicken curry', paneer: 'Paneer bhurji', sabzi: 'Mixed veg sabzi', sabji: 'Mixed veg sabzi', chai: 'Chai with sugar', tea: 'Chai with sugar', coffee: 'Coffee with milk', dosa: 'Dosa (plain)', idli: 'Idli', paratha: 'Paratha (plain)', biryani: 'Chicken biryani', pizza: 'Pizza', sandwich: 'Veg sandwich (grilled)', oats: 'Oats with milk', banana: 'Banana', kela: 'Banana', fish: 'Fish curry', bread: 'Bread slice', toast: 'Toast with butter', noodles: 'Hakka noodles', pasta: 'Pasta (red sauce)', salad: 'Green salad', protein: 'Whey protein', whey: 'Whey protein', juice: 'Fresh juice', aloo: 'Aloo sabzi', chole: 'Chole', rajma: 'Rajma', poha: 'Poha', upma: 'Upma', khichdi: 'Khichdi', omelette: 'Omelette (2 eggs)'};
+  const POP = new Set(Object.values(HEAD));
+  const rankBonus = (q, f) => { let b = 0; if (q.length === 1) { const t = q[0], hd = HEAD[t] || HEAD[SYN[t]] || HEAD[sing(t)]; if (hd === f.n) b += 0.35; }
+    if (POP.has(f.n)) b += 0.08; const fr = S.freq[f.n] || 0; if (fr) b += Math.min(0.15, 0.03 * fr); return b - toks(f.n).length * 0.01; };
+  const best = (q) => { let b = null, bs = 0, br = -1; allFoods().forEach((f) => { const s = score(q, f), r = s + rankBonus(q, f); if (s >= 0.75 && r > br) { bs = s; br = r; b = f; } }); return b; };
   // Dishes it has never seen: estimate from the kind of dish and its main ingredient
   const CATS = [
     [/biryani|biriyani|pulao|pulav/, '1 plate', 500, 18, 65, 18], [/fried rice|noodle|chowmein|hakka|schezwan|manchurian|ramen/, '1 plate', 460, 12, 62, 18], [/pasta|spaghetti|penne|macaroni|lasagna/, '1 plate', 480, 15, 62, 18],
@@ -1046,19 +1071,19 @@ function initGym() {
     const pr = PROT.find((x) => x[0].test(txt)); if (pr && c) { e.p += pr[1]; e.k += pr[2]; e.f += pr[3]; }
     return {n: title(txt), s: e.s, k: Math.round(e.k / 10) * 10, p: Math.round(e.p), c: Math.round(e.c), f: Math.round(e.f), est: true, rough: !!e.rough, a: txt};
   };
-  const isQty = (x) => /^\d+(\.\d+)?$/.test(x) || (NUM[x] !== undefined && x !== 'a' && x !== 'an');
-  const splitNums = (chunk) => { const out = []; let cur = []; chunk.split(/\s+/).filter(Boolean).forEach((x) => { if (isQty(x) && cur.some((y) => !FILL.has(y) && !isQty(y) && NUM[y] === undefined && !/^(g|gm|gms|gram|grams)$/.test(y))) { out.push(cur.join(' ')); cur = []; } cur.push(x); }); if (cur.length) out.push(cur.join(' ')); return out; };
-  const SPLIT = /\s*(?:,|;|\.\s|\band\b|\bwith\b|\bplus\b|\baur\b|\balong with\b|\bthen\b|&|\+|\n)\s*/;
-  const parse = (text) => String(text || '').toLowerCase().split(SPLIT).flatMap(splitNums).map((chunk) => {
+  const isQty = (x) => /^\d+(\.\d+)?$/.test(x) || (numOf(x) !== undefined && x !== 'a' && x !== 'an');
+  const splitNums = (chunk) => { const out = []; let cur = []; chunk.split(/\s+/).filter(Boolean).forEach((x) => { if (isQty(x) && cur.some((y) => !isFill(y) && !isQty(y) && numOf(y) === undefined && !/^(g|gm|gms|gram|grams)$/.test(y))) { out.push(cur.join(' ')); cur = []; } cur.push(x); }); if (cur.length) out.push(cur.join(' ')); return out; };
+  const SPLIT = /\s*(?:,|;|\.\s|\band\b|\bwith\b|\bplus\b|\baur\b|\bor\b|\balong with\b|\bthen\b|\bke saath\b|\bke sath\b|&|\+|\n)\s*/;
+  const parse = (text) => translit(String(text || '')).toLowerCase().split(SPLIT).flatMap(splitNums).map((chunk) => {
     let q = null, grams = 0; const words = [];
     toks(chunk).forEach((t, i, arr) => {
       const m = t.match(/^(\d+(?:\.\d+)?)(g|gm|gms|gram|grams)?$/);
       if (m && q === null && !grams) { if (m[2] || /^(g|gm|gms|gram|grams)$/.test(arr[i + 1] || '')) grams = +m[1]; else q = +m[1]; return; }
       if (/^(g|gm|gms|gram|grams)$/.test(t)) return;
       if (/^\d+\/\d+$/.test(t) && q === null) { const [a, b] = t.split('/'); q = +a / +b; return; }
-      if (NUM[t] !== undefined && q === null) { q = NUM[t]; return; }
-      if (NUM[t] !== undefined) return;
-      if (!FILL.has(t) && /[a-z]/.test(t)) words.push(t);
+      if (numOf(t) !== undefined && q === null) { q = numOf(t); return; }
+      if (numOf(t) !== undefined) return;
+      if (!isFill(t) && /[a-z]/.test(t)) words.push(t);
     });
     if (!words.length) return null;
     // "roti dal" or "idli sambar" said without a pause: split into separate foods when every piece is a confident match
@@ -1066,17 +1091,18 @@ function initGym() {
     const seg = (ws) => { const f = best(ws); if (full(f, ws)) return [[ws, f]]; for (let i = 1; i < ws.length; i++) { const a = best(ws.slice(0, i)); if (full(a, ws.slice(0, i))) { const rest = seg(ws.slice(i)); if (rest) return [[ws.slice(0, i), a]].concat(rest); } } return null; };
     const whole = best(words);
     // a dish word ("paneer pasta", "egg wrap") means one dish, not two foods
-    const dish = /\b(pasta|spaghetti|sandwich|wrap|roll|frankie|pizza|burger|salad|soup|biryani|curry|masala|noodles|bowl|tikka|kebab|paratha|dosa|shake|smoothie|toast|bhurji|fry|fried)\b/.test(words.join(' '));
+    const dish = /\b(pasta|spaghetti|sandwich|wrap|roll|frankie|pizza|burger|salad|soup|biryani|curry|masala|sabzi|sabji|subzi|salan|noodles|bowl|tikka|kebab|paratha|dosa|shake|smoothie|toast|bhurji|fry|fried)\b/.test(words.join(' '));
     const parts = whole ? [[words, whole]] : (words.length > 1 && !dish && seg(words)) || [[words, estimate(words)]];
-    return parts.map(([ws, f], j) => { let qq = j === 0 ? q : null; if (j === 0 && f && grams && f.g) qq = grams / f.g; return {raw: ws.join(' '), f, q: Math.max(0.25, Math.round((qq || 1) * 4) / 4)}; });
+    return parts.map(([ws, f], j) => { let qq = j === 0 ? q : null; if (j === 0 && f && grams && f.g) qq = grams / f.g;
+      const sn = f && !grams ? +((String(f.s).match(/^(\d+)\s/) || [])[1] || 0) : 0; if (qq && sn > 1 && qq % sn === 0) qq = qq / sn; return {raw: ws.join(' '), f, q: Math.max(0.25, Math.round((qq || 1) * 4) / 4)}; });
   }).flat().filter(Boolean);
-  const lastChunk = (text) => String(text || '').split(SPLIT).pop();
+  const lastChunk = (text) => { const c = translit(String(text || '')).split(SPLIT); while (c.length > 1 && !c[c.length - 1].trim()) c.pop(); return c.pop() || ''; };
   const suggest = (text) => {
-    const q = toks(lastChunk(text)).filter((t) => !FILL.has(t) && !/^\d/.test(t) && NUM[t] === undefined);
+    const q = toks(lastChunk(text)).filter((t) => !isFill(t) && !/^\d/.test(t) && numOf(t) === undefined);
     if (!q.length) return [];
-    const ranked = allFoods().map((f) => [score(q, f, true), f]).filter((x) => x[0] >= 0.5).sort((a, b) => b[0] - a[0]).slice(0, 6);
+    const ranked = allFoods().map((f) => { const s = score(q, f, true); return [s, f, s + rankBonus(q, f)]; }).filter((x) => x[0] >= 0.7).sort((a, b) => b[2] - a[2]).slice(0, 5);
     const out = ranked.map((x) => x[1]);
-    if (!ranked.length || ranked[0][0] < 0.75) out.push(estimate(q));
+    if (!ranked.length || ranked[0][0] < 0.75) { const pp = parse(lastChunk(text)); if (pp.length === 1 && pp[0].f && pp[0].f.est) out.push(pp[0].f); }
     return out;
   };
   const mealNow = () => { const hr = +new Date().toLocaleString('en-GB', {hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata'}); return hr < 11 ? 'Breakfast' : hr < 16 ? 'Lunch' : hr < 19 ? 'Snacks' : 'Dinner'; };
@@ -1175,7 +1201,7 @@ function initGym() {
     const chips = (top.length >= 4 ? top : ['Boiled egg', 'Roti / chapati', 'Dal tadka', 'Rice (cooked)', 'Chicken breast (grilled)', 'Whey protein', 'Curd / dahi', 'Banana'].map((n) => FOODS.find((f) => f.n === n)));
     el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Calorie tracker</h3><div class="row"><button class="gy-btn" id="gy-prev" type="button" aria-label="Previous day">◀</button><span class="pill">${isT ? 'Today' : fmtD(viewDay)}</span><button class="gy-btn" id="gy-next" type="button" aria-label="Next day" ${isT ? 'disabled' : ''}>▶</button></div></div>
       <div class="gy-ring">${ring(tot.k, T.kcal, left >= 0 ? 'kcal left' : 'kcal over')}<div class="gy-mac"><p class="kn" style="margin:0">${Math.round(tot.k).toLocaleString('en-IN')} eaten of ${T.kcal.toLocaleString('en-IN')} kcal</p>${mbar('Protein', tot.p, T.p, 'linear-gradient(90deg,#22c55e,#86efac)')}${mbar('Carbs', tot.c, T.c, 'linear-gradient(90deg,#f59e0b,#fcd34d)')}${mbar('Fat', tot.f, T.f, 'linear-gradient(90deg,#ec4899,#f9a8d4)')}</div></div>
-      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" type="search" enterkeyhint="done" placeholder="Type or say it: 2 roti, dal and curd" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="What did you eat?"><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
+      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" type="search" enterkeyhint="done" placeholder="Type or say it: 2 roti, dal and curd" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="What did you eat?"><button class="gy-lang" id="gy-lang" type="button">EN</button><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
       <div class="row" style="justify-content:space-between"><div class="gy-heard" id="gy-heard"></div><label class="kn" style="margin:0">Adding to <select class="gy-mealsel" id="gy-meal">${MEALS.map((m) => `<option ${m === meal ? 'selected' : ''}>${m}</option>`).join('')}</select></label></div>
       <div class="gy-chips">${chips.map((f) => `<button type="button" data-n="${h(f.n)}">+ ${h(f.n)}</button>`).join('')}</div>
       <div class="gy-meal">${list.length ? MEALS.map((m) => { const L = list.map((x, i) => [x, i]).filter((p) => p[0].m === m); if (!L.length) return ''; const mk = L.reduce((a, p) => a + p[0].k * p[0].q, 0); return `<div class="mh"><span>${m}</span><span>${Math.round(mk)} kcal</span></div>${L.map(([x, i]) => `<div class="fi"><div>${h(x.n)} <span>${h(x.s)}${x.e ? ' · <i class="est">estimate</i>' : ''}</span></div><span class="fq"><button type="button" data-qm="${i}" aria-label="Less ${h(x.n)}">−</button><b>${qtyLabel(x.q)}</b><button type="button" data-qp="${i}" aria-label="More ${h(x.n)}">+</button></span><span data-kc="${i}" title="Tap to change calories">${Math.round(x.k * x.q)} kcal · ${Math.round(x.p * x.q)} g P</span><button type="button" data-del="${i}" aria-label="Remove ${h(x.n)}">✕</button></div>`).join('')}`; }).join('') : `<p class="note">Nothing logged ${isT ? 'yet today' : 'on this day'}. Type or tap 🎙️ and say something like “two eggs, one toast and black coffee”, then tap the match.</p>`}</div>`;
@@ -1185,7 +1211,7 @@ function initGym() {
     const showSug = () => {
       const txt = q.value.trim(); cur = txt ? suggest(txt) : []; act = -1;
       const all = txt ? parse(txt) : [];
-      smart = all.length > 1 || (all.length === 1 && all[0].q !== 1) ? all : null;
+      smart = all.length > 1 || (all.length === 1 && (all[0].q !== 1 || !cur.length || (cur[0].n !== all[0].f.n && !all[0].f.est))) ? all : null;
       const head = smart ? `<li class="smart" data-s="1"><b style="font-weight:600">✨ Log all: ${h(smart.map((x) => (x.q !== 1 ? qtyLabel(x.q) + '× ' : '') + x.f.n).join(', '))}</b><span>${Math.round(smart.reduce((a, x) => a + x.f.k * x.q, 0))} kcal${smart.some((x) => x.f.est) ? ' · includes an estimate' : ''}</span></li>` : '';
       sug.innerHTML = head + cur.map((f, i) => `<li data-i="${i}"><b style="font-weight:500">${h(f.n)}${f.est ? `<span class="tag">${f.rough ? 'rough guess' : 'estimate'}</span>` : ''}</b><span>${h(f.s)} · ${f.k} kcal</span></li>`).join('');
       sug.hidden = !(head || cur.length);
@@ -1194,7 +1220,7 @@ function initGym() {
     const done = () => { q.value = ''; sug.hidden = true; heard.textContent = ''; };
     const pickSmart = () => { if (smart && logItems(smart)) done(); };
     // Picking one match logs it, along with anything said before it ("2 roti, d…" → 2 roti + the dal you picked)
-    const pickSug = (i) => { const f = cur[i]; if (!f) return; const txt = q.value, last = lastChunk(txt), before = txt.slice(0, txt.length - last.length);
+    const pickSug = (i) => { const f = cur[i]; if (!f) return; const txt = translit(q.value).toLowerCase(), last = lastChunk(txt), before = txt.slice(0, Math.max(0, txt.lastIndexOf(last)));
       const pq = parse(last)[0], items = parse(before).concat([{raw: f.n, f, q: pq && pq.q ? pq.q : 1}]); if (logItems(items)) done(); };
     q.oninput = showSug;
     q.onfocus = () => { if (q.value.trim()) showSug(); };
@@ -1218,26 +1244,37 @@ function initGym() {
     document.getElementById('gy-next').onclick = () => { if (viewDay < TODAY) { viewDay = addDays(viewDay, 1); drawCal(); } };
 
     // ---- voice: words appear in the search box as you speak, then you tap the match ----
-    const mic = document.getElementById('gy-mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const keyboard = (msg) => { listening = false; mic.classList.remove('on'); heard.textContent = msg; q.focus(); };
+    const mic = document.getElementById('gy-mic'), lb = document.getElementById('gy-lang'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const getLang = () => { try { return localStorage.getItem('pmd_voice_lang') || 'en-IN'; } catch (_) { return 'en-IN'; } };
+    const paintLang = () => { lb.textContent = getLang() === 'hi-IN' ? 'हिंदी' : 'EN'; lb.setAttribute('aria-label', 'Voice language: ' + (getLang() === 'hi-IN' ? 'Hindi' : 'English (India)') + '. Tap to switch.'); };
+    paintLang();
+    lb.onclick = () => { try { localStorage.setItem('pmd_voice_lang', getLang() === 'hi-IN' ? 'en-IN' : 'hi-IN'); } catch (_) {} paintLang(); heard.textContent = getLang() === 'hi-IN' ? 'Voice set to Hindi. Tap 🎙️ and speak.' : 'Voice set to English (India). Hinglish works too.'; };
+    const fallback = (msg) => {
+      listening = false; voice = null; mic.classList.remove('on');
+      heard.innerHTML = `${h(msg)} <button type="button" class="gy-btn" id="gy-kbd" style="padding:3px 10px;font-size:12px;margin-top:4px">⌨️ Use keyboard voice</button>`;
+      document.getElementById('gy-kbd').onclick = () => { heard.textContent = 'Tap the 🎤 key on your keyboard and speak. Your words fill the box.'; q.focus(); };
+    };
     mic.onclick = () => {
       if (listening && voice) { try { voice.stop(); } catch (_) {} return; }
-      if (!SR) return keyboard('Voice typing isn’t built into this browser. Tap the 🎤 on your keyboard and speak; your words will fill the box.');
+      if (!SR) return fallback('This browser has no built-in voice typing.');
       const base = q.value.trim() ? q.value.trim() + ', ' : '';
-      let got = false, err = '';
-      const rec = voice = new SR(); rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      rec.onstart = () => { heard.textContent = '🔴 Listening… say what you ate'; };
-      rec.onresult = (e) => { got = true; let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; q.value = base + t.trim(); heard.textContent = '🔴 ' + t; showSug(); };
+      let got = false, err = '', lastAt = 0;
+      const rec = voice = new SR(); rec.lang = getLang(); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+      rec.onstart = () => { heard.textContent = '🔴 Listening… say what you ate, then pause'; };
+      rec.onresult = (e) => { got = true; lastAt = Date.now(); let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; t = t.replace(/\s+/g, ' ').trim(); q.value = base + t; heard.textContent = '🔴 ' + t; showSug(); };
       rec.onerror = (e) => { err = e.error || 'error'; };
-      rec.onend = () => { clearTimeout(wd); listening = false; voice = null; mic.classList.remove('on');
+      rec.onend = () => { clearInterval(tick); listening = false; voice = null; mic.classList.remove('on');
         if (got && q.value.trim()) { showSug(); heard.textContent = 'Tap the match to log it (✨ logs everything you said).'; return; }
-        if (err === 'not-allowed' || err === 'service-not-allowed') return keyboard('The microphone is blocked for this page (on iPhone, voice works in Safari, not from the home-screen icon). Tap the 🎤 on your keyboard instead.');
-        if (err === 'audio-capture') return keyboard('No microphone found. Tap the 🎤 on your keyboard instead.');
-        if (err && err !== 'no-speech' && err !== 'aborted') return keyboard('Voice didn’t work here. Tap the 🎤 on your keyboard and speak instead.');
-        heard.textContent = 'Didn’t catch that. Tap 🎙️ and try again, a little closer to the phone.'; };
-      const wd = setTimeout(() => { if (!got) { try { rec.abort(); } catch (_) {} } }, 9000);
-      try { rec.start(); listening = true; mic.classList.add('on'); q.placeholder = 'Listening…'; setTimeout(() => { q.placeholder = 'Type or say it: 2 roti, dal and curd'; }, 4000); }
-      catch (_) { clearTimeout(wd); keyboard('Voice couldn’t start. Tap the 🎤 on your keyboard and speak instead.'); }
+        if (err === 'not-allowed' || err === 'service-not-allowed') return fallback('Voice is blocked here. On iPhone, Safari needs Siri & Dictation switched on (Settings → Siri), and it may not work from the home-screen icon.');
+        if (err === 'audio-capture') return fallback('No microphone was found.');
+        if (err === 'language-not-supported') return fallback('This phone doesn’t support that voice language. Tap EN/हिंदी to switch.');
+        if (err && err !== 'no-speech' && err !== 'aborted') return fallback('Voice didn’t work (' + err + ').');
+        fallback('No words came through from the phone’s speech service.'); };
+      const t0 = Date.now();
+      // stop 1.8 s after you stop talking; give up after 6 s if no words arrive at all
+      const tick = setInterval(() => { const now = Date.now(); if ((got && now - lastAt > 1800) || (!got && now - t0 > 6000)) { clearInterval(tick); try { rec.stop(); } catch (_) {} setTimeout(() => { if (voice === rec) { try { rec.abort(); } catch (_) {} rec.onend(); } }, 1200); } }, 300);
+      try { rec.start(); listening = true; mic.classList.add('on'); }
+      catch (_) { clearInterval(tick); fallback('Voice couldn’t start.'); }
     };
   }
 
