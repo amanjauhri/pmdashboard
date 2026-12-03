@@ -16,7 +16,7 @@ Usage:
   linkedin.json                   list of summarised LinkedIn shares (see the scheduled task prompt for fields)
 Plaintext never leaves this machine: only the encrypted blob is written into index.html.
 """
-import argparse, base64, calendar, datetime as dt, json, os, re, secrets, sys
+import argparse, base64, gzip, calendar, datetime as dt, json, os, re, secrets, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -425,8 +425,10 @@ def cmd_build(a):
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
     iv = secrets.token_bytes(12)
-    ct = AESGCM(bytes.fromhex(a.key)).encrypt(iv, json.dumps(data, ensure_ascii=False).encode(), None)
-    payload = dict(kw, iv=b64(iv), ct=b64(ct))
+    # gzip before encrypting: encrypted bytes can't be compressed later, and this makes the page several times smaller on mobile
+    plain = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
+    ct = AESGCM(bytes.fromhex(a.key)).encrypt(iv, plain, None)
+    payload = dict(kw, iv=b64(iv), ct=b64(ct), z=1)
     with open(os.path.join(HERE, "template.html")) as f:
         html = f.read()
     html = html.replace("/*__PAYLOAD__*/null", json.dumps(payload))

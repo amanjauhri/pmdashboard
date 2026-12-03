@@ -366,6 +366,7 @@ async function openWithKey(raw) {
   PMD_RAW = raw;
   const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(PAYLOAD.iv)}, k, b64(PAYLOAD.ct));
+  if (PAYLOAD.z) return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function unwrap(pw) {
@@ -386,6 +387,22 @@ async function unwrap(pw) {
     } catch (e) { err.textContent = 'Wrong password.'; }
   });
 })();
+
+// Fast repeat opens: a service worker keeps a copy of this (encrypted) page on the phone and shows it instantly,
+// then fetches the new copy. If today's data arrives within a few seconds of opening, swap it in; otherwise offer a tap.
+const PMD_T0 = Date.now();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data !== 'pmd-updated') return;
+    const busy = document.querySelector('.gy-mic.on') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if (Date.now() - PMD_T0 < 6000 && !busy && window.scrollY < 200) return location.reload();
+    if (document.getElementById('pmd-fresh')) return;
+    const b = document.createElement('button'); b.id = 'pmd-fresh'; b.type = 'button'; b.textContent = '↻ New data ready · tap to refresh';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid #6366f1;background:#1e2130;color:#e8eaf0;font:600 13px/1 -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+    b.onclick = () => location.reload(); document.body.appendChild(b);
+  });
+}
 
 const inr = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
 const INR = (v) => v == null || isNaN(v) ? '—' : inr.format(v);
@@ -819,7 +836,8 @@ function initGym() {
   const r50 = (x) => Math.round(x / 50) * 50;
   const toast = (msg) => { const t = document.createElement('div'); t.className = 'gy-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 350); }, 1800); };
   const TODAY = istToday();
-  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null, listening = false, voice = null, REC = null, recBusy = false;
+  let viewDay = TODAY, planDow = dow(TODAY), pending = [], timer = null, listening = false, voice = null, REC = null, recBusy = false,
+    vWant = false, vText = '', vBase = '', vInterim = '', vSess = 0, vCap = null, vFails = 0, vErr = '', curShowSug = null, curFallback = null, snapBusy = false;
 
   // ---------- weekly plan (Mon=1 … Sun=0) ----------
   const PLAN = {
@@ -1201,10 +1219,10 @@ function initGym() {
     const chips = (top.length >= 4 ? top : ['Boiled egg', 'Roti / chapati', 'Dal tadka', 'Rice (cooked)', 'Chicken breast (grilled)', 'Whey protein', 'Curd / dahi', 'Banana'].map((n) => FOODS.find((f) => f.n === n)));
     el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Calorie tracker</h3><div class="row"><button class="gy-btn" id="gy-prev" type="button" aria-label="Previous day">◀</button><span class="pill">${isT ? 'Today' : fmtD(viewDay)}</span><button class="gy-btn" id="gy-next" type="button" aria-label="Next day" ${isT ? 'disabled' : ''}>▶</button></div></div>
       <div class="gy-ring">${ring(tot.k, T.kcal, left >= 0 ? 'kcal left' : 'kcal over')}<div class="gy-mac"><p class="kn" style="margin:0">${Math.round(tot.k).toLocaleString('en-IN')} eaten of ${T.kcal.toLocaleString('en-IN')} kcal</p>${mbar('Protein', tot.p, T.p, 'linear-gradient(90deg,#22c55e,#86efac)')}${mbar('Carbs', tot.c, T.c, 'linear-gradient(90deg,#f59e0b,#fcd34d)')}${mbar('Fat', tot.f, T.f, 'linear-gradient(90deg,#ec4899,#f9a8d4)')}</div></div>
-      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" type="search" enterkeyhint="done" placeholder="Type or say it: 2 roti, dal and curd" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="What did you eat?"><button class="gy-lang" id="gy-lang" type="button">EN</button><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
+      <div class="gy-search"><div class="gy-inrow"><input class="gy-in" id="gy-q" type="search" enterkeyhint="done" placeholder="Type or say it: 2 roti, dal and curd" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="What did you eat?"><button class="gy-lang" id="gy-lang" type="button">EN</button><button class="gy-mic gy-cam" id="gy-cam" type="button" aria-label="Log food from a photo">📷</button><button class="gy-mic" id="gy-mic" type="button" aria-label="Speak what you ate">🎙️</button><input type="file" id="gy-file" accept="image/*" hidden></div><ul class="gy-sug" id="gy-sug" hidden></ul></div>
       <div class="row" style="justify-content:space-between"><div class="gy-heard" id="gy-heard"></div><label class="kn" style="margin:0">Adding to <select class="gy-mealsel" id="gy-meal">${MEALS.map((m) => `<option ${m === meal ? 'selected' : ''}>${m}</option>`).join('')}</select></label></div>
       <div class="gy-chips">${chips.map((f) => `<button type="button" data-n="${h(f.n)}">+ ${h(f.n)}</button>`).join('')}</div>
-      <div class="gy-meal">${list.length ? MEALS.map((m) => { const L = list.map((x, i) => [x, i]).filter((p) => p[0].m === m); if (!L.length) return ''; const mk = L.reduce((a, p) => a + p[0].k * p[0].q, 0); return `<div class="mh"><span>${m}</span><span>${Math.round(mk)} kcal</span></div>${L.map(([x, i]) => `<div class="fi"><div>${h(x.n)} <span>${h(x.s)}${x.e ? ' · <i class="est">estimate</i>' : ''}</span></div><span class="fq"><button type="button" data-qm="${i}" aria-label="Less ${h(x.n)}">−</button><b>${qtyLabel(x.q)}</b><button type="button" data-qp="${i}" aria-label="More ${h(x.n)}">+</button></span><span data-kc="${i}" title="Tap to change calories">${Math.round(x.k * x.q)} kcal · ${Math.round(x.p * x.q)} g P</span><button type="button" data-del="${i}" aria-label="Remove ${h(x.n)}">✕</button></div>`).join('')}`; }).join('') : `<p class="note">Nothing logged ${isT ? 'yet today' : 'on this day'}. Type or tap 🎙️ and say something like “two eggs, one toast and black coffee”, then tap the match.</p>`}</div>`;
+      <div class="gy-meal">${list.length ? MEALS.map((m) => { const L = list.map((x, i) => [x, i]).filter((p) => p[0].m === m); if (!L.length) return ''; const mk = L.reduce((a, p) => a + p[0].k * p[0].q, 0); return `<div class="mh"><span>${m}</span><span>${Math.round(mk)} kcal</span></div>${L.map(([x, i]) => `<div class="fi"><div>${h(x.n)} <span>${h(x.s)}${x.e ? ' · <i class="est">estimate</i>' : ''}</span></div><span class="fq"><button type="button" data-qm="${i}" aria-label="Less ${h(x.n)}">−</button><b>${qtyLabel(x.q)}</b><button type="button" data-qp="${i}" aria-label="More ${h(x.n)}">+</button></span><span data-kc="${i}" title="Tap to change calories">${Math.round(x.k * x.q)} kcal · ${Math.round(x.p * x.q)} g P</span><button type="button" data-del="${i}" aria-label="Remove ${h(x.n)}">✕</button></div>`).join('')}`; }).join('') : `<p class="note">Nothing logged ${isT ? 'yet today' : 'on this day'}. Type, tap 🎙️ to talk (tap again to stop), or tap 📷 to snap your plate.</p>`}</div>`;
     const q = document.getElementById('gy-q'), sug = document.getElementById('gy-sug'), heard = document.getElementById('gy-heard');
     let act = -1, cur = [], smart = null;
     const rows = () => sug.querySelectorAll('li');
@@ -1217,7 +1235,8 @@ function initGym() {
       sug.hidden = !(head || cur.length);
       rows().forEach((li) => { li.onmousedown = (e) => e.preventDefault(); li.onclick = () => { li.dataset.s ? pickSmart() : pickSug(+li.dataset.i); }; });
     };
-    const done = () => { q.value = ''; sug.hidden = true; heard.textContent = ''; };
+    const done = () => { q.value = ''; sug.hidden = true; heard.textContent = ''; vText = ''; vInterim = ''; vBase = ''; };
+    curShowSug = showSug;
     const pickSmart = () => { if (smart && logItems(smart)) done(); };
     // Picking one match logs it, along with anything said before it ("2 roti, d…" → 2 roti + the dal you picked)
     const pickSug = (i) => { const f = cur[i]; if (!f) return; const txt = translit(q.value).toLowerCase(), last = lastChunk(txt), before = txt.slice(0, Math.max(0, txt.lastIndexOf(last)));
@@ -1250,47 +1269,110 @@ function initGym() {
     paintLang();
     lb.onclick = () => { try { localStorage.setItem('pmd_voice_lang', getLang() === 'hi-IN' ? 'en-IN' : 'hi-IN'); } catch (_) {} paintLang(); heard.textContent = getLang() === 'hi-IN' ? 'Voice set to Hindi. Tap 🎙️ and speak.' : 'Voice set to English (India). Hinglish works too.'; };
     const fallback = (msg) => {
-      listening = false; voice = null; mic.classList.remove('on');
-      heard.innerHTML = `${h(msg)} <button type="button" class="gy-btn" id="gy-kbd" style="padding:3px 10px;font-size:12px;margin-top:4px">⌨️ Use keyboard voice</button>`;
-      document.getElementById('gy-kbd').onclick = () => { heard.textContent = 'Tap the 🎤 key on your keyboard and speak. Your words fill the box.'; q.focus(); };
+      listening = false; voice = null; vWant = false; clearTimeout(vCap);
+      const m2 = document.getElementById('gy-mic'), h2 = document.getElementById('gy-heard'); if (m2) { m2.classList.remove('on'); m2.textContent = '🎙️'; } if (!h2) return;
+      h2.innerHTML = `${h(msg)} <button type="button" class="gy-btn" id="gy-kbd" style="padding:3px 10px;font-size:12px;margin-top:4px">⌨️ Use keyboard voice</button>`;
+      document.getElementById('gy-kbd').onclick = () => { h2.textContent = 'Tap the 🎤 key on your keyboard and speak. Your words fill the box.'; const q2 = document.getElementById('gy-q'); if (q2) q2.focus(); };
     };
-    // iPhone Safari gets stuck if a second recogniser is created while the first still holds the mic,
-    // so one recogniser is reused, fully stopped between uses, and each session ignores late events from the last one.
-    const startSession = () => {
-      const base = q.value.trim() ? q.value.trim() + ', ' : '';
-      let got = false, err = '', lastAt = 0, ended = false;
-      const rec = REC || (REC = new SR()); voice = rec; recBusy = true;
-      rec.lang = getLang(); rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      const t0 = Date.now();
-      const finish = () => {
-        if (ended) return; ended = true; clearInterval(tick); recBusy = false;
-        if (voice === rec) { listening = false; voice = null; }
-        mic.classList.remove('on');
-        if (got && q.value.trim()) { showSug(); heard.textContent = 'Tap the match to log it (✨ logs everything you said). Tap 🎙️ to add more.'; return; }
-        if (err === 'not-allowed' || err === 'service-not-allowed') return fallback('Voice is blocked here. On iPhone, Safari needs Siri & Dictation switched on (Settings → Siri), and it may not work from the home-screen icon.');
-        if (err === 'audio-capture') return fallback('No microphone was found.');
-        if (err === 'language-not-supported') return fallback('This phone doesn’t support that voice language. Tap EN/हिंदी to switch.');
-        if (err && err !== 'no-speech' && err !== 'aborted') return fallback('Voice didn’t work (' + err + ').');
-        if (!got) fallback('No words came through. Tap 🎙️ to try again.');
-      };
-      rec.onstart = () => { if (!ended) heard.textContent = '🔴 Listening… say what you ate, then pause'; };
-      rec.onaudiostart = rec.onstart;
-      rec.onresult = (e) => { if (ended) return; got = true; lastAt = Date.now(); let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + ' '; t = t.replace(/\s+/g, ' ').trim(); q.value = base + t; heard.textContent = '🔴 ' + t; showSug(); };
-      rec.onerror = (e) => { if (!ended) err = e.error || 'error'; };
-      rec.onend = finish;
-      // stop 1.8 s after you stop talking; give up after 7 s if no words arrive at all
-      const tick = setInterval(() => { const now = Date.now(); if ((got && now - lastAt > 1800) || (!got && now - t0 > 7000)) { clearInterval(tick); try { rec.stop(); } catch (_) {} setTimeout(() => { if (!ended) { try { rec.abort(); } catch (_) {} finish(); } }, 1200); } }, 300);
-      try { rec.start(); listening = true; mic.classList.add('on'); heard.textContent = '🔴 Listening…'; }
-      catch (e) { // still busy from last time: reset it and try once more
+    curFallback = fallback;
+    // Tap 🎙️ to start and tap ⏹ to stop: everything said in between is kept, pauses included.
+    // Phones end a recognition session by themselves after a short silence, so while the mic is on it quietly
+    // restarts and keeps adding to the same text. One recogniser is reused (iPhone Safari gets stuck with two).
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const E = () => ({q: document.getElementById('gy-q'), mic: document.getElementById('gy-mic'), heard: document.getElementById('gy-heard')});
+    const paintMic = () => { const x = E(); if (!x.mic) return; x.mic.classList.toggle('on', vWant); x.mic.textContent = vWant ? '⏹' : '🎙️'; x.mic.setAttribute('aria-label', vWant ? 'Stop listening' : 'Speak what you ate'); };
+    const said = () => (vText + ' ' + vInterim).replace(/\s+/g, ' ').trim();
+    const vPaint = () => { const x = E(), s = said(); if (x.q) x.q.value = vBase + s; if (x.heard) x.heard.textContent = s ? '🔴 ' + s + ' · tap ⏹ when done' : '🔴 Listening… speak, then tap ⏹ when done'; if (s && curShowSug) curShowSug(); };
+    const vFinish = () => { // mic switched off and the last session has ended
+      listening = false; voice = null; recBusy = false; clearTimeout(vCap); paintMic();
+      const x = E(), s = said(); vText = s; vInterim = '';
+      const hard = {'not-allowed': 'Voice is blocked here. On iPhone, Safari needs Siri & Dictation switched on (Settings → Siri), and it may not work from the home-screen icon.', 'service-not-allowed': 'Voice is blocked here. On iPhone, Safari needs Siri & Dictation switched on (Settings → Siri).', 'audio-capture': 'No microphone was found.', 'language-not-supported': 'This phone doesn’t support that voice language. Tap EN/हिंदी to switch.', 'network': 'Voice needs an internet connection.'};
+      if (hard[vErr] && curFallback) { const m = hard[vErr]; vErr = ''; return curFallback(m); }
+      vErr = '';
+      if (s) { if (x.q) x.q.value = vBase + s; if (curShowSug) curShowSug(); if (x.heard) x.heard.textContent = 'Tap the match to log it (✨ logs everything you said). Tap 🎙️ to add more.'; }
+      else if (curFallback) curFallback('No words came through. Tap 🎙️, speak, then tap ⏹.');
+    };
+    const vRun = () => {
+      const rec = REC || (REC = new SR()), me = ++vSess; voice = rec; recBusy = true; listening = true;
+      rec.lang = getLang(); rec.interimResults = true; rec.continuous = !mobile; rec.maxAlternatives = 1;
+      let closed = false;
+      const closeSession = () => { if (closed || me !== vSess) return; closed = true; recBusy = false;
+        vText = said(); vInterim = '';
+        if (vWant && !vErr) return setTimeout(() => { if (vWant && me === vSess) vRun(); }, mobile ? 120 : 250); // still on: keep listening
+        if (vWant && vErr) { vWant = false; }
+        vFinish(); };
+      rec.onstart = () => { if (me === vSess) { vFails = 0; vPaint(); } };
+      rec.onresult = (e) => { if (me !== vSess) return; let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript + ' '; vInterim = s.replace(/\s+/g, ' ').trim(); vPaint(); };
+      rec.onerror = (e) => { if (me !== vSess) return; const er = e.error || 'error'; if (er !== 'no-speech' && er !== 'aborted') vErr = er; };
+      rec.onend = closeSession;
+      try { rec.start(); }
+      catch (err) { // still busy from the last session: reset it and try again
         try { rec.abort(); } catch (_) {}
-        setTimeout(() => { try { rec.start(); listening = true; mic.classList.add('on'); } catch (_) { REC = null; ended = true; clearInterval(tick); recBusy = false; fallback('Voice couldn’t start. Tap 🎙️ again.'); } }, 400);
+        if (++vFails > 3) { REC = null; vWant = false; closed = true; recBusy = false; return curFallback && curFallback('Voice couldn’t start. Tap 🎙️ again.'); }
+        closed = true; setTimeout(() => { if (vWant) vRun(); }, 400);
       }
     };
+    const vStop = () => { // you tapped ⏹: stop and keep what was heard
+      vWant = false; clearTimeout(vCap); paintMic();
+      const rec = REC, me = vSess;
+      if (rec && recBusy) { try { rec.stop(); } catch (_) {} setTimeout(() => { if (recBusy && me === vSess) { try { rec.abort(); } catch (_) {} vSess++; vText = said(); vInterim = ''; vFinish(); } }, 1500); }
+      else vFinish();
+    };
+    if (vWant) { paintMic(); vPaint(); } // the card was redrawn while listening: carry on where we were
     mic.onclick = () => {
-      if (listening && voice) { try { voice.stop(); } catch (_) {} return; }
+      if (vWant) return vStop();
       if (!SR) return fallback('This browser has no built-in voice typing.');
-      if (recBusy && REC) { try { REC.abort(); } catch (_) {} recBusy = false; heard.textContent = 'Getting the mic ready…'; return setTimeout(startSession, 350); }
-      startSession();
+      const x = E(); vBase = x.q && x.q.value.trim() ? x.q.value.trim().replace(/,\s*$/, '') + ', ' : ''; vText = ''; vInterim = ''; vErr = ''; vFails = 0;
+      vWant = true; paintMic(); vPaint();
+      clearTimeout(vCap); vCap = setTimeout(() => { if (vWant) vStop(); }, 180000); // safety: switch off after 3 minutes
+      if (recBusy && REC) { try { REC.abort(); } catch (_) {} vSess++; recBusy = false; return setTimeout(vRun, 300); }
+      vRun();
+    };
+
+    // ---- photo: snap your plate, an AI model spots each item and estimates calories, and it's logged ----
+    const cam = document.getElementById('gy-cam'), file = document.getElementById('gy-file');
+    const getAK = () => { try { return localStorage.getItem('pmd_ak') || ''; } catch (_) { return ''; } };
+    const askAK = () => { const k = (prompt('Photo logging uses Claude to recognise food.\n\nPaste your Anthropic API key (starts with sk-ant-). It is saved only on this device and sent only to Anthropic.\n\nGet one at console.anthropic.com → API keys.', getAK()) || '').trim(); if (!k) return ''; if (!/^sk-ant-/.test(k)) { toast('That doesn’t look like an Anthropic key (sk-ant-…)'); return ''; } try { localStorage.setItem('pmd_ak', k); } catch (_) {} return k; };
+    cam.onclick = () => { if (snapBusy) return; if (!getAK()) { if (askAK()) heard.textContent = '🔑 Key saved on this phone. Tap 📷 again to snap your plate.'; return; } file.value = ''; file.click(); };
+    cam.oncontextmenu = (e) => { e.preventDefault(); askAK(); }; // right-click / long-press: change the key
+    const shrink = async (f) => { // resize on the phone so the upload is small and fast
+      let bmp; try { bmp = await createImageBitmap(f, {imageOrientation: 'from-image'}); } catch (_) { bmp = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(f); }); }
+      const w = bmp.width, hh = bmp.height, sc = Math.min(1, 1024 / Math.max(w, hh)), c = document.createElement('canvas');
+      c.width = Math.round(w * sc); c.height = Math.round(hh * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    };
+    const PROMPT = 'You are a nutrition assistant for an Indian user. Identify every distinct food and drink visible in this photo and estimate the portion actually on the plate (use Indian home-style recipes when relevant: roti, dal, sabzi, rice, curd, etc.). Reply with JSON only, no other text, in this exact shape: {"items":[{"name":"short common name","serving":"the portion you estimated, e.g. 1 medium bowl (200 g)","qty":1,"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0}],"note":"one short line on anything uncertain"}. kcal and macros are for ONE serving as described; qty is how many such servings are visible (use counts for items like rotis or eggs). If there is no food in the photo, return {"items":[],"note":"no food found"}.';
+    const askClaude = async (key, img, hint) => {
+      let last = '';
+      for (const model of ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-sonnet-4-5']) {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', headers: {'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json'},
+          body: JSON.stringify({model, max_tokens: 1200, messages: [{role: 'user', content: [{type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: img}}, {type: 'text', text: PROMPT + (hint ? '\nThe user adds: ' + hint : '')}]}]})});
+        if (res.status === 401 || res.status === 403) { try { localStorage.removeItem('pmd_ak'); } catch (_) {} throw new Error('key'); }
+        if (res.status === 404 || res.status === 400) { last = (await res.text()).slice(0, 160); if (/model/i.test(last)) continue; throw new Error(last); }
+        if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 120));
+        const j = await res.json(), txt = (j.content || []).map((c) => c.text || '').join('');
+        const m = txt.match(/\{[\s\S]*\}/); if (!m) throw new Error('unreadable reply');
+        return JSON.parse(m[0]);
+      }
+      throw new Error(last || 'no model available');
+    };
+    file.onchange = async () => {
+      const f = file.files && file.files[0]; if (!f) return;
+      const key = getAK(); if (!key) return;
+      const x = E(), hint = x.q ? x.q.value.trim() : '';
+      snapBusy = true; cam.textContent = '⏳'; cam.disabled = true; if (x.heard) x.heard.textContent = '📷 Looking at your plate…';
+      try {
+        const out = await askClaude(key, await shrink(f), hint);
+        const r0 = (v) => Math.max(0, Math.round(+v || 0));
+        const items = (out.items || []).filter((it) => it && it.name && +it.kcal > 0).map((it) => ({raw: it.name, q: Math.max(0.25, Math.round((+it.qty || 1) * 4) / 4),
+          f: {n: String(it.name).replace(/^\w/, (c) => c.toUpperCase()).slice(0, 60), s: String(it.serving || '1 serving').slice(0, 60), k: r0(it.kcal), p: r0(it.protein_g), c: r0(it.carbs_g), f: r0(it.fat_g), est: true}}));
+        const y = E();
+        if (!items.length) { if (y.heard) y.heard.textContent = '📷 No food spotted in that photo. Try again closer, or type it.'; return; }
+        if (logItems(items)) { done(); const z = E(); if (z.heard) z.heard.textContent = '📷 Logged from your photo' + (out.note ? ' · ' + out.note : '') + '. Fix anything with − / + / ✕ or tap the kcal.'; }
+      } catch (e) {
+        const y = E(), msg = e.message === 'key' ? 'Your Anthropic key wasn’t accepted. Tap 📷 to enter it again.' : (/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Couldn’t reach the AI. Check your internet and try again.' : 'Photo logging didn’t work (' + e.message + ').');
+        if (y.heard) y.heard.textContent = '📷 ' + msg;
+      } finally { snapBusy = false; const c2 = document.getElementById('gy-cam'); if (c2) { c2.textContent = '📷'; c2.disabled = false; } }
     };
   }
 
