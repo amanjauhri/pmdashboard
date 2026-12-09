@@ -131,6 +131,18 @@ dl.ans dd{margin:0}
 .li ul.pts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .li .links{display:flex;flex-wrap:wrap;gap:6px}
 .li .links a{font-size:11px;color:var(--fg);text-decoration:none;padding:3px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.li .tldr{margin:0;font-size:15px;line-height:1.55;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 12%,transparent);border-left:3px solid var(--acc)}
+.li .tldr b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin-bottom:4px}
+.li .lsec{display:flex;flex-direction:column;gap:6px}
+.li .lsec h5{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.li .lsec p{margin:0;font-size:14px;line-height:1.6}
+.li .lsec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.55}
+.li .gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.li .gloss div{padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;line-height:1.5}
+.li .gloss b{display:block;font-size:13px;margin-bottom:2px}
+.li .take{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:t}
+.li .take li{counter-increment:t;display:flex;gap:10px;font-size:14px;line-height:1.5}
+.li .take li:before{content:counter(t);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--acc);color:#fff}
 .foot{text-align:center;font-size:11px;color:var(--muted)}
 
 .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -449,13 +461,23 @@ function cardsHtml(cards, today) {
     <div class="stats"><span>Next bill so far${c.cycle_start ? ' (since ' + esc(fdate(c.cycle_start)) + ')' : ''}<b>${INR(c.spent_cycle)}</b></span><span>Outstanding<b>${INR(c.outstanding)}</b></span><span>Next statement<b>${c.statement_date ? esc(fdate(c.statement_date)) : '—'}</b></span><span>Limit used<b class="${util > .3 ? 'down' : ''}">${Math.round(util * 100)}% of ${INRk(c.limit)}</b></span></div>${billLine}
     ${c.txns && c.txns.length ? `<ul>${c.txns.map((t) => `<li><span>${esc(fdate(t.day))} · ${esc(t.merchant)}</span><b>${INR(t.amount)}</b></li>`).join('')}</ul>${c.n_txns > c.txns.length ? `<p class="note">+${c.n_txns - c.txns.length} more this cycle</p>` : ''}` : `<p class="note">${stale ? 'Fold hasn\'t synced this card recently, so recent spends may be missing. Re-link it in Fold.' : 'No spends this cycle.'}</p>`}</div>`; }).join('')}</div></div>`;
 }
-function liCard(r) {
+function liCard(r, full) {
   const u = (x) => /^https?:[/][/]/.test(String(x || '')) ? String(x) : '';
   const art = u(r.article_url), post = u(r.post_url);
-  return `<div class="card li"><div class="meta"><span>📩 Shared ${r.shared_at ? esc(fdate(String(r.shared_at).slice(0, 10))) : ''}</span>${r.author ? `<span>✍️ ${esc(r.author)}${r.posted_on ? ' · posted ' + esc(r.posted_on) : ''}</span>` : ''}${r.source ? `<span>📰 ${esc(r.source)}</span>` : ''}</div>
+  const arr = (x) => Array.isArray(x) ? x : lines(x);
+  const para = (t) => { const L = lines(t); const bul = L.filter((l) => /^[-•]\s/.test(l)); return bul.length && bul.length === L.length ? `<ul>${L.map((l) => `<li>${esc(l.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>` : L.map((l) => `<p>${esc(l)}</p>`).join(''); };
+  const secs = arr(r.sections).map((x) => typeof x === 'string' ? (() => { const [h, ...b] = x.split('|'); return {h, body: b.join('|')}; })() : x).filter((x) => x && x.body);
+  const rich = secs.length > 0;
+  const body = rich ? `${secs.map((x) => `<div class="lsec"><h5>${esc(x.h || '')}</h5>${para(x.body)}</div>`).join('')}
+  ${arr(r.terms).length ? `<div class="lsec"><h5>📖 Words to know</h5><div class="gloss">${arr(r.terms).map((t) => { const [w, ...m] = String(t).split('|'); return `<div><b>${esc(w)}</b>${esc(m.join('|'))}</div>`; }).join('')}</div></div>` : ''}
+  ${arr(r.takeaways).length ? `<div class="lsec"><h5>🎓 What to take away as a PM</h5><ol class="take">${arr(r.takeaways).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+  ${r.try_this ? `<p class="callout">🛠️ <b>Try this:</b> ${esc(r.try_this)}</p>` : ''}
+  ${r.quiz ? (() => { const [q, ...a] = String(r.quiz).split('|'); return `<details class="d"><summary>✅ Check yourself: ${esc(q)}</summary><p style="margin:0">${esc(a.join('|'))}</p></details>`; })() : ''}` : (lines(r.summary).length ? `<ul class="pts">${lines(r.summary).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '');
+  return `<div class="card li"><div class="meta"><span>📩 Shared ${r.shared_at ? esc(fdate(String(r.shared_at).slice(0, 10))) : ''}</span>${r.author ? `<span>✍️ ${esc(r.author)}${r.posted_on ? ' · posted ' + esc(r.posted_on) : ''}</span>` : ''}${r.source ? `<span>📰 ${esc(r.source)}</span>` : ''}${r.read_mins ? `<span>⏱️ ${esc(r.read_mins)} min read</span>` : ''}</div>
   <h4>${art ? `<a href="${esc(art)}" target="_blank" rel="noopener">${esc(r.title || art)} ↗</a>` : esc(r.title || 'Shared post')}</h4>
   ${r.post_gist ? `<p class="note"><b>What they said:</b> ${esc(r.post_gist)}</p>` : ''}
-  ${lines(r.summary).length ? `<ul class="pts">${lines(r.summary).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+  ${r.tldr ? `<p class="tldr"><b>In short</b>${esc(r.tldr)}</p>` : ''}
+  ${rich && !full ? `<details class="d"><summary>Read the full breakdown</summary>${body}</details>` : body}
   ${r.why ? `<p class="why"><b>Why it matters for you:</b> ${esc(r.why)}</p>` : ''}
   ${r.note ? `<p class="warn">${esc(r.note)}</p>` : ''}
   <div class="links">${post ? `<a href="${esc(post)}" target="_blank" rel="noopener">LinkedIn post ↗</a>` : ''}${(r.links || []).filter((l) => u(l.url)).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || 'Link')} ↗</a>`).join('')}</div></div>`;
@@ -572,9 +594,9 @@ function render(D) {
     const feat = shown.find((r) => r.shown_on === D.today) || shown[0], past = shown.filter((r) => r !== feat).slice(0, 10);
     const link = (r) => { const x = (r.shared_links || []).find((l) => /^https?:[/][/]/.test(String(l))) || ''; return x ? `<a href="${esc(x)}" target="_blank" rel="noopener">${esc(r.share_subject || x)}</a>` : esc(r.share_subject || r.share_text || 'Shared item'); };
     const qrow = (r) => `<li><span>${r.shared_at ? esc(fdate(String(r.shared_at).slice(0, 10))) : ''}</span>${link(r)}</li>`;
-    return (feat ? `<p class="sub">${feat.shown_on === D.today ? "Today's read" : 'Latest read · ' + esc(fdate(feat.shown_on))}${feat.auto ? ' · picked for you' : ' · from your queue'} · ${queued.length ? queued.length + ' more waiting in your queue' : 'queue empty'}</p>${liCard(feat)}` : '<p class="note">Nothing yet. Share a link and it appears here the next morning.</p>')
+    return (feat ? `<p class="sub">${feat.shown_on === D.today ? "Today's read" : 'Latest read · ' + esc(fdate(feat.shown_on))}${feat.auto ? ' · picked for you' : ' · from your queue'} · ${queued.length ? queued.length + ' more waiting in your queue' : 'queue empty'}</p>${liCard(feat, true)}` : '<p class="note">Nothing yet. Share a link and it appears here the next morning.</p>')
       + (queued.length ? `<details class="d" open><summary>Waiting in your queue (${queued.length}), oldest first</summary><ul class="qlist">${queued.map(qrow).join('')}</ul></details>` : '')
-      + (past.length ? `<details class="d"><summary>Earlier reads (${past.length})</summary><div class="grid">${past.map(liCard).join('')}</div></details>` : ''); })()}
+      + (past.length ? `<details class="d"><summary>Earlier reads (${past.length})</summary><div class="grid">${past.map((r) => liCard(r, false)).join('')}</div></details>` : ''); })()}
 </section>
   <section class="sec" id="vc" style="--acc:var(--vc)"><div class="sec-h"><div class="ico">💼</div><h2>Venture school</h2><p class="sub">Venture capital from zero, 6 weeks, one lesson each weekday</p></div>
   <div id="vc-root"></div>
@@ -582,7 +604,7 @@ function render(D) {
   <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: speaking practice, memory palace, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
-  <section class="sec" id="gym" style="--acc:var(--gym)"><div class="sec-h"><div class="ico">🏋️</div><h2>Gym</h2><p class="sub">Lean and fit: today's workout, calories and weight trend</p></div>
+  <section class="sec" id="gym" style="--acc:var(--gym)"><div class="sec-h"><div class="ico">🏋️</div><h2>Gym</h2><p class="sub">Lean and fit: today's workout and weight trend</p></div>
   <div id="gym-root" style="display:flex;flex-direction:column;gap:12px"></div>
 </section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
@@ -1157,17 +1179,11 @@ function initGym() {
       <div><span>Weight</span><b>${w.toFixed(1)} kg</b></div>
       <div><span>BMI</span><b>${bmi.toFixed(1)}</b></div>
       <div><span>Goal</span><b>${st.goal} kg</b><em>${w > st.goal ? `${(w - st.goal).toFixed(1)} to go` : 'reached'}</em></div>
-      <div><span>Today</span><b>${T.kcal.toLocaleString('en-IN')} kcal</b><em>${T.p} g protein</em></div>
+      <div><span>This week</span><b>${ORDER.filter((d, i) => (S.wk[addDays(monday, i)] || {}).fin).length} workouts</b><em>done so far</em></div>
     </div>
-    <div class="gy-two">
-      <div class="card tint" id="gy-wo"></div>
-      <div class="card tint" id="gy-cal"></div>
-    </div>
-    <div class="gy-two">
-      <div class="card"><div class="row" style="justify-content:space-between"><h3>Weight</h3><form class="gy-wform" id="gy-wf"><input id="gy-wi" type="number" step="0.1" min="40" max="200" inputmode="decimal" placeholder="${w.toFixed(1)}" aria-label="Today's weight in kg"><button class="gy-btn pri">Log kg</button></form></div>${wChart()}</div>
-      <div class="card"><h3>Calories, last 7 days</h3><div class="gy-days" id="gy-7"></div></div>
-    </div>`;
-    drawWorkout(); drawCal(); draw7(); SYNC.show();
+    <div class="card tint" id="gy-wo"></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3>Weight</h3><form class="gy-wform" id="gy-wf"><input id="gy-wi" type="number" step="0.1" min="40" max="200" inputmode="decimal" placeholder="${w.toFixed(1)}" aria-label="Today's weight in kg"><button class="gy-btn pri">Log kg</button></form></div>${wChart()}</div>`;
+    drawWorkout(); SYNC.show();
     document.getElementById('gy-wf').onsubmit = (e) => { e.preventDefault(); const v = parseFloat(document.getElementById('gy-wi').value); if (!(v > 30 && v < 250)) return toast('Enter your weight in kg'); S.w[TODAY] = Math.round(v * 10) / 10; touch('w:' + TODAY); save(); draw(); toast('Weight saved'); };
     const gear = document.getElementById('gy-gear'), setf = document.getElementById('gy-setf');
     gear.onclick = () => { setf.hidden = !setf.hidden; gear.setAttribute('aria-expanded', String(!setf.hidden)); };
@@ -1479,7 +1495,6 @@ function initGym() {
   try {
     const u = new URL(location.href), lg = (u.searchParams.get('log') || '').trim(), wq = u.searchParams.get('w');
     if (lg || wq || location.hash === '#gym') {
-      if (lg && !logItems(parse(lg))) toast('Could not find food in: ' + lg);
       if (wq) { const wi = document.getElementById('gy-wi'); if (wi) wi.value = parseFloat(String(wq).replace(',', '.')) || ''; }
       if (lg || wq) { u.searchParams.delete('log'); u.searchParams.delete('w'); history.replaceState(null, '', u.pathname + (u.search || '') + '#gym'); }
       setTimeout(() => { const el = document.getElementById(lg ? 'gy-cal' : wq ? 'gy-wf' : 'gym'); if (el) el.scrollIntoView({block: lg || wq ? 'center' : 'start'}); }, 60);
