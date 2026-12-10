@@ -467,8 +467,13 @@ function liCard(r, full) {
   const arr = (x) => Array.isArray(x) ? x : lines(x);
   const para = (t) => { const L = lines(t); const bul = L.filter((l) => /^[-•]\s/.test(l)); return bul.length && bul.length === L.length ? `<ul>${L.map((l) => `<li>${esc(l.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>` : L.map((l) => `<p>${esc(l)}</p>`).join(''); };
   const secs = arr(r.sections).map((x) => typeof x === 'string' ? (() => { const [h, ...b] = x.split('|'); return {h, body: b.join('|')}; })() : x).filter((x) => x && x.body);
-  const rich = secs.length > 0;
-  const body = rich ? `${secs.map((x) => `<div class="lsec"><h5>${esc(x.h || '')}</h5>${para(x.body)}</div>`).join('')}
+  const steps = arr(r.steps);
+  const tight = !!(r.problem || steps.length || r.result || r.takeaway);
+  const rich = tight || secs.length > 0;
+  const body = tight ? `${r.problem ? `<div class="lsec"><h5>🎯 The problem</h5><p>${esc(r.problem)}</p></div>` : ''}
+  ${steps.length ? `<div class="lsec"><h5>🪜 How they solve it</h5><ol class="take">${steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+  ${r.result ? `<div class="lsec"><h5>📊 Result</h5><p>${esc(r.result)}</p></div>` : ''}
+  ${r.takeaway ? `<p class="callout">💡 <b>Takeaway:</b> ${esc(r.takeaway)}</p>` : ''}` : rich ? `${secs.map((x) => `<div class="lsec"><h5>${esc(x.h || '')}</h5>${para(x.body)}</div>`).join('')}
   ${arr(r.terms).length ? `<div class="lsec"><h5>📖 Words to know</h5><div class="gloss">${arr(r.terms).map((t) => { const [w, ...m] = String(t).split('|'); return `<div><b>${esc(w)}</b>${esc(m.join('|'))}</div>`; }).join('')}</div></div>` : ''}
   ${arr(r.takeaways).length ? `<div class="lsec"><h5>🎓 What to take away as a PM</h5><ol class="take">${arr(r.takeaways).map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
   ${r.try_this ? `<p class="callout">🛠️ <b>Try this:</b> ${esc(r.try_this)}</p>` : ''}
@@ -476,8 +481,8 @@ function liCard(r, full) {
   return `<div class="card li"><div class="meta"><span>📩 Shared ${r.shared_at ? esc(fdate(String(r.shared_at).slice(0, 10))) : ''}</span>${r.author ? `<span>✍️ ${esc(r.author)}${r.posted_on ? ' · posted ' + esc(r.posted_on) : ''}</span>` : ''}${r.source ? `<span>📰 ${esc(r.source)}</span>` : ''}${r.read_mins ? `<span>⏱️ ${esc(r.read_mins)} min read</span>` : ''}</div>
   <h4>${art ? `<a href="${esc(art)}" target="_blank" rel="noopener">${esc(r.title || art)} ↗</a>` : esc(r.title || 'Shared post')}</h4>
   ${r.post_gist ? `<p class="note"><b>What they said:</b> ${esc(r.post_gist)}</p>` : ''}
-  ${r.tldr ? `<p class="tldr"><b>In short</b>${esc(r.tldr)}</p>` : ''}
-  ${rich && !full ? `<details class="d"><summary>Read the full breakdown</summary>${body}</details>` : body}
+  ${r.tldr ? `<p class="tldr"><b>What it means</b>${esc(r.tldr)}</p>` : ''}
+  ${rich && !full ? `<details class="d"><summary>How they did it</summary>${body}</details>` : body}
   ${r.why ? `<p class="why"><b>Why it matters for you:</b> ${esc(r.why)}</p>` : ''}
   ${r.note ? `<p class="warn">${esc(r.note)}</p>` : ''}
   <div class="links">${post ? `<a href="${esc(post)}" target="_blank" rel="noopener">LinkedIn post ↗</a>` : ''}${(r.links || []).filter((l) => u(l.url)).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || 'Link')} ↗</a>`).join('')}</div></div>`;
@@ -580,6 +585,7 @@ function render(D) {
   <div class="card tint"><p class="sub" style="text-transform:uppercase;letter-spacing:.06em">Concept of the day</p><p class="prompt">${esc(B.concept_name)}</p><p style="margin:0">${esc(B.concept_eli5)}</p>${flow(B.concept_flow)}
   <div class="grid3"><div class="mini"><div class="h">🛒 Think of it like</div><p>${esc(B.concept_analogy)}</p></div><div class="mini"><div class="h">⚙️ How it works</div><p>${esc(B.concept_how)}</p></div><div class="mini"><div class="h">🎯 Why it matters to you</div><p>${esc(B.concept_why)}</p></div></div>
   <p class="callout">🎤 <b>Say it in an interview:</b> ${esc(B.concept_interview)}</p></div>
+  ${B.ai_term ? (() => { const [w, mean, ex, link] = String(B.ai_term).split('|'); return `<div class="term"><div class="h" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)">🔤 AI word of the day</div><div class="w">${esc(w)}</div><p>${esc(mean)}</p>${ex ? `<p class="note"><b>Example:</b> ${esc(ex)}</p>` : ''}${link ? `<p class="note"><b>🔗 Connects to:</b> ${esc(link)}</p>` : ''}</div>`; })() : ''}
   <div class="card"><h3>📰 The big AI stories</h3><div class="news">${N.slice().sort((a, b) => a.rank - b.rank).map((n) => { const u = String(n.url || ''); const link = /^https?:[/][/]/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.headline)} ↗</a>` : esc(n.headline); return `<div class="ni" style="--acc:${{Markets: '#6366f1', Models: '#ec4899', Fintech: '#14b8a6', Industry: '#f59e0b', Policy: '#0ea5e9', Research: '#8b5cf6'}[n.tag] || '#ec4899'}"><div class="row"><span class="pill">${esc(n.tag)}</span><span class="sub">${n.date ? esc(fdate(n.date)) : ''}</span></div><h4>${link}</h4><p class="note">${esc(n.summary)}</p><p class="why"><b>Why it matters:</b> ${esc(n.why)}</p><p class="sub">Source: ${esc(n.source)}</p></div>`; }).join('')}</div></div></section>
 
   <section class="sec" id="lab" style="--acc:var(--lab)"><div class="sec-h"><div class="ico">🏦</div><h2>Fintech PM Lab</h2><p class="sub">Lending · Liabilities · Payments · AI in banking</p></div>
@@ -690,7 +696,7 @@ function initBrain(D) {
   function prompts(kind) {
     const out = [], add = (q, model, secs, src) => { if (q) out.push({q: String(q).trim(), model: model || '', secs, src}); };
     if (kind === 'interview') { add(BR.case_prompt, joinAns(BR.case_full_answer), 150, "Today's PM case"); add(BR.lab_interview, BR.lab_answer, 90, 'Fintech PM Lab'); (D.past || []).slice(0, 8).forEach((p) => add(p.case_prompt, joinAns(p.case_full_answer), 150, 'Past case' + (p.case_company ? ' · ' + p.case_company : ''))); }
-    if (kind === 'explain') { if (BR.concept_name) add(`Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), 60, 'AI concept'); if (BR.lab_term) { const t = String(BR.lab_term).split('|'); add(`Explain "${t[0]}" and why it matters, in plain words.`, t[1], 60, 'Term of the day'); } (D.past || []).slice(0, 8).forEach((p) => { if (p.concept_name) add(`Explain "${p.concept_name}" simply, with an everyday example.`, p.concept_eli5, 60, 'Earlier concept'); }); }
+    if (kind === 'explain') { if (BR.concept_name) add(`Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), 60, 'AI concept'); if (BR.ai_term || BR.lab_term) { const t = String(BR.ai_term || BR.lab_term).split('|'); add(`Explain "${t[0]}" and why it matters, in plain words.`, t[1], 60, 'AI word of the day'); } (D.past || []).slice(0, 8).forEach((p) => { if (p.concept_name) add(`Explain "${p.concept_name}" simply, with an everyday example.`, p.concept_eli5, 60, 'Earlier concept'); }); }
     if (kind === 'story') STORY.forEach((q) => add(q, '', 120, 'Behavioural (STAR)'));
     if (kind === 'talk') TALK.forEach((q) => add(q, '', 60, 'Impromptu talk'));
     return out;
