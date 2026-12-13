@@ -14,6 +14,8 @@ Usage:
   history.json                    list of snapshots {date, stocks_value, stocks_invested, mf_value, mf_invested}
   brief.json, news.json           the dashboard's daily_brief / ai_news files ({"rows":[...]})
   linkedin.json                   list of summarised LinkedIn shares (see the scheduled task prompt for fields)
+  fundamentals.json, hist/*.json, macro.json, debate.json
+                                  inputs for the two-analyst stock verdicts (see build/analysts.py)
 Plaintext never leaves this machine: only the encrypted blob is written into index.html.
 """
 import argparse, base64, gzip, calendar, datetime as dt, json, os, re, secrets, sys
@@ -398,6 +400,17 @@ def past_briefs(rows, today_brief):
     return [{k: r.get(k) for k in PAST_KEYS} for r in keep[:20]]
 
 
+def ratings_block(raw, holdings, today):
+    """Two-analyst stock verdicts (build/analysts.py). A failure here never stops the daily build."""
+    try:
+        sys.path.insert(0, HERE)
+        import analysts
+        return analysts.build_block(raw, holdings or analysts.holdings_from(raw), today)
+    except Exception as e:  # keep the rest of the page working
+        print(f"ratings skipped: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+
+
 def cmd_build(a):
     now = dt.datetime.now(IST)
     today = dt.date.fromisoformat(a.today) if a.today else now.date()
@@ -422,6 +435,7 @@ def cmd_build(a):
     order = {"positive": 0, "mixed": 1, "negative": 2}
     cn.sort(key=lambda c: (order.get(c.get("tone"), 1), -held.get(c.get("symbol"), 0)))
     data["concalls"] = cn
+    data["ratings"] = ratings_block(raw, pf.get("holdings") or [], today.isoformat())
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
     iv = secrets.token_bytes(12)
@@ -437,7 +451,7 @@ def cmd_build(a):
     if snap and a.snapshot_out:
         with open(a.snapshot_out, "w") as f:
             json.dump(snap, f)
-    print(json.dumps({"fin_ok": fin.get("ok"), "cards": len(fin.get("cards") or []), "pf_stale": pf["stale"], "holdings": len(pf["holdings"]), "brief_date": brief.get("date"), "news": len(data["news"]), "linkedin": len(data["li"]), "snapshot": snap}))
+    print(json.dumps({"fin_ok": fin.get("ok"), "cards": len(fin.get("cards") or []), "pf_stale": pf["stale"], "holdings": len(pf["holdings"]), "brief_date": brief.get("date"), "news": len(data["news"]), "linkedin": len(data["li"]), "ratings": ({c["key"]: sum(1 for x in data["ratings"]["stocks"] if x.get("category") == c["key"]) for c in data["ratings"]["cats"]} if data.get("ratings") else None), "snapshot": snap}))
 
 
 if __name__ == "__main__":

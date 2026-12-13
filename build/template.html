@@ -237,6 +237,20 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .cn .t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:99px}
 .cn .t.positive{background:rgba(34,197,94,.15);color:var(--up)}.cn .t.mixed{background:rgba(234,179,8,.15);color:#eab308}.cn .t.negative{background:rgba(244,63,94,.15);color:var(--down)}
 .cn a{font-size:11px;color:var(--muted)}
+.vmk{margin:0 0 6px;font-size:13px}.vmc{margin:0 0 8px}
+.vgp{border-left:3px solid var(--vc);padding:2px 0 2px 10px;margin:10px 0}
+.vgh{font-weight:600;font-size:14px;color:var(--vc);margin-bottom:4px}.vgh .sub{display:inline;margin-left:4px}
+.vs{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:rgba(255,255,255,.02)}
+.vs>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 12px}
+.vs>summary::-webkit-details-marker{display:none}
+.vsym{display:flex;flex-direction:column;min-width:120px;flex:1}.vsym .sub{font-size:11px}
+.vsc{font-size:12px;color:var(--muted)}.vr{font-size:12px;font-weight:600}
+.vl{font-weight:600}.vl.bullish{color:var(--up)}.vl.bearish{color:var(--down)}.vl.neutral{color:#eab308}
+.vb{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:0 12px}
+.va h4{margin:4px 0;font-size:13px}.va p{margin:4px 0;font-size:12.5px;line-height:1.45}
+.vp{margin:4px 0;padding-left:16px;font-size:12px;line-height:1.45;display:flex;flex-direction:column;gap:2px}.vp .sub{display:inline;font-size:11px}
+.vg{color:#eab308}.vrp{color:var(--muted);font-style:italic}
+.vcs{margin:8px 12px;font-size:13px}.vs>.sub{margin:0 12px 8px}
 .gy-top{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .gy-top .kpi{padding:12px 14px}
 .gy-meter{position:relative;height:8px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,#0ea5e9 0 18%,#22c55e 18% 52%,#f59e0b 52% 76%,#f43f5e 76%)}
@@ -515,9 +529,32 @@ function lineChart(rows) {
 const movers = (arr, val, meta) => `<ul class="movers">${arr.map((h) => { const v = val(h); return `<li><div><div class="s">${esc(h.tradingsymbol)}</div><div class="m">${esc(meta(h))}</div></div>${chip(v)}</li>`; }).join('') || '<li>None</li>'}</ul>`;
 const ALLOC = {'Individual stocks': '#6366f1', 'Active mutual funds': '#ec4899', 'Index funds & ETFs': '#14b8a6', 'Gold': '#f59e0b'};
 
-function holdingsRows(h, mode) {
-  const key = {'pnl-desc': (r) => -r.pnl, 'pnl-asc': (r) => r.pnl, 'ret-desc': (r) => -ret(r), 'ret-asc': (r) => ret(r), 'day-desc': (r) => -r.day_change_percentage, 'value-desc': (r) => -r.quantity * r.last_price}[mode];
-  return h.slice().sort((a, b) => key(a) - key(b)).map((r) => { const c = r.pnl >= 0 ? 'up' : 'down', dc = r.day_change_percentage >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(r.tradingsymbol)}</b><span class="sm">${r.quantity} @ ₹${r.average_price.toFixed(0)} → ₹${Math.round(r.last_price).toLocaleString('en-IN')}</span></td><td class="r hm">${r.quantity}</td><td class="r hm">₹${r.average_price.toFixed(2)}</td><td class="r hm">₹${r.last_price.toLocaleString('en-IN')}</td><td class="r ${c}">${SGN(r.pnl)}</td><td class="r ${c}">${PCT(ret(r))}</td><td class="r ${dc}">${PCT(r.day_change_percentage / 100)}</td></tr>`; }).join('');
+const VCAT = {super_bullish: '#16a34a', bullish: '#4ade80', okayish: '#eab308', bearish: '#fb923c', super_bearish: '#f43f5e'};
+const VEMO = {super_bullish: '🚀', bullish: '📈', okayish: '😐', bearish: '📉', super_bearish: '🧊'};
+function verdicts(R, h) {
+  const title = '🧭 Stock verdicts: two analysts, one call';
+  if (!R || !(R.stocks || []).length) return h.length ? `<details class="d" id="verdicts"><summary>${title}</summary><p class="note">Ratings start with the next daily refresh.</p></details>` : '';
+  const S = R.stocks, cats = R.cats || [], sc = (v) => v == null ? 'n/a' : (v > 0 ? '+' : '') + v.toFixed(2);
+  const lean = (x) => x && x.score != null ? `<span class="vl ${esc(x.lean || '')}">${sc(x.score)} ${esc(x.lean || '')}</span>` : '<span class="vl">no data</span>';
+  const parts = (x) => `<ul class="vp">${(x.parts || []).map((p) => `<li><b>${esc(p.name)}:</b> ${esc(p.value)} <span class="sub">→ ${p.points == null ? 'context' : (p.points > 0 ? '+' : '') + p.points} · ${esc(p.why)}</span></li>`).join('')}${(x.gaps || []).map((g) => `<li class="vg">Couldn't fetch: ${esc(g)}</li>`).join('')}</ul>`;
+  const link = (u, t) => /^https:[/][/]/.test(String(u || '')) ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || 'Source')} ↗</a>` : '';
+  const row = (s) => { const f = s.fund || {}, t = s.tech || {};
+    return `<details class="vs"><summary><span class="vsym"><b>${esc(s.symbol)}</b><span class="sub">${esc(s.company || '')}</span></span><span class="vsc">F ${lean(f)} · T ${lean(t)}</span>${s.return != null ? `<span class="pv vr ${s.return >= 0 ? 'up' : 'down'}">${PCT(s.return)}</span>` : ''}</summary>
+    <div class="vb"><div class="va"><h4>📊 Fundamentals analyst</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${parts(f)}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}<p class="sub">${esc(f.source || '')}${f.basis ? ' · ' + esc(f.basis) : ''}${f.fetched ? ' · data of ' + esc(fdate(f.fetched)) : ''}${link(f.url, 'Screener')}</p></div>
+    <div class="va"><h4>📉 Technical analyst</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${parts(t)}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}<p class="sub">Kite daily prices${t.as_of ? ' to ' + esc(fdate(t.as_of)) : ''}${t.days ? ' · ' + t.days + ' trading days' : ''}</p></div></div>
+    <p class="vcs"><b>Consensus:</b> ${esc(s.consensus || s.rule || '')}${s.score != null ? ` <span class="sub">(combined score ${sc(s.score)})</span>` : ''}</p>${s.moved_because ? `<p class="sub">Moved from ${esc((cats.find((c) => c.key === s.computed) || {}).name || s.computed)} because ${esc(s.moved_because)}</p>` : ''}</details>`; };
+  const groups = cats.map((c) => { const L = S.filter((s) => s.category === c.key).sort((a, b) => (b.score || 0) - (a.score || 0));
+    return `<div class="vgp" style="--vc:${VCAT[c.key] || '#9aa1b2'}"><div class="vgh">${VEMO[c.key] || ''} ${esc(c.name)} <span class="sub">${L.length}</span></div>${L.length ? L.map(row).join('') : '<p class="sub" style="padding:4px 0">None today</p>'}</div>`; }).join('');
+  const none = S.filter((s) => !s.category);
+  const date = R.date ? fdate(R.date) : '';
+  return `<details class="d" id="verdicts" open><summary>${title} <span class="sub" style="font-weight:400">· ${S.filter((s) => s.category).length} rated · ${esc(date)}</span></summary>
+  <p class="sub" style="margin:4px 0 8px">Each day after the refresh, a fundamentals analyst (P/E against its industry, growth, returns on capital, debt) and a technical analyst (trend, RSI, MACD, strength against the Nifty, the market backdrop) each score every stock from −2 to +2, argue it out, and agree on one of five verdicts. Tap a stock to see both sides.</p>
+  ${R.market ? `<p class="vmk">🌐 ${esc(R.market.text)}</p>` : ''}${(R.macro || []).length ? `<ul class="vp vmc">${R.macro.map((m) => `<li>${esc(m.text)}${link(m.url, m.source)}</li>`).join('')}</ul>` : ''}
+  ${R.debated ? '' : '<p class="sub">Today\'s verdicts come from the scores alone; the written debate was not added.</p>'}
+  ${groups}
+  ${none.length ? `<div class="vgp" style="--vc:#9aa1b2"><div class="vgh">❔ No verdict today <span class="sub">${none.length}</span></div>${none.map((s) => `<p class="sub" style="padding:3px 0"><b>${esc(s.symbol)}</b> · ${esc(s.rule || '')} ${[...((s.fund || {}).gaps || []), ...((s.tech || {}).gaps || [])].map(esc).join(' ')}</p>`).join('')}</div>` : ''}
+  ${(R.skipped || []).length ? `<p class="sub">Not rated: ${R.skipped.map((x) => `<b>${esc(x.symbol)}</b>`).join(', ')} (funds that track an index or gold have no company results to analyse).</p>` : ''}
+  <p class="note" style="font-size:11px;margin:10px 0 0">Rated ${esc(date)} from Screener and Kite data; any figure that couldn't be fetched is marked. This is an automated read of the numbers, not investment advice. Check the company's own filings before you buy or sell.</p></details>`;
 }
 
 function greet() {
@@ -582,7 +619,7 @@ function render(D) {
   ${(D.concalls || []).length ? (() => { const C = D.concalls, box = (c) => `<div class="cn"><div class="hd"><b>${esc(c.symbol)}</b><span class="t ${esc(c.tone || 'mixed')}">${esc(c.tone || '')}</span></div><div class="sub" style="font-size:11px">${esc(c.company)} · ${esc(c.quarter || '')}${c.date ? ' · ' + esc(fdate(c.date)) : ''}</div><ul>${(c.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${/^https?:[/][/]/.test(String(c.url || '')) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source || 'Source')} ↗</a>` : ''}</div>`;
     const n = (t) => C.filter((c) => (c.tone || 'mixed') === t).length;
     return `<details class="d" id="concalls"><summary>📞 Latest results &amp; concall key points <span class="sub" style="font-weight:400">· ${C.length} companies · 🟢 ${n('positive')} · 🟡 ${n('mixed')} · 🔴 ${n('negative')}</span></summary><p class="sub" style="margin:4px 0 10px">Positive first, then mixed, then negative; biggest holdings first within each.</p><div class="cn-grid">${C.map(box).join('')}</div><p class="note" style="font-size:11px;margin:10px 0 0">Mostly from call-summary sites, not official transcripts. Check the company's filing before acting on any number. Not buy or sell advice.</p></details>`; })() : ''}
-  ${h.length ? `<details class="d" id="all-h"><summary>All stock holdings</summary><div class="row" style="margin-bottom:10px"><span class="sub">Sort by</span><select id="hs"><option value="pnl-desc">Highest P&amp;L first</option><option value="pnl-asc">Lowest P&amp;L first</option><option value="ret-desc">Highest return % first</option><option value="ret-asc">Lowest return % first</option><option value="day-desc">Best day first</option><option value="value-desc">Largest position first</option></select></div><div class="tw"><table><thead><tr><th>Stock</th><th class="r hm">Qty</th><th class="r hm">Avg</th><th class="r hm">Price</th><th class="r">P&amp;L</th><th class="r">Return</th><th class="r">Day</th></tr></thead><tbody id="hb">${holdingsRows(h, 'pnl-desc')}</tbody></table></div></details>` : ''}</section>
+  ${verdicts(D.ratings, h)}</section>
 
   <section class="sec" id="case" style="--acc:var(--case)"><div class="sec-h"><div class="ico">🧩</div><h2>PM case of the day</h2><p class="sub">Brief for ${esc(B.date ? fdate(B.date, {day: 'numeric', month: 'short', year: 'numeric'}) : '—')}</p></div>${stale}
   <div class="card tint"><div class="row"><span class="pill">${esc(B.case_type)}</span><span class="pill">${esc(B.case_company)}</span><span class="pill">${esc(B.case_difficulty)}</span></div><p class="prompt">${esc(B.case_prompt)}</p><p class="note">⏱ Take 10 minutes to answer out loud, then open the approach.</p></div>
@@ -627,7 +664,6 @@ function render(D) {
 </section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
   </div>`;
-  const hs = document.getElementById('hs'); if (hs) hs.addEventListener('change', () => { document.getElementById('hb').innerHTML = holdingsRows(h, hs.value); });
   document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
   // Portfolio numbers start hidden every time the page opens; the 👁️ buttons reveal them.
   const pvSet = (hide) => { document.body.classList.toggle('pv-hide', hide); document.querySelectorAll('.pv-tog').forEach((x) => { x.setAttribute('aria-pressed', String(!hide)); x.textContent = x.classList.contains('pv-mini') ? (hide ? '👁️' : '🙈') : (hide ? '👁️ Show' : '🙈 Hide'); }); };
