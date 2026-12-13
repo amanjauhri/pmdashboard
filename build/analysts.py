@@ -19,7 +19,8 @@ most one step away from the computed one, with a stated reason.
 Usage:
   analysts.py draft --raw DIR [--today YYYY-MM-DD]
       Computes both analysts' numbers and scores, writes DIR/ratings_draft.json and prints a short
-      table for the daily run to argue over before it writes DIR/debate.json.
+      table for the weekly run to argue over before it writes DIR/debate.json. If DIR/prior_ratings.json
+      exists (written by build.py prior), last week's verdict is shown beside each stock.
 Plaintext stays on the machine that runs it; build.py puts the result inside the encrypted page.
 """
 import argparse, datetime as dt, json, math, os, sys
@@ -349,7 +350,7 @@ def apply_debate(block, debate):
         d = items.get(s["symbol"])
         if not isinstance(d, dict):
             continue
-        for k in ("fund_case", "tech_case", "fund_reply", "tech_reply", "consensus"):
+        for k in ("fund_case", "tech_case", "fund_reply", "tech_reply", "consensus", "week_change"):
             if isinstance(d.get(k), str) and d[k].strip():
                 s[k] = d[k].strip()[:600]
         want = str(d.get("category") or "").strip().lower().replace(" ", "_")
@@ -396,9 +397,13 @@ def cmd_draft(a):
         print("MARKET:", b["market"]["text"])
     for m in b["macro"]:
         print("MACRO:", m.get("text"))
-    print(f"{'SYMBOL':12} {'FUND':>6} {'TECH':>6} {'VERDICT':14} RULE")
+    prior = load(os.path.join(a.raw, "prior_ratings.json")) or {}
+    pv = prior.get("verdicts") or {}
+    print("LAST WEEKLY RATING:", prior.get("date") or "none yet (first run, nothing to compare)")
+    print(f"{'SYMBOL':12} {'FUND':>6} {'TECH':>6} {'VERDICT':14} {'LAST WEEK':14} RULE")
     for s in b["stocks"]:
-        print(f"{s['symbol']:12} {fmt_s(s['fund']['score']):>6} {fmt_s(s['tech']['score']):>6} {CAT_NAME.get(s['computed'], 'none'):14} {s['rule']}")
+        lw = CAT_NAME.get((pv.get(s["symbol"]) or {}).get("category"), "-")
+        print(f"{s['symbol']:12} {fmt_s(s['fund']['score']):>6} {fmt_s(s['tech']['score']):>6} {CAT_NAME.get(s['computed'], 'none'):14} {lw:14} {s['rule']}")
         for side in ("fund", "tech"):
             for p in s[side]["parts"]:
                 print(f"    {side} · {p['name']}: {p['value']} -> {p['points'] if p['points'] is not None else '-'} ({p['why']})")

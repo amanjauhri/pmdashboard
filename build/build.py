@@ -4,6 +4,7 @@
 Usage:
   build.py init --password PW          -> writes build/keywrap.json, prints the content key (hex). Run once.
   build.py build --raw DIR --key HEX --out index.html [--name Aman] [--today YYYY-MM-DD]
+  build.py prior --html index.html --key HEX --out DIR/prior_ratings.json   -> last weekly verdicts, for the debate
 
 --raw DIR holds whatever was fetched this morning (any file may be missing):
   fold_cur.json, fold_prev.json   list_transactions answers ({"transactions":[...]}) for this and last month
@@ -15,7 +16,8 @@ Usage:
   brief.json, news.json           the dashboard's daily_brief / ai_news files ({"rows":[...]})
   linkedin.json                   list of summarised LinkedIn shares (see the scheduled task prompt for fields)
   fundamentals.json, hist/*.json, macro.json, debate.json
-                                  inputs for the two-analyst stock verdicts (see build/analysts.py)
+                                  inputs for the weekly two-analyst stock verdicts (see build/analysts.py);
+                                  when absent, the last weekly verdicts are carried forward from the page being replaced
 Plaintext never leaves this machine: only the encrypted blob is written into index.html.
 """
 import argparse, base64, gzip, calendar, datetime as dt, json, os, re, secrets, sys
@@ -400,15 +402,82 @@ def past_briefs(rows, today_brief):
     return [{k: r.get(k) for k in PAST_KEYS} for r in keep[:20]]
 
 
-def ratings_block(raw, holdings, today):
-    """Two-analyst stock verdicts (build/analysts.py). A failure here never stops the daily build."""
+def prev_payload(html_path, key_hex):
+    """Decrypt the data inside the page that is about to be replaced, so last week's verdicts carry forward.
+    Returns None when there is no page, or it can't be read with this key."""
+    try:
+        with open(html_path) as f:
+            m = re.search(r"const PAYLOAD = (\{.*?\});\n", f.read())
+        if not m:
+            return None
+        pl = json.loads(m.group(1))
+        pt = AESGCM(bytes.fromhex(key_hex)).decrypt(base64.b64decode(pl["iv"]), base64.b64decode(pl["ct"]), None)
+        return json.loads(gzip.decompress(pt) if pl.get("z") else pt)
+    except Exception as e:
+        print(f"previous page not read: {type(e).__name__}", file=sys.stderr)
+        return None
+
+
+def verdict_map(r):
+    return {s["symbol"]: {"category": s.get("category"), "fund": (s.get("fund") or {}).get("score"), "tech": (s.get("tech") or {}).get("score")}
+            for s in (r or {}).get("stocks") or [] if s.get("symbol")}
+
+
+def week_changes(new, prev):
+    """Ratings run weekly. Compare this week's verdicts with the last weekly rating kept in the previous page.
+    A second run on the same day compares with the same baseline as the first, not with itself."""
+    if prev and prev.get("date") and prev.get("date") != new.get("date"):
+        base = {"date": prev["date"], "verdicts": verdict_map(prev)}
+    else:
+        base = (prev or {}).get("prior")
+    new["prior"] = base
+    names = {c["key"]: c["name"] for c in new.get("cats") or []}
+    ch = []
+    if base and base.get("verdicts"):
+        bv = base["verdicts"]
+        for s in new.get("stocks") or []:
+            was, now = (bv.get(s["symbol"]) or {}), s.get("category")
+            if not now or s["symbol"] not in bv or was.get("category") == now:
+                continue
+            why = (s.get("week_change") or "").strip()
+            if not why:
+                bits = []
+                for side, label in (("fund", "fundamentals"), ("tech", "technicals")):
+                    a, b = was.get(side), (s.get(side) or {}).get("score")
+                    if a is not None and b is not None and abs(a - b) >= 0.05:
+                        bits.append(f"{label} score {a:+.2f} to {b:+.2f}")
+                why = ("Moved on " + " and ".join(bits) + ".") if bits else (s.get("consensus") or s.get("rule") or "")
+            ki = [c["key"] for c in new.get("cats") or []]
+            up = was.get("category") in ki and ki.index(now) < ki.index(was["category"])
+            ch.append({"symbol": s["symbol"], "from": names.get(was.get("category"), "No verdict"), "to": names.get(now, now),
+                       "dir": "up" if up else "down", "why": why[:300]})
+        new["new_holdings"] = [s["symbol"] for s in new.get("stocks") or [] if s["symbol"] not in bv and s.get("category")]
+    new["changes"] = ch
+    return new
+
+
+def ratings_block(raw, holdings, today, prev=None):
+    """Two-analyst stock verdicts (build/analysts.py), refreshed weekly. On days without new rating inputs
+    the last weekly rating is carried forward from the previous page. A failure here never stops the daily build."""
     try:
         sys.path.insert(0, HERE)
         import analysts
-        return analysts.build_block(raw, holdings or analysts.holdings_from(raw), today)
+        new = analysts.build_block(raw, holdings or analysts.holdings_from(raw), today)
+        if new is None:
+            return prev
+        return week_changes(new, prev)
     except Exception as e:  # keep the rest of the page working
         print(f"ratings skipped: {type(e).__name__}: {e}", file=sys.stderr)
-        return None
+        return prev
+
+
+def cmd_prior(a):
+    """Write last week's verdicts (symbol, category, scores) from the current page to a local file for the debate."""
+    r = ((prev_payload(a.html, a.key) or {}).get("ratings")) or {}
+    out = {"date": r.get("date"), "verdicts": verdict_map(r)}
+    with open(a.out, "w") as f:
+        json.dump(out, f)
+    print(json.dumps({"prior_date": out["date"], "stocks": len(out["verdicts"])}))
 
 
 def cmd_build(a):
@@ -435,7 +504,8 @@ def cmd_build(a):
     order = {"positive": 0, "mixed": 1, "negative": 2}
     cn.sort(key=lambda c: (order.get(c.get("tone"), 1), -held.get(c.get("symbol"), 0)))
     data["concalls"] = cn
-    data["ratings"] = ratings_block(raw, pf.get("holdings") or [], today.isoformat())
+    prev = prev_payload(a.out, a.key)
+    data["ratings"] = ratings_block(raw, pf.get("holdings") or [], today.isoformat(), (prev or {}).get("ratings"))
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
     iv = secrets.token_bytes(12)
@@ -460,5 +530,6 @@ if __name__ == "__main__":
     i = s.add_parser("init"); i.add_argument("--password", required=True)
     b = s.add_parser("build"); b.add_argument("--raw", required=True); b.add_argument("--key", required=True); b.add_argument("--out", required=True)
     b.add_argument("--name", default="Aman"); b.add_argument("--today"); b.add_argument("--snapshot-out")
+    r = s.add_parser("prior"); r.add_argument("--html", required=True); r.add_argument("--key", required=True); r.add_argument("--out", required=True)
     a = p.parse_args()
-    cmd_init(a) if a.cmd == "init" else cmd_build(a)
+    {"init": cmd_init, "build": cmd_build, "prior": cmd_prior}[a.cmd](a)
