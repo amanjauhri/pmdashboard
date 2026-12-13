@@ -5,6 +5,10 @@ Usage:
   build.py init --password PW          -> writes build/keywrap.json, prints the content key (hex). Run once.
   build.py build --raw DIR --key HEX --out index.html [--name Aman] [--today YYYY-MM-DD]
   build.py prior --html index.html --key HEX --out DIR/prior_ratings.json   -> last weekly verdicts, for the debate
+  build.py rerate --html index.html --key HEX --raw DIR --out index.html [--today YYYY-MM-DD] [--no-refresh-check]
+                                  -> swap fresh weekly verdicts into the live page, leaving every other section as the
+                                     daily refresh built it. Refuses to write unless the page decrypts, today's
+                                     "Daily refresh <date>" commit is in the repo holding --html, and DIR has rating inputs.
 
 --raw DIR holds whatever was fetched this morning (any file may be missing):
   fold_cur.json, fold_prev.json   list_transactions answers ({"transactions":[...]}) for this and last month
@@ -480,6 +484,70 @@ def cmd_prior(a):
     print(json.dumps({"prior_date": out["date"], "stocks": len(out["verdicts"])}))
 
 
+PAYLOAD_RE = re.compile(r"const PAYLOAD = (\{.*?\});\n")
+
+
+def seal(data, kw, key_hex):
+    """Encrypt the page data with the content key; kw holds the password-wrapped key fields kept in the page."""
+    iv = secrets.token_bytes(12)
+    # gzip before encrypting: encrypted bytes can't be compressed later, and this makes the page several times smaller on mobile
+    plain = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
+    ct = AESGCM(bytes.fromhex(key_hex)).encrypt(iv, plain, None)
+    return dict(kw, iv=b64(iv), ct=b64(ct), z=1)
+
+
+def refresh_commit_present(repo, today):
+    """True when the repo's history has today's daily refresh commit (so the page is today's, not last week's)."""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", repo, "log", "-n", "40", "--format=%s"], capture_output=True, text=True, check=True).stdout
+    except Exception as e:
+        print(f"git log failed: {type(e).__name__}", file=sys.stderr)
+        return False
+    return any(line.strip() == f"Daily refresh {today}" for line in out.splitlines())
+
+
+def cmd_rerate(a):
+    """Weekly verdicts as a separate run after the daily refresh: decrypt the live page, replace only data["ratings"],
+    re-encrypt with the same password wrap, and check that nothing else changed before writing."""
+    today = a.today or dt.datetime.now(IST).date().isoformat()
+    def stop(code, why):
+        print(json.dumps({"written": False, "why": why}))
+        sys.exit(code)
+    if not a.no_refresh_check and not refresh_commit_present(os.path.dirname(os.path.abspath(a.html)), today):
+        stop(3, f"today's 'Daily refresh {today}' commit is not in the repo yet")
+    with open(a.html) as f:
+        html = f.read()
+    m = PAYLOAD_RE.search(html)
+    if not m:
+        stop(2, "no encrypted data found in the page")
+    old = prev_payload(a.html, a.key)
+    if not isinstance(old, dict):
+        stop(2, "the page could not be decrypted with this key")
+    sys.path.insert(0, HERE)
+    import analysts
+    holdings = ((old.get("pf") or {}).get("holdings")) or analysts.holdings_from(a.raw)
+    new = analysts.build_block(a.raw, holdings, today)
+    if not new or not new.get("stocks"):
+        stop(4, "no rating inputs (hist/ or fundamentals.json) found, or no stocks to rate")
+    new = week_changes(new, old.get("ratings"))
+    data = dict(old, ratings=new)
+    kw = {k: v for k, v in json.loads(m.group(1)).items() if k not in ("iv", "ct", "z")}
+    out_html = html[:m.start(1)] + json.dumps(seal(data, kw, a.key)) + html[m.end(1):]
+    tmp = a.out + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(out_html)
+    back = prev_payload(tmp, a.key)
+    same = isinstance(back, dict) and {k: v for k, v in back.items() if k != "ratings"} == {k: v for k, v in old.items() if k != "ratings"}
+    if not same or back.get("ratings", {}).get("date") != today or html[:m.start(1)] != out_html[:m.start(1)]:
+        os.remove(tmp)
+        stop(5, "self-check failed: the rebuilt page did not match the old one outside the verdicts")
+    os.replace(tmp, a.out)
+    counts = {c["key"]: sum(1 for x in new["stocks"] if x.get("category") == c["key"]) for c in new["cats"]}
+    print(json.dumps({"written": True, "date": today, "ratings": counts, "changes": len(new.get("changes") or []),
+                      "prior_date": (new.get("prior") or {}).get("date")}))
+
+
 def cmd_build(a):
     now = dt.datetime.now(IST)
     today = dt.date.fromisoformat(a.today) if a.today else now.date()
@@ -508,11 +576,7 @@ def cmd_build(a):
     data["ratings"] = ratings_block(raw, pf.get("holdings") or [], today.isoformat(), (prev or {}).get("ratings"))
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)
-    iv = secrets.token_bytes(12)
-    # gzip before encrypting: encrypted bytes can't be compressed later, and this makes the page several times smaller on mobile
-    plain = gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
-    ct = AESGCM(bytes.fromhex(a.key)).encrypt(iv, plain, None)
-    payload = dict(kw, iv=b64(iv), ct=b64(ct), z=1)
+    payload = seal(data, kw, a.key)
     with open(os.path.join(HERE, "template.html")) as f:
         html = f.read()
     html = html.replace("/*__PAYLOAD__*/null", json.dumps(payload))
@@ -531,5 +595,8 @@ if __name__ == "__main__":
     b = s.add_parser("build"); b.add_argument("--raw", required=True); b.add_argument("--key", required=True); b.add_argument("--out", required=True)
     b.add_argument("--name", default="Aman"); b.add_argument("--today"); b.add_argument("--snapshot-out")
     r = s.add_parser("prior"); r.add_argument("--html", required=True); r.add_argument("--key", required=True); r.add_argument("--out", required=True)
+    w = s.add_parser("rerate"); w.add_argument("--html", required=True); w.add_argument("--key", required=True)
+    w.add_argument("--raw", required=True); w.add_argument("--out", required=True); w.add_argument("--today")
+    w.add_argument("--no-refresh-check", action="store_true")
     a = p.parse_args()
-    {"init": cmd_init, "build": cmd_build, "prior": cmd_prior}[a.cmd](a)
+    {"init": cmd_init, "build": cmd_build, "prior": cmd_prior, "rerate": cmd_rerate}[a.cmd](a)
