@@ -64,10 +64,14 @@ def candles(obj):
         out.append({"date": str(r.get("date") or "")[:10], "close": c,
                     "high": num(r.get("high")) or c, "low": num(r.get("low")) or c, "volume": num(r.get("volume")) or 0})
     out.sort(key=lambda r: r["date"])
-    # drop duplicate dates (keep the last)
+    # one row per day: intraday candles (e.g. 60-minute, used for recent listings) are merged into a daily one
     ded = {}
     for r in out:
-        ded[r["date"]] = r
+        d = ded.get(r["date"])
+        if d is None:
+            ded[r["date"]] = dict(r)
+        else:
+            d.update(close=r["close"], high=max(d["high"], r["high"]), low=min(d["low"], r["low"]), volume=d["volume"] + r["volume"])
     return [ded[k] for k in sorted(ded)]
 
 
