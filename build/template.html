@@ -576,21 +576,13 @@ function greet() {
   const h = Number(new Date().toLocaleString('en-GB', {hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata'}));
   return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
-function vcDay(V, iso) {
-  if (!V || !V.start) return 0; const s = new Date(V.start + 'T12:00:00Z'), t = new Date(iso + 'T12:00:00Z'); if (t < s) return 0;
-  let n = 0; for (let d = new Date(s); d <= t; d.setUTCDate(d.getUTCDate() + 1)) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
-  return Math.min(n, (V.lessons || []).length);
-}
 function glance(D) {
-  const F = D.fin || {}, P = D.pf || {}, B = D.brief || {}, V = D.vc;
-  const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-  const vd = vcDay(V, today), les = V && V.lessons ? V.lessons[Math.max(1, vd) - 1] : null;
+  const F = D.fin || {}, P = D.pf || {}, B = D.brief || {};
   const tile = (href, k, v, sub) => `<a href="${href}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></a>`;
   return `<div class="glance">
     ${F.ok && F.yesterday ? tile('#money', `💸 Spent yesterday (${esc(fdate(F.yesterday.day, {weekday: 'short', day: 'numeric', month: 'short'}))})`, INR(F.yesterday.amount), F.yesterday.amount ? esc(F.yesterday.items.map((x) => x.merchant).join(' · ')) : 'No spend') : ''}
     ${P.value != null ? `<a href="#markets"><button type="button" class="pv-mini pv-tog" aria-label="Show or hide portfolio numbers">👁️</button><div class="k">📈 Portfolio</div><div class="v pv">${INR(P.value)}</div><div class="s pv">${P.pnl >= 0 ? '+' : '−'}${INR(Math.abs(P.pnl))} (${(P.pnl_pct * 100).toFixed(1)}%) overall</div></a>` : ''}
-    ${B.case_prompt ? tile('#case', '🧩 Today\'s case', esc(B.case_type || 'PM case'), esc(B.case_company || '')) : ''}
-    ${les ? tile('#vc', '💼 Venture school', `Day ${les.day} of ${V.lessons.length}`, esc(les.title)) : ''}</div>`;
+    ${B.case_prompt ? tile('#case', '🧩 Today\'s case', esc(B.case_type || 'PM case'), esc(B.case_company || '')) : ''}</div>`;
 }
 function render(D) {
   const F = D.fin || {}, P = D.pf || {}, B = D.brief || {}, N = D.news || [];
@@ -613,7 +605,7 @@ function render(D) {
   <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
   ${glance(D)}
   ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
-  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#vc" style="--acc:var(--vc)">💼 Venture school</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a><a href="#gym" style="--acc:var(--gym)">🏋️ Gym</a></nav>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a><a href="#gym" style="--acc:var(--gym)">🏋️ Gym</a></nav>
 
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
@@ -630,7 +622,7 @@ function render(D) {
   ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · <span class="pv">${INRk(a.value)}</span> · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}
   ${h.length ? `<div class="grid"><div class="card"><h3>🟢 Biggest winners</h3>${movers(winners, ret, (r) => SGN(r.pnl))}</div><div class="card"><h3>🔴 Biggest losers</h3>${movers(losers, ret, (r) => SGN(r.pnl))}</div><div class="card"><h3>⚡ Last session's movers</h3>${movers(sess, (r) => r.day_change_percentage / 100, (r) => '₹' + r.last_price.toLocaleString('en-IN'))}</div></div>` : ''}
   <div class="grid">${(P.mf || []).length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Mutual funds</h3><span class="sub">${P.mf.length} funds on Coin</span></div><div class="tw pv"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></div>` : ''}
-  ${(P.health || []).length ? `<div class="card tint"><h3>Portfolio health check</h3>${insights(P.health)}<p class="note" style="font-size:11px">The checks above are facts about your portfolio, not buy or sell advice.</p></div>` : ''}</div>
+</div>
   ${(D.concalls || []).length ? (() => { const C = D.concalls, box = (c) => `<div class="cn"><div class="hd"><b>${esc(c.symbol)}</b><span class="t ${esc(c.tone || 'mixed')}">${esc(c.tone || '')}</span></div><div class="sub" style="font-size:11px">${esc(c.company)} · ${esc(c.quarter || '')}${c.date ? ' · ' + esc(fdate(c.date)) : ''}</div><ul>${(c.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${/^https?:[/][/]/.test(String(c.url || '')) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source || 'Source')} ↗</a>` : ''}</div>`;
     const n = (t) => C.filter((c) => (c.tone || 'mixed') === t).length;
     return `<details class="d" id="concalls"><summary>📞 Latest results &amp; concall key points <span class="sub" style="font-weight:400">· ${C.length} companies · 🟢 ${n('positive')} · 🟡 ${n('mixed')} · 🔴 ${n('negative')}</span></summary><p class="sub" style="margin:4px 0 10px">Positive first, then mixed, then negative; biggest holdings first within each.</p><div class="cn-grid">${C.map(box).join('')}</div><p class="note" style="font-size:11px;margin:10px 0 0">Mostly from call-summary sites, not official transcripts. Check the company's filing before acting on any number. Not buy or sell advice.</p></details>`; })() : ''}
@@ -668,9 +660,6 @@ function render(D) {
       + (queued.length ? `<details class="d" open><summary>Waiting in your queue (${queued.length}), oldest first</summary><ul class="qlist">${queued.map(qrow).join('')}</ul></details>` : '')
       + (past.length ? `<details class="d"><summary>Earlier reads (${past.length})</summary><div class="grid">${past.map((r) => liCard(r, false)).join('')}</div></details>` : ''); })()}
 </section>
-  <section class="sec" id="vc" style="--acc:var(--vc)"><div class="sec-h"><div class="ico">💼</div><h2>Venture school</h2><p class="sub">Venture capital from zero, 6 weeks, one lesson each weekday</p></div>
-  <div id="vc-root"></div>
-</section>
   <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: silent speaking drills, memory palace, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
@@ -685,47 +674,7 @@ function render(D) {
   pvSet(true);
   document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
   initBrain(D);
-  initVC(D.vc, D.today);
   initGym();
-}
-function initVC(V, todayIso) {
-  const root = document.getElementById('vc-root');
-  if (!root) return;
-  if (!V || !(V.lessons || []).length) { root.innerHTML = '<p class="note">The course will appear after the next refresh.</p>'; return; }
-  const LS = V.lessons, N = LS.length;
-  const today = todayIso || new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-  const load = () => { try { return JSON.parse(localStorage.getItem('pmd_vc') || '{}') || {}; } catch (_) { return {}; } };
-  const store = (o) => { try { localStorage.setItem('pmd_vc', JSON.stringify(o)); } catch (_) {} };
-  // weekday count from start (start = day 1); weekends show Friday's lesson
-  const dayFor = (iso) => { const s = new Date(V.start + 'T12:00:00Z'), t = new Date(iso + 'T12:00:00Z'); if (t < s) return 0; let n = 0; for (let d = new Date(s); d <= t; d.setUTCDate(d.getUTCDate() + 1)) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return Math.min(n, N); };
-  const sched = dayFor(today);
-  let cur = Math.max(1, sched);
-  const tbl = (t) => t && t.length ? `<div class="tw"><table><thead><tr>${t[0].map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="r"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
-  function draw() {
-    const st = load(), done = new Set(st.done || []), x = LS[cur - 1];
-    const label = sched === 0 ? (cur === 1 ? `Starts ${esc(fdate(V.start, {weekday: 'long', day: 'numeric', month: 'short'}))} · preview of day 1` : 'Reading ahead') : cur === sched ? (sched === N ? "Final lesson" : "Today's lesson") : cur < sched ? 'Earlier lesson' : 'Reading ahead';
-    root.innerHTML = `<div class="card tint">
-      <div class="vc-top"><span class="pill">Week ${x.week} · Day ${x.day} of ${N}</span><span class="sub">${label}</span></div>
-      <p class="sub" style="margin:8px 0 0">${esc(V.weeks[x.week] || '')}</p>
-      <h3 style="margin:6px 0 0;font-size:20px">${esc(x.title)}</h3>
-      <p class="vc-idea">${esc(x.idea)}</p>
-      <div class="vc-prog" title="${done.size} of ${N} lessons understood"><i style="width:${Math.round(done.size / N * 100)}%"></i></div>
-      <p class="note" style="margin:0">${done.size} of ${N} lessons marked understood</p></div>
-    <div class="card vc-body">${(x.explain || []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-    <div class="vc-ex"><div class="h" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)">🧮 The example: ${esc(x.ex_title)}</div><ul>${(x.ex || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${tbl(x.table)}</div>
-    ${x.investors ? `<div class="card"><h3>👀 What investors look at</h3><p style="margin:0">${esc(x.investors)}</p></div>` : ''}
-    ${x.q ? `<div class="card"><h3>✅ Check yourself</h3><p class="prompt" style="font-size:16px">${esc(x.q)}</p><details class="d"><summary>Answer</summary><p style="margin:0">${esc(x.a)}</p></details></div>` : ''}
-    <div class="vc-nav"><button class="bg-btn" id="vc-prev" ${cur <= 1 ? 'disabled' : ''}>← Previous</button>
-      <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vc-done" ${done.has(cur) ? 'checked' : ''}> I understood this</label>
-      <button class="bg-btn" id="vc-next" ${cur >= N ? 'disabled' : ''}>Next →</button></div>
-    <details class="d"><summary>Course map: all ${N} lessons</summary><div class="vc-map">${Object.keys(V.weeks).map((w) => `<div><div class="wk">Week ${w}: ${esc(V.weeks[w])}</div><ol start="${LS.find((l) => String(l.week) === w).day}">${LS.filter((l) => String(l.week) === w).map((l) => `<li class="${l.day === cur ? 'cur' : done.has(l.day) ? 'done' : ''}"><a data-d="${l.day}">${esc(l.title)}</a>${l.day === sched ? ' <span class="sub">· today</span>' : ''}</li>`).join('')}</ol></div>`).join('')}</div></details>`;
-    const go = (d) => { cur = Math.min(N, Math.max(1, d)); draw(); document.getElementById('vc').scrollIntoView({behavior: 'smooth'}); };
-    document.getElementById('vc-prev').onclick = () => go(cur - 1);
-    document.getElementById('vc-next').onclick = () => go(cur + 1);
-    document.getElementById('vc-done').onchange = (e) => { const s2 = load(), d2 = new Set(s2.done || []); e.target.checked ? d2.add(cur) : d2.delete(cur); s2.done = [...d2]; store(s2); draw(); };
-    root.querySelectorAll('[data-d]').forEach((a) => { a.onclick = () => go(Number(a.dataset.d)); });
-  }
-  draw();
 }
 function initBrain(D) {
   const stage = document.getElementById('bg-stage'), tabs = document.getElementById('bg-tabs'), statsEl = document.getElementById('bg-stats');

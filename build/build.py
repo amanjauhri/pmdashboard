@@ -325,32 +325,18 @@ def pf_block(hold, summ, mf, history, today_iso):
             b["Index funds & ETFs" if re.search(r"INDEX|NIFTY 50", m["fund"], re.I) else "Active mutual funds"] += m["value"]
         t = sum(b.values()) or 1
         alloc = [{"bucket": k, "value": v, "share": v / t} for k, v in b.items()]
-        # health facts
-        rows = [(h["tradingsymbol"], h["quantity"] * h["last_price"], (h["last_price"] - h["average_price"]) / h["average_price"] if h["average_price"] else 0) for h in H]
-        tot = sum(r[1] for r in rows) or 1
-        health = []
-        deep = sorted([r for r in rows if r[2] <= -0.25], key=lambda r: r[2])
-        if deep:
-            health.append({"tone": "bad", "text": f"{len(deep)} stocks are down 25% or more: {', '.join(r[0] for r in deep)}. Review whether your reason for owning each still holds."})
-        tiny = [r for r in rows if r[1] < 0.01 * tot]
-        if tiny:
-            health.append({"tone": "info", "text": f"{len(tiny)} of {len(rows)} stock positions are each under 1% of your stock value. Positions that small barely move your returns but add tracking effort."})
-        top5 = sorted(rows, key=lambda r: -r[1])[:5]
-        health.append({"tone": "info", "text": f"Your top 5 stocks ({', '.join(r[0] for r in top5)}) are {round(sum(r[1] for r in top5)/tot*100)}% of your stock value."})
-        ish = b["Index funds & ETFs"] / t
-        health.append({"tone": "good" if ish >= 0.3 else "info", "text": f"{round(ish*100)}% of everything sits in low-cost index funds and ETFs."})
         value, invested = sv + mv, si + mi
         out = {"stale": False, "as_of": today_iso, "value": value, "invested": invested, "pnl": value - invested,
                "pnl_pct": (value - invested) / invested if invested else 0,
                "today_pnl": float(summ.get("today_pnl") or 0), "today_pct": float(summ.get("today_pnl_percent") or 0) / 100,
-               "holdings": H, "mf": M, "alloc": alloc, "health": health}
+               "holdings": H, "mf": M, "alloc": alloc}
     else:
         last = hist[-1] if hist else None
         value = (last["stocks_value"] + last["mf_value"]) if last else None
         invested = (last["stocks_invested"] + last["mf_invested"]) if last else None
         out = {"stale": True, "as_of": last["date"] if last else today_iso, "value": value, "invested": invested,
                "pnl": (value - invested) if last else None, "pnl_pct": ((value - invested) / invested) if last and invested else None,
-               "holdings": [], "mf": [], "alloc": [], "health": []}
+               "holdings": [], "mf": [], "alloc": []}
     out["history"] = [{"date": h["date"], "value": h["stocks_value"] + h["mf_value"], "invested": h["stocks_invested"] + h["mf_invested"]} for h in hist]
     out["snapshot"] = hist[-1] if (ok and hist) else None
     return out
@@ -561,7 +547,6 @@ def cmd_build(a):
     brief = (rows_of(load(raw, "brief.json")) or [{}])[0]
     data = {"name": a.name, "today": today.isoformat(), "generated_label": now.strftime("%d %b %Y, %I:%M %p IST"),
             "fin": fin, "pf": pf, "brief": brief, "news": rows_of(load(raw, "news.json")),
-            "vc": json.load(open(os.path.join(HERE, "venture.json"))) if os.path.exists(os.path.join(HERE, "venture.json")) else None,
             "past": past_briefs(load(raw, "briefs.json"), brief),
             "li": sorted([r for r in rows_of(load(raw, "linkedin.json")) if isinstance(r, dict)], key=lambda r: r.get("shown_on") or r.get("shared_at") or "", reverse=True)[:40]}
     data["alerts"] = alerts(fin, pf, data["li"], today)
