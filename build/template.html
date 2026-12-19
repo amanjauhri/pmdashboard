@@ -602,7 +602,7 @@ function render(D) {
   <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
   ${glance(D)}
   ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
-  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a><a href="#gym" style="--acc:var(--gym)">🏋️ Gym</a></nav>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a></nav>
 
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
@@ -660,9 +660,6 @@ function render(D) {
   <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: silent speaking drills, memory palace, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
-  <section class="sec" id="gym" style="--acc:var(--gym)"><div class="sec-h"><div class="ico">🏋️</div><h2>Gym</h2><p class="sub">Lean and fit: today's workout and weight trend</p></div>
-  <div id="gym-root" style="display:flex;flex-direction:column;gap:12px"></div>
-</section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
   </div>`;
   document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
@@ -671,7 +668,6 @@ function render(D) {
   pvSet(true);
   document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
   initBrain(D);
-  initGym();
 }
 function initBrain(D) {
   const stage = document.getElementById('bg-stage'), tabs = document.getElementById('bg-tabs'), statsEl = document.getElementById('bg-stats');
