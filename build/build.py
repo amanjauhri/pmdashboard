@@ -19,6 +19,7 @@ Usage:
   history.json                    list of snapshots {date, stocks_value, stocks_invested, mf_value, mf_invested}
   brief.json, news.json           the dashboard's daily_brief / ai_news files ({"rows":[...]})
   linkedin.json                   list of summarised LinkedIn shares (see the scheduled task prompt for fields)
+build/fintech_concepts.json is the bank for the daily fintech concept (one per weekday, in order); no fetch needed.
   fundamentals.json, hist/*.json, macro.json, debate.json
                                   inputs for the weekly two-analyst stock verdicts (see build/analysts.py);
                                   when absent, the last weekly verdicts are carried forward from the page being replaced
@@ -549,6 +550,50 @@ def cmd_rerate(a):
                       "prior_date": (new.get("prior") or {}).get("date")}))
 
 
+FT_EPOCH = dt.date(2026, 12, 21)  # a Monday: card 1 of build/fintech_concepts.json
+
+
+def fintech_concept(today):
+    """One fintech concept per weekday from a fixed bank, in order, so it repeats only after the whole bank.
+    Weekend builds show Friday's card. Needs no routine change: the bank lives in the repo."""
+    try:
+        with open(os.path.join(HERE, "fintech_concepts.json")) as f:
+            bank = [c for c in json.load(f) if isinstance(c, dict) and c.get("name")]
+    except Exception as e:
+        print(f"fintech concept skipped: {type(e).__name__}", file=sys.stderr)
+        return None
+    if not bank:
+        return None
+    weeks, rem = divmod((today - FT_EPOCH).days, 7)
+    i = (weeks * 5 + min(rem, 4)) % len(bank)
+    return dict(bank[i], n=i + 1, total=len(bank))
+
+
+def week_spend(cur, prev, today):
+    """Last full Monday-to-Sunday week of spending, against the week before. Same exclusions as daily spend
+    (rent, card bills, investments, untagged). Uses this and last month's transactions, which the daily run already fetches."""
+    end = today - dt.timedelta(days=today.weekday() + 1)
+    start = end - dt.timedelta(days=6)
+    pstart, pend = start - dt.timedelta(days=7), start - dt.timedelta(days=1)
+    if prev is None and pstart < today.replace(day=1):
+        return None  # the comparison week reaches into a month we don't have
+    seen, rows = set(), []
+    for t in (cur or []) + (prev or []):
+        k = t.get("id") or id(t)
+        if k not in seen:
+            seen.add(k); rows.append(t)
+    def tot(a, b):
+        return [t for t in spends(rows) if a.isoformat() <= ist_day(t["date"]) <= b.isoformat()]
+    wk, pw = tot(start, end), tot(pstart, pend)
+    cats = {}
+    for t in wk:
+        cats[cat_of(t)] = cats.get(cat_of(t), 0) + amt(t)
+    big = max(wk, key=amt, default=None)
+    return {"start": start.isoformat(), "end": end.isoformat(), "total": sum(amt(t) for t in wk), "prev_total": sum(amt(t) for t in pw),
+            "cats": [{"category": k, "amount": v, "merchants": top_merchants(wk, k, 2)} for k, v in sorted(cats.items(), key=lambda kv: -kv[1])[:3]],
+            "biggest": {"merchant": merchant(big), "amount": amt(big), "day": ist_day(big["date"])} if big is not None else None}
+
+
 def cmd_build(a):
     now = dt.datetime.now(IST)
     today = dt.date.fromisoformat(a.today) if a.today else now.date()
@@ -557,6 +602,7 @@ def cmd_build(a):
     fin = fin_block(cur_t, txns(load(raw, "fold_prev.json")), today)
     if fin.get("ok"):
         fin["cards"] = cards_block(load(raw, "fold_cards.json"), cur_t, today, (cur_t or []) + (txns(load(raw, "fold_prev.json")) or []))
+        fin["week"] = week_spend(cur_t, txns(load(raw, "fold_prev.json")), today)
     pf = pf_block(load(raw, "kite_holdings.json"), load(raw, "kite_summary.json"), load(raw, "kite_mf.json"), load(raw, "history.json"), today.isoformat())
     snap = pf.pop("snapshot")
     brief = (rows_of(load(raw, "brief.json")) or [{}])[0]
@@ -565,6 +611,7 @@ def cmd_build(a):
             "past": past_briefs(load(raw, "briefs.json"), brief),
             "li": sorted([r for r in rows_of(load(raw, "linkedin.json")) if isinstance(r, dict)], key=lambda r: r.get("shown_on") or r.get("shared_at") or "", reverse=True)[:40]}
     data["alerts"] = alerts(fin, pf, data["li"], today)
+    data["fintech"] = fintech_concept(today)
     held = {h["tradingsymbol"]: h["quantity"] * h["last_price"] for h in (pf.get("holdings") or [])}
     cn = [c for c in (load(raw, "concalls.json") or []) if isinstance(c, dict) and c.get("points")]
     if held:

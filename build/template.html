@@ -581,6 +581,28 @@ function glance(D) {
     ${P.value != null ? `<a href="#markets"><button type="button" class="pv-mini pv-tog" aria-label="Show or hide portfolio numbers">👁️</button><div class="k">📈 Portfolio</div><div class="v pv">${INR(P.value)}</div><div class="s pv">${P.pnl >= 0 ? '+' : '−'}${INR(Math.abs(P.pnl))} (${(P.pnl_pct * 100).toFixed(1)}%) overall</div></a>` : ''}
     ${B.case_prompt ? tile('#case', '🧩 Today\'s case', esc(B.case_type || 'PM case'), esc(B.case_company || '')) : ''}</div>`;
 }
+function lookback(D) {
+  if (new Date(D.today + 'T12:00:00Z').getUTCDay() !== 1) return '';
+  const W = (D.fin || {}).week, P = D.pf || {}, R = D.ratings;
+  const cut = new Date(D.today + 'T12:00:00Z'); cut.setUTCDate(cut.getUTCDate() - 7); const cs = cut.toISOString().slice(0, 10);
+  const base = (P.history || []).filter((h) => h.date <= cs && h.value != null).pop();
+  const dd = (iso) => fdate(iso, {day: 'numeric', month: 'short'});
+  let spend = '';
+  if (W) {
+    const ch = W.prev_total ? (W.total - W.prev_total) / W.prev_total : null;
+    spend = `<div class="mini"><div class="h">💸 Spending, ${esc(dd(W.start))} to ${esc(dd(W.end))}</div><p class="kv" style="margin:2px 0">${INR(W.total)} ${chip(ch, true)}</p><p class="kn">Week before ${INR(W.prev_total)}</p>${(W.cats || []).length ? `<p style="margin:6px 0 0">${W.cats.map((c) => `<b>${esc(c.category)}</b> ${INR(c.amount)}${(c.merchants || []).length ? ` <span class="sub">(${esc(c.merchants.map((m) => m.name).join(', '))})</span>` : ''}`).join('<br>')}</p>` : ''}${W.biggest ? `<p class="note" style="margin:6px 0 0">Biggest: ${INR(W.biggest.amount)} at ${esc(W.biggest.merchant)} on ${esc(fdate(W.biggest.day, {weekday: 'short'}))}</p>` : ''}</div>`;
+  }
+  let pf = '';
+  if (base && P.value != null) {
+    const dv = P.value - base.value, mkt = dv - ((P.invested || 0) - (base.invested || 0));
+    const fresh = R && R.date && R.date > cs ? (R.stocks || []).filter((s) => s.tech && s.tech.ret_1w != null) : [];
+    const srt = fresh.slice().sort((a, b) => b.tech.ret_1w - a.tech.ret_1w);
+    const mv = [...srt.slice(0, 2).filter((s) => s.tech.ret_1w > 0), ...srt.slice(-2).reverse().filter((s) => s.tech.ret_1w < 0)];
+    pf = `<div class="mini"><div class="h">📈 Portfolio since ${esc(dd(base.date))}</div><div class="pv"><p class="kv ${mkt >= 0 ? 'up' : 'down'}" style="margin:2px 0">${SGN(mkt)} ${chip(base.value ? mkt / base.value : null)}</p><p class="kn">Market move, new money left out · now ${INR(P.value)}${Math.abs(dv - mkt) >= 1 ? ` · added ${SGN(dv - mkt)}` : ''}</p>${mv.length ? `<p style="margin:6px 0 0">${mv.map((s) => `<b>${esc(s.symbol)}</b> <span class="${s.tech.ret_1w >= 0 ? 'up' : 'down'}">${PCT(s.tech.ret_1w)}</span>`).join(' · ')}</p><p class="note" style="margin:4px 0 0">Biggest weekly movers among your stocks</p>` : ''}</div></div>`;
+  }
+  if (!spend && !pf) return '';
+  return `<section class="sec" id="week" style="--acc:var(--mkt)"><div class="sec-h"><div class="ico">🗓️</div><h2>Last week, in one look</h2><p class="sub">Mondays only</p></div><div class="card tint"><div class="grid3">${spend}${pf}</div></div></section>`;
+}
 function render(D) {
   const F = D.fin || {}, P = D.pf || {}, B = D.brief || {}, N = D.news || [];
   const steps = (s) => `<ol class="steps">${lines(s).map((l) => { const [t, ...r] = l.split('|'); return `<li><b>${esc(t)}</b><span>${esc(r.join('|'))}</span></li>`; }).join('')}</ol>`;
@@ -604,6 +626,7 @@ function render(D) {
   ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
   <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a></nav>
 
+  ${lookback(D)}
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
   <div class="card tint"><div class="grid" style="align-items:start"><div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="kl">Spent yesterday${F.yesterday ? ' · ' + esc(fdate(F.yesterday.day, {weekday: 'short', day: 'numeric', month: 'short'})) : ''}</p><p class="kv">${INR(F.yesterday ? F.yesterday.amount : 0)}</p><p class="kn">${F.yesterday && F.yesterday.items.length ? esc(F.yesterday.items.map((x) => x.merchant + ' ' + INR(x.amount)).join(' · ')) + '<br>' : ''}This month ${INR(F.total)} · average ${INR(F.avg_per_day)}/day</p></div><div style="text-align:right"><p class="kl">vs last month</p><p style="margin:2px 0 0">${chip(F.change, true)}</p></div></div>${dayChart(F.daily, F.avg_per_day, D.today)}<p class="note">Red bars are days above 1.5× your average. Top 3 days are labelled.</p></div><div><p class="kl" style="margin-bottom:6px">Day by day, newest first</p>${dayList(F.daily, F.avg_per_day, D.today)}</div></div></div>
@@ -642,6 +665,8 @@ function render(D) {
   <div class="card"><h3>📰 The big AI stories</h3><div class="news">${N.slice().sort((a, b) => a.rank - b.rank).map((n) => { const u = String(n.url || ''); const link = /^https?:[/][/]/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.headline)} ↗</a>` : esc(n.headline); return `<div class="ni" style="--acc:${{Markets: '#6366f1', Models: '#ec4899', Fintech: '#14b8a6', Industry: '#f59e0b', Policy: '#0ea5e9', Research: '#8b5cf6'}[n.tag] || '#ec4899'}"><div class="row"><span class="pill">${esc(n.tag)}</span><span class="sub">${n.date ? esc(fdate(n.date)) : ''}</span></div><h4>${link}</h4><p class="note">${esc(n.summary)}</p><p class="why"><b>Why it matters:</b> ${esc(n.why)}</p><p class="sub">Source: ${esc(n.source)}</p></div>`; }).join('')}</div></div></section>
 
   <section class="sec" id="lab" style="--acc:var(--lab)"><div class="sec-h"><div class="ico">🏦</div><h2>Fintech PM Lab</h2><p class="sub">Lending · Liabilities · Payments · AI in banking</p></div>
+  ${D.fintech ? (() => { const C = D.fintech; return `<div class="card tint"><p class="sub" style="text-transform:uppercase;letter-spacing:.06em">Fintech concept of the day · ${esc(C.area)} · ${C.n} of ${C.total}</p><p class="prompt">${esc(C.name)}</p><p style="margin:0">${esc(C.what)}</p>${flow(C.flow)}
+  <div class="grid3"><div class="mini"><div class="h">⚙️ How it works</div><p>${esc(C.how)}</p></div><div class="mini"><div class="h">🎯 What a PM owns</div><p>${esc(C.pm)}</p></div><div class="mini"><div class="h">📍 In the real world</div><p>${esc(C.example)}</p></div></div></div>`; })() : ''}
   <div class="card tint"><div class="row"><span class="pill">${esc(B.lab_track)}</span></div><p class="prompt">${esc(B.lab_title)}</p>
   <div class="mini"><div class="h">📍 What's happening</div><p>${esc(B.lab_news)}</p><p class="note">${/^https:[/][/]/.test(String(B.lab_url || '')) ? `<a style="color:inherit" href="${esc(B.lab_url)}" target="_blank" rel="noopener">Source: ${esc(B.lab_source)} ↗</a>` : 'Source: ' + esc(B.lab_source)}</p></div>
   ${steps(B.lab_steps)}
@@ -701,7 +726,7 @@ function initBrain(D) {
   function prompts(kind) {
     const out = [], add = (q, model, secs, src) => { if (q) out.push({q: String(q).trim(), model: model || '', secs, src}); };
     if (kind === 'interview') { add(BR.case_prompt, joinAns(BR.case_full_answer), 150, "Today's PM case"); add(BR.lab_interview, BR.lab_answer, 90, 'Fintech PM Lab'); (D.past || []).slice(0, 8).forEach((p) => add(p.case_prompt, joinAns(p.case_full_answer), 150, 'Past case' + (p.case_company ? ' · ' + p.case_company : ''))); }
-    if (kind === 'explain') { if (BR.concept_name) add(`Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), 60, 'AI concept'); if (BR.ai_term || BR.lab_term) { const t = String(BR.ai_term || BR.lab_term).split('|'); add(`Explain "${t[0]}" and why it matters, in plain words.`, t[1], 60, 'AI word of the day'); } (D.past || []).slice(0, 8).forEach((p) => { if (p.concept_name) add(`Explain "${p.concept_name}" simply, with an everyday example.`, p.concept_eli5, 60, 'Earlier concept'); }); }
+    if (kind === 'explain') { if (BR.concept_name) add(`Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), 60, 'AI concept'); if (BR.ai_term || BR.lab_term) { const t = String(BR.ai_term || BR.lab_term).split('|'); add(`Explain "${t[0]}" and why it matters, in plain words.`, t[1], 60, 'AI word of the day'); } (D.past || []).slice(0, 8).forEach((p) => { if (p.concept_name) add(`Explain "${p.concept_name}" simply, with an everyday example.`, p.concept_eli5, 60, 'Earlier concept'); }); if (D.fintech) add(`Explain "${D.fintech.name}" and where it sits in the flow.`, [D.fintech.what, D.fintech.how].join(' '), 60, 'Fintech concept'); }
     if (kind === 'story') STORY.forEach((q) => add(q, '', 120, 'Behavioural (STAR)'));
     if (kind === 'talk') TALK.forEach((q) => add(q, '', 60, 'Impromptu talk'));
     return out;
