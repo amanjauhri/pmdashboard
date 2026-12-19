@@ -251,7 +251,8 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .vp{margin:4px 0;padding-left:16px;font-size:12px;line-height:1.45;display:flex;flex-direction:column;gap:2px}.vpg{margin:6px 0 2px}.vph{font-size:12px;font-weight:600;opacity:.85;margin:2px 0}.vp .sub{display:inline;font-size:11px}
 .vg{color:#eab308}.vrp{color:var(--muted);font-style:italic}
 .vch{border:1px solid color-mix(in srgb,var(--mkt) 45%,var(--line));background:color-mix(in srgb,var(--mkt) 10%,var(--panel));border-radius:12px;padding:10px 12px;margin:6px 0 10px}.vch .vgh{color:var(--fg)}.vch .vp{font-size:12.5px}
-.vcs{margin:8px 12px;font-size:13px}.vs>.sub{margin:0 12px 8px}
+.vcs{margin:8px 12px;font-size:13px}
+.tn{font-weight:700;font-size:20px;min-width:44px;text-align:right;margin-left:auto}.tb{position:relative;width:90px;height:6px;border-radius:3px;background:var(--line)}.tb i{position:absolute;top:0;height:6px;border-radius:3px}.tb::after{content:'';position:absolute;left:50%;top:-3px;width:1px;height:12px;background:var(--muted)}.vs>.sub{margin:0 12px 8px}
 .gy-top{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .gy-top .kpi{padding:12px 14px}
 .gy-meter{position:relative;height:8px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,#0ea5e9 0 18%,#22c55e 18% 52%,#f59e0b 52% 76%,#f43f5e 76%)}
@@ -531,45 +532,41 @@ const movers = (arr, val, meta) => `<ul class="movers">${arr.map((h) => { const 
 const ALLOC = {'Individual stocks': '#6366f1', 'Active mutual funds': '#ec4899', 'Index funds & ETFs': '#14b8a6', 'Gold': '#f59e0b'};
 
 const VCAT = {super_bullish: '#16a34a', bullish: '#4ade80', okayish: '#eab308', bearish: '#fb923c', super_bearish: '#f43f5e'};
-const VEMO = {super_bullish: '🚀', bullish: '📈', okayish: '😐', bearish: '📉', super_bearish: '🧊'};
+const TBAND = {super_bullish: [6, 10], bullish: [2, 5], okayish: [-1, 1], bearish: [-5, -2], super_bearish: [-10, -6]};
+// One number per stock, -10 to +10: the combined score after the debate, kept inside the band the analysts agreed on.
+function tend(s) {
+  if (s.tendency != null) return s.tendency;
+  if (s.score == null || !s.category) return null;
+  const b = TBAND[s.category] || [-10, 10];
+  return Math.max(b[0], Math.min(b[1], Math.round(s.score * 5)));
+}
+const tsg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+const tcol = (v) => v >= 6 ? VCAT.super_bullish : v >= 2 ? VCAT.bullish : v > -2 ? VCAT.okayish : v > -6 ? VCAT.bearish : VCAT.super_bearish;
 function moved(R) {
-  const P = R.prior, C = R.changes || [], N = R.new_holdings || [];
-  if (!P || !P.date) return `<p class="vmk">🔁 This is the first weekly rating, so there's nothing to compare yet. Changes since last week will show here from next Monday.</p>`;
+  const P = R.prior, C = R.changes || [];
+  if (!P || !P.date) return '';
   const since = esc(fdate(P.date));
-  const nw = N.length ? `<p class="sub">New since ${since}, so not compared: ${N.map((x) => `<b>${esc(x)}</b>`).join(', ')}.</p>` : '';
-  if (!C.length) return `<p class="vmk">🔁 No stock changed group since the rating of ${since}.</p>${nw}`;
-  return `<div class="vch"><div class="vgh">🔁 What moved since ${since} <span class="sub">${C.length}</span></div><ul class="vp">${C.map((c) => `<li><b>${esc(c.symbol)}</b> <span class="${c.dir === 'up' ? 'up' : 'down'}">${c.dir === 'up' ? '▲' : '▼'} ${esc(c.from)} → ${esc(c.to)}</span> · ${esc(c.why)}</li>`).join('')}</ul></div>${nw}`;
+  if (!C.length) return `<p class="vmk">🔁 No big shifts since ${since}.</p>`;
+  return `<div class="vch"><div class="vgh">🔁 What moved since ${since} <span class="sub">${C.length}</span></div><ul class="vp">${C.map((c) => `<li><b>${esc(c.symbol)}</b> <span class="${c.dir === 'up' ? 'up' : 'down'}">${c.dir === 'up' ? '▲' : '▼'} ${c.from_t != null && c.to_t != null ? tsg(c.from_t) + ' → ' + tsg(c.to_t) : esc(c.from) + ' → ' + esc(c.to)}</span> · ${esc(c.why)}</li>`).join('')}</ul></div>`;
 }
 function verdicts(R, h) {
-  const title = '🧭 Stock verdicts: two analysts, one call';
-  if (!R || !(R.stocks || []).length) return h.length ? `<details class="d" id="verdicts"><summary>${title}</summary><p class="note">Ratings start with Monday's refresh and update every Monday.</p></details>` : '';
-  const S = R.stocks, cats = R.cats || [], sc = (v) => v == null ? 'n/a' : (v > 0 ? '+' : '') + v.toFixed(2);
-  const lean = (x) => x && x.score != null ? `<span class="vl ${esc(x.lean || '')}">${sc(x.score)} ${esc(x.lean || '')}</span>` : '<span class="vl">no data</span>';
-  const pline = (p) => `<li><b>${esc(p.name)}:</b> ${esc(p.value)} <span class="sub">→ ${p.points == null ? 'context' : (p.points > 0 ? '+' : '') + p.points} · ${esc(p.why)}</span></li>`;
-  const parts = (x) => { const P = x.parts || [], pil = x.pillars || [], gl = (x.gaps || []).map((g) => `<li class="vg">Couldn't fetch: ${esc(g)}</li>`).join('');
-    if (!P.some((p) => p.group)) return `<ul class="vp">${P.map(pline).join('')}${gl}</ul>`;
-    const names = [...new Set(P.map((p) => p.group || 'Other'))];
-    return names.map((g) => { const q = pil.find((y) => y.name === g);
-      return `<div class="vpg"><div class="vph">${esc(g)}${q ? ` <span class="sub">${sc(q.score)} · weighs ${Math.round(q.weight * 100)}%</span>` : ' <span class="sub">context only</span>'}</div><ul class="vp">${P.filter((p) => (p.group || 'Other') === g).map(pline).join('')}</ul></div>`; }).join('') + (gl ? `<ul class="vp">${gl}</ul>` : ''); };
-  const link = (u, t) => /^https:[/][/]/.test(String(u || '')) ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || 'Source')} ↗</a>` : '';
-  const row = (s) => { const f = s.fund || {}, t = s.tech || {};
-    return `<details class="vs"><summary><span class="vsym"><b>${esc(s.symbol)}</b><span class="sub">${esc(s.company || '')}</span></span><span class="vsc">F ${lean(f)} · T ${lean(t)}</span>${s.return != null ? `<span class="pv vr ${s.return >= 0 ? 'up' : 'down'}">${PCT(s.return)}</span>` : ''}</summary>
-    <div class="vb"><div class="va"><h4>📊 Fundamentals analyst</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${parts(f)}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}<p class="sub">${esc(f.source || '')}${f.basis ? ' · ' + esc(f.basis) : ''}${f.fetched ? ' · data of ' + esc(fdate(f.fetched)) : ''}${link(f.url, 'Screener')}</p></div>
-    <div class="va"><h4>📉 Technical analyst</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${parts(t)}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}<p class="sub">Kite daily prices${t.as_of ? ' to ' + esc(fdate(t.as_of)) : ''}${t.days ? ' · ' + t.days + ' trading days' : ''}</p></div></div>
-    <p class="vcs"><b>Consensus:</b> ${esc(s.consensus || s.rule || '')}${s.score != null ? ` <span class="sub">(combined score ${sc(s.score)})</span>` : ''}</p>${s.moved_because ? `<p class="sub">Moved from ${esc((cats.find((c) => c.key === s.computed) || {}).name || s.computed)} because ${esc(s.moved_because)}</p>` : ''}</details>`; };
-  const groups = cats.map((c) => { const L = S.filter((s) => s.category === c.key).sort((a, b) => (b.score || 0) - (a.score || 0));
-    return `<div class="vgp" style="--vc:${VCAT[c.key] || '#9aa1b2'}"><div class="vgh">${VEMO[c.key] || ''} ${esc(c.name)} <span class="sub">${L.length}</span></div>${L.length ? L.map(row).join('') : '<p class="sub" style="padding:4px 0">None today</p>'}</div>`; }).join('');
-  const none = S.filter((s) => !s.category);
+  const title = '🧭 Stock tendency: two analysts, one number';
+  if (!R || !(R.stocks || []).length) return h.length ? `<details class="d" id="verdicts"><summary>${title}</summary><p class="note">Scores start with Monday's refresh and update every Monday.</p></details>` : '';
+  const S = R.stocks.map((s) => Object.assign({}, s, {t: tend(s)}));
+  const rated = S.filter((s) => s.t != null).sort((a, b) => b.t - a.t || (b.score || 0) - (a.score || 0));
+  const none = S.filter((s) => s.t == null);
+  const bar = (v) => `<span class="tb"><i style="${v >= 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(v) * 5}%;background:${tcol(v)}"></i></span>`;
+  const row = (s) => `<details class="vs"><summary><span class="vsym"><b>${esc(s.symbol)}</b><span class="sub">${esc(s.company || '')}</span></span><span class="tn" style="color:${tcol(s.t)}">${tsg(s.t)}</span>${bar(s.t)}${s.return != null ? `<span class="pv vr ${s.return >= 0 ? 'up' : 'down'}">${PCT(s.return)}</span>` : ''}</summary>
+    <div class="vb"><div class="va"><h4>📊 Fundamentals</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}</div>
+    <div class="va"><h4>📉 Chart and economy</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}</div></div>
+    <p class="vcs"><b>Agreed:</b> ${esc(s.consensus || s.rule || '')}</p></details>`;
   const date = R.date ? fdate(R.date) : '';
-  return `<details class="d" id="verdicts" open><summary>${title} <span class="sub" style="font-weight:400">· ${S.filter((s) => s.category).length} rated · weekly · last rated ${esc(date)}</span></summary>
-  <p class="sub" style="margin:4px 0 8px">Every Monday after the refresh, two analysts score every stock from −2 to +2, argue it out, and agree on one of five verdicts. The fundamentals analyst reads three years of results: sales and profit trends, the latest quarter against a year ago, margins (bad loans for banks), returns on capital, valuation against the industry and against growth, cash flow, debt, and promoter holding and pledges. The technical analyst reads the chart and the economy: trend across the 20-, 50- and 200-day averages, RSI and MACD momentum, strength against the Nifty over 3 and 6 months, buying versus selling volume, support and resistance, and the macro backdrop for the stock's sector. Tap a stock to see both sides, grouped with each group's score and weight.</p>
-  ${R.market ? `<p class="vmk">🌐 ${esc(R.market.text)}</p>` : ''}${(R.macro || []).length ? `<ul class="vp vmc">${R.macro.map((m) => `<li>${esc(m.text)}${link(m.url, m.source)}</li>`).join('')}</ul>` : ''}
+  return `<details class="d" id="verdicts" open><summary>${title} <span class="sub" style="font-weight:400">· ${rated.length} stocks · ${esc(date)}</span></summary>
+  <p class="vmk">−10 leans strongly bearish, 0 is neutral, +10 leans strongly bullish. Tap a stock for the reasons.</p>
   ${moved(R)}
-  ${R.debated ? '' : '<p class="sub">This week\'s verdicts come from the scores alone; the written debate was not added.</p>'}
-  ${groups}
-  ${none.length ? `<div class="vgp" style="--vc:#9aa1b2"><div class="vgh">❔ No verdict today <span class="sub">${none.length}</span></div>${none.map((s) => `<p class="sub" style="padding:3px 0"><b>${esc(s.symbol)}</b> · ${esc(s.rule || '')} ${[...((s.fund || {}).gaps || []), ...((s.tech || {}).gaps || [])].map(esc).join(' ')}</p>`).join('')}</div>` : ''}
-  ${(R.skipped || []).length ? `<p class="sub">Not rated: ${R.skipped.map((x) => `<b>${esc(x.symbol)}</b>`).join(', ')} (funds that track an index or gold have no company results to analyse).</p>` : ''}
-  <p class="note" style="font-size:11px;margin:10px 0 0">Rated weekly, on Monday's refresh; this rating is from ${esc(date)}, using Screener and Kite data; any figure that couldn't be fetched is marked. This is an automated read of the numbers, not investment advice. Check the company's own filings before you buy or sell.</p></details>`;
+  ${rated.map(row).join('')}
+  ${none.length ? `<p class="sub" style="margin-top:8px">Not enough data to score: ${none.map((s) => `<b>${esc(s.symbol)}</b>`).join(', ')}.</p>` : ''}
+  <p class="note" style="font-size:11px;margin:10px 0 0">Not investment advice.</p></details>`;
 }
 
 function greet() {
@@ -605,7 +602,7 @@ function render(D) {
   <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
   ${glance(D)}
   ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
-  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a><a href="#gym" style="--acc:var(--gym)">🏋️ Gym</a></nav>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a></nav>
 
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
   ${F.ok === false ? '<p class="warn">Fold data was unavailable at refresh time.</p>' : ''}
@@ -663,9 +660,6 @@ function render(D) {
   <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: silent speaking drills, memory palace, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
-  <section class="sec" id="gym" style="--acc:var(--gym)"><div class="sec-h"><div class="ico">🏋️</div><h2>Gym</h2><p class="sub">Lean and fit: today's workout and weight trend</p></div>
-  <div id="gym-root" style="display:flex;flex-direction:column;gap:12px"></div>
-</section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
   </div>`;
   document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
@@ -674,7 +668,6 @@ function render(D) {
   pvSet(true);
   document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
   initBrain(D);
-  initGym();
 }
 function initBrain(D) {
   const stage = document.getElementById('bg-stage'), tabs = document.getElementById('bg-tabs'), statsEl = document.getElementById('bg-stats');

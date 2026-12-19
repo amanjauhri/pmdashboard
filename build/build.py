@@ -408,8 +408,20 @@ def prev_payload(html_path, key_hex):
         return None
 
 
+TBAND = {"super_bullish": (6, 10), "bullish": (2, 5), "okayish": (-1, 1), "bearish": (-5, -2), "super_bearish": (-10, -6)}
+
+
+def tendency(score, category):
+    """One number per stock, -10 to +10: the combined score after the debate, kept inside the agreed band.
+    The page shows this instead of the five labels (template.html tend() does the same sum)."""
+    if score is None or not category:
+        return None
+    lo, hi = TBAND.get(category, (-10, 10))
+    return max(lo, min(hi, int(round(score * 5))))
+
+
 def verdict_map(r):
-    return {s["symbol"]: {"category": s.get("category"), "fund": (s.get("fund") or {}).get("score"), "tech": (s.get("tech") or {}).get("score")}
+    return {s["symbol"]: {"category": s.get("category"), "score": s.get("score"), "fund": (s.get("fund") or {}).get("score"), "tech": (s.get("tech") or {}).get("score")}
             for s in (r or {}).get("stocks") or [] if s.get("symbol")}
 
 
@@ -440,9 +452,12 @@ def week_changes(new, prev):
             ki = [c["key"] for c in new.get("cats") or []]
             up = was.get("category") in ki and ki.index(now) < ki.index(was["category"])
             ch.append({"symbol": s["symbol"], "from": names.get(was.get("category"), "No verdict"), "to": names.get(now, now),
+                       "from_t": tendency(was.get("score"), was.get("category")), "to_t": tendency(s.get("score"), now),
                        "dir": "up" if up else "down", "why": why[:300]})
         new["new_holdings"] = [s["symbol"] for s in new.get("stocks") or [] if s["symbol"] not in bv and s.get("category")]
     new["changes"] = ch
+    for s in new.get("stocks") or []:
+        s["tendency"] = tendency(s.get("score"), s.get("category"))
     return new
 
 
