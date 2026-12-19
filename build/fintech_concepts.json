@@ -1,0 +1,1082 @@
+[
+ {
+  "name": "UPI intent, collect and QR",
+  "area": "Payments",
+  "what": "Three ways to start a UPI payment: intent hands off to a UPI app via deep link, collect pulls a request to the payer's VPA, and QR encodes payee details for scanning.",
+  "flow": "Merchant creates order|Intent link, QR or collect|Payer app shows request|Payer enters UPI PIN|NPCI routes debit and credit",
+  "how": "Intent and QR are push flows: the payer's PSP app builds a ReqPay from a upi://pay URI carrying pa, pn, am and tr. Collect is a pull flow: the payee PSP sends a collect ReqPay to NPCI, which routes it to the payer's PSP as a pending request. NPCI has curbed P2P collect requests because of fraud.",
+  "pm": "Owns success rate by flow: intent usually converts best on mobile, collect suffers expiries and fraud. Key decision is flow choice per device and fallback when no UPI app is installed.",
+  "example": "Swiggy checkout opens PhonePe or Google Pay via intent; a kirana counter shows a printed BharatPe QR."
+ },
+ {
+  "name": "Loan origination system (LOS)",
+  "area": "Lending",
+  "what": "The system that takes a loan from application to sanction and disbursement: data capture, KYC, bureau pull, underwriting, documentation and approvals.",
+  "flow": "Applicant submits application|KYC and bureau checks run|Decision engine approves or refers|KFS and agreement e-signed|Disbursal pushed to LMS",
+  "how": "LOS orchestrates calls to KYC (CKYC, Aadhaar eKYC, PAN), bureau APIs, AA, the BRE and e-sign/e-stamp vendors, holding application state as a workflow with maker-checker queues. On sanction it creates the loan account in the LMS or core banking and triggers disbursement through the bank's payment rails.",
+  "pm": "Owns application-to-disbursal conversion and turnaround time. The key trade-off is straight-through processing versus manual credit review; drop-offs cluster at document upload, video KYC and mandate setup.",
+  "example": "Indian banks and NBFCs run retail loan journeys on LOS platforms such as Nucleus FinnOne Neo or Newgen."
+ },
+ {
+  "name": "CASA ratio",
+  "area": "Liabilities",
+  "what": "Share of a bank's deposits held in current and savings accounts, which pay little or no interest, versus term deposits. Higher CASA means cheaper, stickier funding.",
+  "flow": "Customer opens CA or SA|Salary and float balances accumulate|CBS maps product to CASA|Finance computes CASA share|Reported in quarterly results",
+  "how": "CASA ratio = (current + savings balances) / total deposits, computed from CBS product-level GL balances on a period-end or average basis. Current accounts pay zero interest and savings pay a board-set rate, so CASA lowers cost of funds. Analysts compare average and period-end figures because balances spike at quarter close.",
+  "pm": "PM drives primary-account behaviour: salary credits, UPI and bill-pay usage, sweeps. Trade-off: higher savings rates or sweep features win balances but dilute the CASA cost advantage.",
+  "example": "HDFC Bank's CASA ratio fell after its 2023 merger with HDFC Ltd, pushing it to chase deposits and slow loan growth."
+ },
+ {
+  "name": "KYB and UBO identification",
+  "area": "Risk & compliance",
+  "what": "Know Your Business verifies a legal entity, its authorised signatories and the natural persons who ultimately own or control it (beneficial owners) before onboarding it as a customer or merchant.",
+  "flow": "Collect entity documents and registrations|Verify via MCA, GSTN, PAN|Map shareholding to natural persons|KYC each UBO above threshold|Risk-rate and approve entity",
+  "how": "Under the PMLA Rules and RBI's KYC Master Direction, a beneficial owner is a natural person holding above a prescribed ownership threshold or exercising control. Onboarding systems pull MCA21 company master data, GSTN and PAN via APIs, build an ownership graph through layered entities, KYC each UBO and store the CDD file for risk-based periodic re-KYC.",
+  "pm": "Owns onboarding TAT versus depth of ownership tracing. Failure mode: stopping at the first corporate layer, so a holding company or trust hides the real controller.",
+  "example": "Payment aggregators must KYC merchants under RBI's PA guidelines; Razorpay-style onboarding checks GSTIN, PAN and MCA director data before activating a merchant."
+ },
+ {
+  "name": "VPA resolution and UPI switch",
+  "area": "Payments",
+  "what": "A VPA (UPI ID) is an alias the payer's PSP resolves through the NPCI switch to a verified account holder; the switch is NPCI's central router for every UPI message.",
+  "flow": "Payer enters VPA|PSP sends ReqValAdd to NPCI|NPCI routes to handle owner|Payee PSP returns verified name|Payer confirms and pays",
+  "how": "The handle (@okaxis, @ybl) tells NPCI which PSP owns the VPA. NPCI routes ReqValAdd to that PSP, which checks its VPA-to-account mapper and returns RespValAdd with the name. During payment the switch orchestrates ReqPay, the debit to the remitter bank and the credit to the beneficiary bank, logging every leg for settlement.",
+  "pm": "Owns name-verification accuracy and lookup latency; showing the registered name before paying is the main anti-fraud control. Failure mode: stale mappings after account changes or handle migrations.",
+  "example": "Paytm users moved from @paytm to bank handles like @ptyes, @ptaxis and @pthdfc after the 2024 Paytm Payments Bank restrictions."
+ },
+ {
+  "name": "Loan management system and schedule",
+  "area": "Lending",
+  "what": "The LMS services a loan after disbursal: it holds the repayment schedule, accrues interest, posts collections, applies charges and tracks overdue status until closure.",
+  "flow": "Loan account created at disbursal|Amortisation schedule generated|Daily interest accrual runs|Repayment received and appropriated|Overdue and closure status updated",
+  "how": "The LMS is the subledger of record: each loan stores principal, rate, tenor, schedule and an appropriation order (charges, interest, principal). Day-end batches accrue interest, compute DPD, generate NACH presentation files and post GL entries to core banking. Prepayments, rate resets and restructures trigger schedule regeneration.",
+  "pm": "Owns servicing accuracy: correct DPD, appropriation and statements. Failure modes are wrong DPD feeding bureau reports and NPA tagging, and schedule bugs on part-prepayment or floating-rate resets.",
+  "example": "NBFCs use LMS products like Pennant pennApps or FinnOne Neo LMS to drive EMI schedules and NACH presentations."
+ },
+ {
+  "name": "Savings interest: daily accrual",
+  "area": "Liabilities",
+  "what": "Savings accounts earn interest on each day's closing balance (daily product basis), accrued internally and credited to the account at quarterly or shorter intervals, as RBI requires.",
+  "flow": "EOD closing balance captured|Daily interest computed per slab|Accrual posted to GL|Period-end credit to account|Interest shown in statement",
+  "how": "Each night the EOD batch takes the closing ledger balance, applies the slab rate (incremental or whole-balance tiers) and computes balance x rate / 365. Accrual posts as interest expense Dr, interest payable Cr in the GL. At month or quarter end the accrued amount is capitalised into the customer sub-ledger and the payable is cleared.",
+  "pm": "PM owns rate-slab design, credit frequency (monthly credit is a marketing lever) and the interest preview in app. Failure mode: accrued and credited amounts diverging after backdated postings or rate changes.",
+  "example": "IDFC FIRST Bank credits savings interest monthly instead of quarterly and markets the frequency as a feature."
+ },
+ {
+  "name": "AML transaction monitoring scenarios",
+  "area": "Risk & compliance",
+  "what": "Post-event surveillance that runs transactions against rules and models to flag patterns suggestive of money laundering, generating alerts for analyst review and possible STR filing.",
+  "flow": "Channel and core transactions stream|Scenarios evaluate against customer profile|Alerts generated and scored|Analyst investigates in case tool|Close or escalate to STR",
+  "how": "Transactions from CBS, cards and UPI land in an AML engine, batch nightly or near real time, alongside KYC risk profiles. Scenarios such as structuring below thresholds, rapid in-out pass-through, dormant account reactivation and high-risk geographies compare activity with peer and historical baselines. Alerts flow to a case management system that keeps an auditable investigation trail.",
+  "pm": "Owns false-positive rate versus detection coverage, tuned through below-the-line threshold testing. Typical failure: alert backlogs that age beyond internal and regulatory timelines.",
+  "example": "Indian banks run engines like Oracle FCCM or SAS AML with scenarios for cash structuring and rapid UPI fund pass-through in new accounts."
+ },
+ {
+  "name": "PSP bank vs TPAP",
+  "area": "Payments",
+  "what": "A PSP bank is the regulated bank connected to NPCI that issues VPAs; a TPAP is a third-party UPI app, like PhonePe or Google Pay, that runs only through sponsor PSP banks.",
+  "flow": "User onboards on TPAP|Device binding via SMS|Sponsor PSP issues VPA|TPAP calls PSP APIs|PSP connects to NPCI",
+  "how": "The TPAP owns UX and device binding, but the PSP bank holds the NPCI connection, does compliance and is answerable to NPCI. The TPAP integrates via the PSP's UPI SDK or APIs, and each PSP gives it a distinct handle. The user's account can sit at any issuer bank, separate from the PSP role.",
+  "pm": "Owns multi-PSP routing and failover; trade-off is one sponsor for simplicity versus several for uptime. Watch NPCI's TPAP market-share cap, whose deadline has been repeatedly extended.",
+  "example": "PhonePe runs on multiple PSP banks, with handles such as @ybl (Yes Bank), @ibl (ICICI Bank) and @axl (Axis Bank)."
+ },
+ {
+  "name": "Bureau pull: soft vs hard",
+  "area": "Lending",
+  "what": "A credit report request to a credit information company. A soft enquiry is for prequalification or monitoring and is not seen by other lenders; a hard enquiry is logged against a credit application.",
+  "flow": "Customer consents to pull|Lender calls CIC API|Report and score returned|Enquiry logged by purpose|Decision uses tradelines and enquiries",
+  "how": "Lenders, as CIC members, hit CIBIL, Experian, Equifax or CRIF High Mark APIs with PAN, name, DOB and enquiry purpose. Hard enquiries appear in the report and many recent ones depress scores and flag credit hunger; soft pulls do not. Lenders report account data back to CICs on an RBI-set cycle, now fortnightly.",
+  "pm": "Decides where in the funnel to soft-pull for offers and when to hard-pull. Trade-off is bureau cost and customer score impact versus decision accuracy; NTC and thin-file hits need fallback data.",
+  "example": "A card eligibility check on a marketplace uses a soft pull; the issuer's final application triggers a hard CIBIL enquiry."
+ },
+ {
+  "name": "FD: cumulative vs payout",
+  "area": "Liabilities",
+  "what": "Term deposit locking money for a fixed tenor at a contracted rate. Cumulative FDs compound and pay at maturity; payout FDs pay interest monthly or quarterly. Premature withdrawal earns a reduced rate.",
+  "flow": "Customer books FD in app|CBS creates deposit contract|Interest compounds or pays out|TDS deducted above threshold|Maturity: renew or credit",
+  "how": "CBS holds each FD as a separate contract with tenor, rate, compounding (usually quarterly) and maturity instruction. Payout FDs post interest to a linked SA; monthly payout is discounted. On premature closure the rate resets to the card rate for the period run minus a penalty, and excess interest paid is recovered. TDS applies above an annual threshold unless Form 15G/H is filed.",
+  "pm": "PM owns booking conversion, rate card, auto-renewal default and the break journey. Trade-off: low or zero break penalties attract deposits but raise outflow risk when rates move.",
+  "example": "On SBI YONO a customer picks cumulative or monthly payout and auto-renewal; breaking early earns the lower card rate minus a penalty."
+ },
+ {
+  "name": "STR and CTR reporting to FIU-IND",
+  "area": "Risk & compliance",
+  "what": "Statutory reports filed with the Financial Intelligence Unit-India under PMLA: Suspicious Transaction Reports for suspicious activity, and Cash Transaction Reports for cash dealings above a prescribed threshold.",
+  "flow": "Alert or cash data generated|Principal Officer reviews and decides|Report built in FIU format|Uploaded via FINnet gateway|FIU analyses, shares with agencies",
+  "how": "Banks extract CTR data monthly from CBS cash transactions and STR data from closed AML cases, map it to FIU-IND's reporting schema and submit through FINnet under the designated Principal Officer, within PMLA timelines. Tipping off is prohibited, so STR status must never reach front-line staff or customer channels. Records are retained for the PMLA-mandated period.",
+  "pm": "Owns data completeness and filing timeliness, since FIU-IND penalises late or poor-quality reporting. Design decision: no product flow, such as a freeze message, may reveal an STR.",
+  "example": "FIU-IND fined Paytm Payments Bank in 2024 for PMLA reporting failures and has also penalised crypto exchanges."
+ },
+ {
+  "name": "UPI Lite",
+  "area": "Payments",
+  "what": "An on-device wallet for small-value UPI payments that spends a pre-loaded balance without a UPI PIN, keeping these payments off the bank's core banking system.",
+  "flow": "User tops up Lite balance|Bank moves funds from account|Small payment debits Lite balance|No PIN, no CBS debit|Balance stays synced with issuer",
+  "how": "The issuer moves funds out of the account into a Lite balance it tracks separately; the PSP app keeps a synced copy on the device. Payments still route through NPCI but skip the PIN and the issuer's core banking debit, so they succeed when CBS is slow. Caps are RBI-set limits; UPI Lite X extends this to offline NFC payments.",
+  "pm": "Owns small-ticket success rate and Lite adoption; trade-off is convenience versus money parked outside the account. Failure mode: device loss or reinstall needing balance recovery back to the bank account.",
+  "example": "Users pay for chai or metro rides from UPI Lite in PhonePe or Paytm, within the RBI-set per-payment limit, without entering a PIN."
+ },
+ {
+  "name": "Credit scorecards and decision engines",
+  "area": "Lending",
+  "what": "Scorecards turn applicant data into a risk score; the decision engine applies policy rules and score cut-offs to approve, decline, refer or set limit and price.",
+  "flow": "Application and bureau data in|Policy knock-out rules applied|Scorecard computes risk score|Cut-offs set limit and price|Approve, decline or refer",
+  "how": "Application scorecards are typically logistic regression on WoE-binned variables or gradient boosted models, measured by Gini and KS and monitored with PSI. The BRE hosts versioned strategies, champion-challenger splits and audit logs, called synchronously by the LOS. Bureau, AA and internal behaviour data are the main inputs.",
+  "pm": "Owns approval rate versus bad rate at each cut-off and safe rollout of strategy changes. Failure modes are model drift, reject-inference bias and opaque declines that breach explainability expectations.",
+  "example": "Lenders run bureau score plus in-house application scorecards inside engines such as Experian PowerCurve or FICO Blaze Advisor."
+ },
+ {
+  "name": "Recurring deposits",
+  "area": "Liabilities",
+  "what": "Term deposit where the customer commits a fixed monthly instalment for a fixed tenor, earning an FD-like rate on the growing balance, with principal and interest paid at maturity.",
+  "flow": "Customer sets amount and tenor|Standing instruction debits monthly|Each instalment accrues interest|Missed instalment attracts penalty|Maturity amount credited",
+  "how": "CBS creates an RD contract with an instalment schedule and a standing instruction on the linked SA. The rate is fixed at booking; interest compounds quarterly on the running balance, giving the standard RD maturity formula. Missed instalments attract a penalty and repeated misses can trigger premature closure. TDS rules apply to RD interest as for FDs.",
+  "pm": "PM owns habit formation: instalment success rate, retry logic on failed debits and goal-based framing. Failure mode: silent debit failures from low balance leading to penalties and churn.",
+  "example": "India Post's five-year RD is a mass-market staple; banks like HDFC Bank offer goal-linked RDs opened in-app with auto-debit."
+ },
+ {
+  "name": "Sanctions screening and fuzzy matching",
+  "area": "Risk & compliance",
+  "what": "Checking customers, counterparties and payments against sanctions and watch lists (UN, OFAC, EU, UAPA designations) using approximate matching that tolerates spelling, transliteration and word-order variation.",
+  "flow": "Lists ingested and normalised|Names parsed and tokenised|Fuzzy algorithms score candidates|Hits above threshold queued|Analyst clears or blocks",
+  "how": "Screening runs at onboarding, on every list update by rescreening the book, and inline on payments such as SWIFT MT103 or pacs.008 remittances. Engines strip honorifics and diacritics, then combine Jaro-Winkler, Levenshtein, phonetic (Double Metaphone) and token-set scores, boosted by secondary identifiers like date of birth and nationality. Inline hits hold the payment until cleared.",
+  "pm": "Owns the match threshold: too low floods operations and delays payments, too high misses true hits. Indian transliteration variants like Mohammad, Mohd and Muhammad need custom tuning.",
+  "example": "Banks hold inward SWIFT remittances when the beneficiary name fuzzily matches an OFAC SDN or UN Security Council listed entity."
+ },
+ {
+  "name": "UPI AutoPay e-mandates",
+  "area": "Payments",
+  "what": "Recurring payments on UPI: the payer approves a mandate once with a UPI PIN, then the merchant runs debits on schedule within the agreed amount and frequency.",
+  "flow": "Merchant creates mandate request|Payer approves with UPI PIN|Pre-debit notification sent|Merchant triggers execution|Issuer debits within mandate",
+  "how": "Mandate creation runs through NPCI's mandate APIs, storing a unique mandate number (UMN) with the payer PSP and remitter bank. Under RBI's e-mandate rules the payee sends a pre-debit notification at least 24 hours before each debit, and payers can pause or revoke from any UPI app. Debits above an RBI-set amount need fresh authentication.",
+  "pm": "Owns mandate creation success and execution success (insufficient funds, revocations). Key design: mandate amount, frequency and retry windows to cut involuntary churn.",
+  "example": "Netflix subscriptions and mutual fund SIPs on Groww are collected through UPI AutoPay mandates."
+ },
+ {
+  "name": "Account Aggregator: FIU, FIP, consent",
+  "area": "Lending",
+  "what": "An RBI-licensed NBFC-AA framework that moves financial data from holders (FIPs) to users (FIUs) only against a digitally signed, purpose-bound consent artefact, without the AA reading the data.",
+  "flow": "FIU raises consent request|User approves in AA app|AA fetches from FIP|Encrypted data sent to FIU|Consent expires or revoked",
+  "how": "Built on ReBIT API specs: the FIU sends a consent request (purpose, FI types, date range, frequency, expiry); the user approves and the AA signs a consent artefact. FIPs (banks, GSTN, depositories) return data encrypted end-to-end with the FIU's key, so the AA stays data-blind. Sahamati runs the central registry.",
+  "pm": "Owns AA fetch success rate by FIP and consent approval conversion. Trade-off is broad data ask versus drop-off; failure modes are FIP downtime and asking for longer frequency or retention than the use needs.",
+  "example": "A lender fetches 12 months of statements from the applicant's other bank via an AA like Finvu or OneMoney."
+ },
+ {
+  "name": "Sweep-in / auto-sweep FD",
+  "area": "Liabilities",
+  "what": "A savings or current account linked to FDs: balances above a threshold sweep out into FDs earning higher interest, and shortfalls are met by breaking FD units automatically.",
+  "flow": "Balance crosses sweep-out threshold|System books FD in units|Debit exceeds available balance|Sweep-in breaks latest FD units|Broken units earn applicable rate",
+  "how": "The CBS sweep module books surplus over the threshold, in multiples of a unit size, as linked FDs, usually in EOD. When a debit exceeds the balance it breaks FD units (typically last-in-first-out) and credits the account before posting. Broken units earn interest for the period run, usually without penalty. Each sweep FD is a separate contract in CBS.",
+  "pm": "PM sets threshold, unit size, tenor and break order. Trade-off: better customer yield versus lower CASA and higher cost of funds; failure mode is sweep-in latency causing declined UPI or cheque debits.",
+  "example": "SBI's Multi Option Deposit and HDFC Bank's Sweep-in facility break linked deposits in units when the savings account falls short."
+ },
+ {
+  "name": "Real-time fraud scoring",
+  "area": "Risk & compliance",
+  "what": "A synchronous risk decision on each transaction inside the authorisation path, combining rules and machine learning models to approve, decline or step up before funds move.",
+  "flow": "Transaction request hits gateway|Features enriched from feature store|Rules and model score|Decision returned within latency budget|Outcome labels feed retraining",
+  "how": "The scoring service sits inline between channel and core or switch with a millisecond budget. It reads streaming aggregates (velocity, device, geo, payee history) from a low-latency store like Redis, runs a gradient-boosted model plus hard rules, and returns allow, challenge or deny. Chargebacks and fraud reports arrive days later as training labels.",
+  "pm": "Owns fraud loss in basis points versus false declines and latency. A key design decision is timeout behaviour: fail open or fail closed.",
+  "example": "Visa Advanced Authorization scores every VisaNet authorisation in real time; Indian issuers run inline fraud risk management on UPI and card debits."
+ },
+ {
+  "name": "RuPay credit card on UPI",
+  "area": "Payments",
+  "what": "Linking a RuPay credit card to a VPA so UPI merchant payments draw on the card's credit limit and are billed on the card statement.",
+  "flow": "User links RuPay credit card|Issuer validates card, PIN set|Payer scans merchant QR|NPCI routes to card issuer|Card authorises, statement bills",
+  "how": "The issuer exposes the card as a UPI account type; NPCI routes the debit to the issuer's card system instead of a savings ledger. Only person-to-merchant payments are allowed, not P2P or cash withdrawal. Unlike bank-account UPI, MDR applies, with NPCI-set waivers for small-value payments at small merchants.",
+  "pm": "Owns issuer economics (interchange versus rewards cost) and acceptance at merchants who may not take credit. Trade-off: richer rewards drive usage but erode thin margins.",
+  "example": "HDFC Bank and SBI Card RuPay credit cards can be linked in Google Pay or PhonePe to pay at any merchant UPI QR."
+ },
+ {
+  "name": "Cash-flow underwriting",
+  "area": "Lending",
+  "what": "Underwriting on observed inflows and outflows in bank statements rather than only bureau history, used for self-employed, MSME and thin-file borrowers.",
+  "flow": "Statements fetched via AA or upload|Parser categorises transactions|Features like ABB computed|Model or rules score|Limit sized on surplus cash",
+  "how": "Bank statement analysers parse AA JSON or PDFs, detect tampering, categorise credits and debits, and compute features: average bank balance, inflow regularity, cheque and EMI bounces, existing EMIs and FOIR. These feed the BRE or a scorecard; for MSMEs, GST returns are cross-checked against bank credits.",
+  "pm": "Owns approval lift on NTC and self-employed segments without worse loss rates. Failure modes are circular transactions inflating income, PDF tampering and parser miscategorisation.",
+  "example": "Lenders use Perfios or FinBox statement analysis to compute ABB, bounces and FOIR for self-employed applicants."
+ },
+ {
+  "name": "NRE, NRO and FCNR accounts",
+  "area": "Liabilities",
+  "what": "FEMA accounts for non-resident Indians. NRE holds repatriable foreign earnings in rupees, NRO holds India-sourced income with limited repatriation, and FCNR(B) is a foreign-currency term deposit.",
+  "flow": "NRI completes KYC overseas|Inward remittance credits NRE/FCNR|Indian income credits NRO|Repatriation via outward remittance|Tax and FEMA reporting",
+  "how": "NRE and FCNR(B) principal and interest are freely repatriable and interest is tax-exempt in India; NRO interest is taxed with TDS and repatriation is capped annually after tax. FCNR(B) is held in currencies like USD, GBP or EUR, so the bank, not the customer, bears exchange risk. NRE balances face exchange risk on conversion.",
+  "pm": "PM owns branchless onboarding, FX conversion margin and residency-change handling. Failure mode: a returning NRI's account not redesignated to resident or RFC, creating FEMA breaches.",
+  "example": "ICICI Bank's Money2India remittances credit NRE accounts; Gulf-based NRIs often park savings in FCNR(B) USD deposits."
+ },
+ {
+  "name": "UPI device and SIM binding",
+  "area": "Risk & compliance",
+  "what": "UPI ties a customer's profile and credentials to a specific device and to the SIM holding the bank-registered mobile number, so a stolen UPI PIN alone cannot be used from another phone.",
+  "flow": "App sends outbound SMS from SIM|PSP verifies number matches bank|Device fingerprint bound to profile|Account linked, UPI PIN set|Each transaction checks binding",
+  "how": "During registration the PSP app sends an encrypted outbound SMS from the handset to a PSP long code, proving the SIM with the registered number is present. The PSP stores a device ID and app-instance binding; NPCI's common library captures the UPI PIN encrypted for the issuer. A SIM change, new phone or reinstall forces re-binding.",
+  "pm": "Owns registration success (dual-SIM, roaming and SMS delivery failures) versus security. Failure mode: SIM swap fraud defeating binding; reduced limits after re-binding mitigate it.",
+  "example": "PhonePe and Google Pay ask you to choose the SIM and send a verification SMS; switching phones forces UPI re-registration."
+ },
+ {
+  "name": "Credit line on UPI",
+  "area": "Payments",
+  "what": "A pre-sanctioned bank credit line linked to UPI as a funding account, so users pay merchants from credit rather than their savings balance.",
+  "flow": "Bank underwrites and sanctions line|Line linked to VPA|Payer selects line at checkout|UPI debits the credit line|Interest after free period",
+  "how": "RBI allowed pre-sanctioned credit lines from scheduled commercial banks on UPI in 2023, later extending it to small finance banks. The bank maps the line as a UPI account, so the debit hits the loan ledger. The bank sets limits, interest-free period and usage terms; NBFC lending reaches UPI only through bank partnerships.",
+  "pm": "Owns underwriting at onboarding, line utilisation and repayment; trade-off is instant sanction versus credit loss. MDR and the interest-free period shape unit economics.",
+  "example": "Banks such as ICICI Bank and HDFC Bank offer credit lines on UPI that can be linked in apps like Google Pay."
+ },
+ {
+  "name": "Pre-approved offers and propensity",
+  "area": "Lending",
+  "what": "Offers computed in advance for existing customers using internal and bureau data, paired with propensity models predicting who will take up the offer.",
+  "flow": "Batch risk and limit computed|Propensity model ranks customers|Offer stored in eligibility table|Shown in app or campaign|Instant disbursal on acceptance",
+  "how": "Nightly or monthly jobs score the base on internal behaviour (balances, salary credits, card spends) plus a bureau refresh, applying policy to set a pre-approved limit and rate. Propensity models rank by take-up likelihood for channel targeting. At acceptance, a light re-check (fraud, latest DPD) runs before the LOS books the loan.",
+  "pm": "Owns offer take-up and conversion versus the risk of stale offers. Trade-off is offer freshness and bureau cost versus instant journeys; the classic failure is honouring an offer after the customer's risk changed.",
+  "example": "HDFC Bank's pre-approved personal loans disburse in seconds to eligible customers inside NetBanking and the app."
+ },
+ {
+  "name": "DICGC deposit insurance",
+  "area": "Liabilities",
+  "what": "DICGC, an RBI subsidiary, insures bank deposits per depositor per bank up to a statutory limit (raised to ₹5 lakh in 2020), covering principal and interest, funded by bank premiums.",
+  "flow": "Bank pays premium half-yearly|RBI imposes directions or bank fails|Bank submits depositor claim list|DICGC pays insured amounts|Depositor credited via bank",
+  "how": "Cover aggregates savings, current, FD and RD held in the same capacity and right at one bank; government and interbank deposits are excluded. Banks pay premium on assessable deposits. Under the 2021 DICGC Act amendment, when RBI imposes all-inclusive directions the bank submits claim lists within 45 days and DICGC pays insured amounts within 90 days.",
+  "pm": "PM owns the cover disclosure at onboarding and FD booking. Design decision: whether to help customers split large FDs across banks so each holding stays within the insured limit.",
+  "example": "In December 2021 DICGC paid insured amounts to depositors of several cooperative banks under RBI directions, the first payouts under the 90-day rule."
+ },
+ {
+  "name": "Mule account detection",
+  "area": "Risk & compliance",
+  "what": "Identifying accounts opened or rented out to receive and rapidly move proceeds of fraud, so they can be frozen before money leaves the system.",
+  "flow": "Onboarding signals flag risky profiles|Inflow patterns monitored in real time|Graph links mule clusters|Debit freeze and report|Funds traced, lien marked",
+  "how": "Signals include new accounts receiving UPI credits from many unrelated payers, immediate onward transfers or ATM cash-out, devices or IPs shared across accounts and income-profile mismatches. Graph analytics connect accounts through devices, beneficiaries and VPAs. Cybercrime complaints via the 1930 helpline and NCRP reach banks to place liens on traced funds.",
+  "pm": "Owns time-to-freeze and precision, since freezing genuine accounts drives complaints. Design choice: hold-and-review on unusual first-weeks inflows instead of blanket blocks.",
+  "example": "RBI Innovation Hub's MuleHunter.AI, piloted with public sector banks, uses machine learning on account and transaction patterns to flag mule accounts."
+ },
+ {
+  "name": "UPI deemed approval and auto-reversal",
+  "area": "Payments",
+  "what": "When a UPI credit leg times out, the outcome is uncertain: the payment is marked deemed or pending, then confirmed or returned, with RBI turnaround rules forcing resolution.",
+  "flow": "Debit done, credit times out|Marked deemed or pending|Status check by PSP|Beneficiary confirms or returns|Remitter reverses within TAT",
+  "how": "If the beneficiary bank does not respond, NPCI marks the payment deemed approved. The beneficiary bank then raises TCC (transaction credit confirmation) or RET (return) through NPCI's dispute system to finalise it; RET reverses funds to the payer. RBI's harmonised TAT framework sets deadlines for failed payments and requires per-day compensation for delays.",
+  "pm": "Owns pending-to-final time and messaging during limbo; failure mode is double payment when users retry a deemed transaction. Track deemed rates by beneficiary bank.",
+  "example": "A Google Pay transfer shows money debited but pending; the beneficiary bank confirms via TCC or it is reversed within RBI TAT."
+ },
+ {
+  "name": "Digital Lending Guidelines: LSPs, funds",
+  "area": "Lending",
+  "what": "RBI rules for loans sourced or serviced digitally: regulated entities stay accountable for lending service providers (LSPs), and loan money must move only between borrower and lender accounts.",
+  "flow": "LSP sources borrower in app|RE underwrites and issues KFS|RE disburses to borrower account|Borrower repays to RE account|RE pays LSP fees",
+  "how": "Disbursals and repayments go directly between the borrower's bank account and the RE's account, with no LSP pool or pass-through accounts, except RBI-permitted cases. LSP fees are paid by the RE, not charged to the borrower. REs must disclose LSPs and DLAs, collect data only with explicit consent, and run grievance redress.",
+  "pm": "Owns compliant partner journeys: correct fund flows, consent-scoped data and RE branding in the LSP app. Failure mode is an LSP flow that touches money or data outside what the RE permits.",
+  "example": "After the 2022 rules, fintech apps stopped routing loans through pool accounts; partner NBFCs now disburse straight to borrowers' bank accounts."
+ },
+ {
+  "name": "CRR and SLR",
+  "area": "Liabilities",
+  "what": "Statutory reserves on net demand and time liabilities (NDTL). CRR is cash held with RBI earning nothing; SLR is held in liquid assets, mainly government securities.",
+  "flow": "Bank computes NDTL each fortnight|Reports NDTL to RBI|CRR held in RBI current account|SLR held as G-secs in SGL|Shortfall attracts penal interest",
+  "how": "NDTL is built from CBS and treasury GL: deposits and borrowings net of interbank items. CRR is maintained as a fortnightly average with a daily minimum in the bank's RBI current account on e-Kuber. SLR securities sit in the bank's SGL account at RBI. Both rates are RBI-set policy tools and change over time.",
+  "pm": "Deposit products bear CRR as a hidden cost: each ₹100 raised yields less than ₹100 lendable. This feeds FTP rates, deposit pricing and the value of stable low-cost CASA.",
+  "example": "RBI's phased CRR cut in late 2025 released large liquidity, lowering banks' effective cost of holding deposits."
+ },
+ {
+  "name": "PPI types: small vs full-KYC",
+  "area": "Payments",
+  "what": "RBI classifies prepaid payment instruments into small PPIs, issued on minimum details with low caps and purchase-only use, and full-KYC PPIs with higher limits, fund transfers and cash withdrawal.",
+  "flow": "User verifies mobile via OTP|Minimum details create small PPI|Spend within RBI-set caps|Upgrade through full KYC|Unlocks transfers and higher limits",
+  "how": "The issuer, a bank or non-bank PPI licensee, holds balances as a liability backed by an escrow account at a scheduled bank. The wallet ledger enforces per-tier caps on loading, outstanding balance and monthly spend; small PPIs allow only purchases. Upgrade runs full KYC, for example video KYC or biometric Aadhaar, and flips the tier flag.",
+  "pm": "Owns the small-to-full-KYC conversion funnel; small PPIs face RBI-set conversion deadlines after which loading stops. Trade-off: low-friction signup versus a capped, less useful wallet.",
+  "example": "Amazon Pay and PhonePe wallets start users on minimum KYC and prompt full KYC to unlock wallet-to-bank transfers and higher balances."
+ },
+ {
+  "name": "UPI dispute resolution (UDIR, ODR)",
+  "area": "Payments",
+  "what": "UDIR lets users raise UPI complaints inside the UPI app, routed through NPCI to the responsible bank; RBI's ODR framework requires rules-based, low-touch resolution of failed payments.",
+  "flow": "User raises complaint in app|PSP raises it via UPI|NPCI routes to the bank|Bank checks and responds|Reversal or credit closes it",
+  "how": "UDIR uses UPI complaint and status APIs, so complaints ride the same switch as payments and get tracked with adjustment codes such as chargeback, TCC and RET. RBI's ODR framework requires a system-driven channel to resolve failed-transaction disputes within TAT, with escalation to the bank's grievance desk and then the RBI Ombudsman.",
+  "pm": "Owns complaint TAT, auto-resolution rate and repeat complaints; key decision is which cases close without an agent. Failure mode: users raising parallel tickets with app and bank.",
+  "example": "Tapping Raise dispute on a failed PhonePe payment sends a UDIR complaint, often ending in an automatic refund to the source account."
+ },
+ {
+  "name": "Key Fact Statement and APR",
+  "area": "Lending",
+  "what": "A standard RBI-mandated summary of loan terms given before signing, showing the all-in Annual Percentage Rate, the repayment schedule and all fees and charges.",
+  "flow": "Offer terms finalised|APR computed with all charges|KFS shown before agreement|Borrower acknowledges KFS|Only disclosed charges levied",
+  "how": "The LOS computes APR as the IRR of net disbursed amount against scheduled repayments, including processing fees and third-party charges passed on, and renders the KFS with an amortisation schedule in the RBI format. KFS is required for retail and MSME term loans; charges not in the KFS cannot be levied later without consent.",
+  "pm": "Owns APR accuracy and KFS display at the right step. Failure modes are fees missing from the APR, KFS buried after acceptance, and post-disbursal charges not disclosed upfront.",
+  "example": "A ₹50,000 three-month app loan at 18% interest with a 2% processing fee shows an APR well above 18% in its KFS."
+ },
+ {
+  "name": "Cost of funds and NIM",
+  "area": "Liabilities",
+  "what": "Cost of funds is the weighted average rate a bank pays on deposits and borrowings; net interest margin is net interest income divided by average interest-earning assets.",
+  "flow": "Deposit and borrowing costs aggregated|Weighted cost of funds computed|Treasury sets FTP curve|Loan yield minus funding cost|NIM reported quarterly",
+  "how": "Finance computes cost of funds from GL interest expense over average interest-bearing liabilities. ALCO sets fund transfer pricing curves that charge lending units and credit deposit units by tenor. NIM = (interest earned minus interest expended) / average earning assets. Repricing gaps matter: EBLR loans reprice quickly while FDs reprice only at renewal.",
+  "pm": "Deposit PMs are judged on cost per rupee raised and the FTP credit their book earns; lending PMs on spread over FTP. Trade-off: growth via higher deposit rates erodes NIM.",
+  "example": "Indian banks reported NIM compression in 2025 as repo cuts passed through repo-linked loans faster than deposit costs fell."
+ },
+ {
+  "name": "PPI interoperability",
+  "area": "Payments",
+  "what": "RBI requires full-KYC PPIs to be interoperable, so wallet balances can pay any UPI QR and PPI cards work on card networks, not just within the issuer's own merchant base.",
+  "flow": "Full-KYC wallet linked to UPI|Payer scans any UPI QR|Issuer debits PPI ledger|NPCI routes to acquirer|PPI issuer earns merchant interchange",
+  "how": "Wallets interoperate through UPI, where the PPI issuer acts as the payer's PSP and remitter, and card PPIs through RuPay, Visa or Mastercard. NPCI introduced PPI interchange, charged via the acquirer, on merchant payments above a set amount, while P2P and smaller payments stay free. RBI later allowed full-KYC PPIs to be used on UPI through third-party apps.",
+  "pm": "Owns interchange revenue versus merchant acceptance and top-up economics. Small PPIs are excluded from interoperability, which strengthens the case for full-KYC upgrade.",
+  "example": "A full-KYC PhonePe or Amazon Pay wallet can pay any kirana's UPI QR; larger merchant payments from wallets attract PPI interchange."
+ },
+ {
+  "name": "UPI 123PAY",
+  "area": "Payments",
+  "what": "UPI for feature phones without a data connection: users pay through IVR calls, missed calls, feature-phone apps or sound-based proximity payments, authorising with a UPI PIN.",
+  "flow": "User calls 123PAY IVR|Selects payee and amount|Keys in UPI PIN|Provider passes to PSP bank|SMS confirmation to user",
+  "how": "Launched by RBI and NPCI in 2022, 123PAY offers IVR, missed-call, OEM-embedded app and proximity-sound options. A 123PAY provider sits between the telephony channel and a PSP bank, which builds standard UPI messages for the NPCI switch. Per-transaction limits are NPCI-set.",
+  "pm": "Owns IVR completion and drop-off at PIN entry; trade-off is security of PIN keyed over a call versus reach. Regional-language IVR drives adoption.",
+  "example": "Feature-phone users in rural India call a 123PAY IVR in their own language to send money or pay utility bills."
+ },
+ {
+  "name": "EMI: reducing balance vs flat",
+  "area": "Lending",
+  "what": "Reducing-balance EMIs charge interest only on outstanding principal; flat-rate loans charge interest on the original principal for the whole tenor, so the effective rate is much higher.",
+  "flow": "Principal, rate, tenor set|EMI computed from formula|Interest split from outstanding|Principal share grows each month|Balance reaches zero at tenor",
+  "how": "Reducing EMI = P x r x (1+r)^n / ((1+r)^n - 1), with monthly rate r; each instalment is interest on the opening balance plus principal. Flat interest = P x rate x years, spread evenly, so the effective IRR is roughly double for short tenors. The LMS stores the schedule and recalculates it on prepayment or a floating-rate reset.",
+  "pm": "Owns honest rate disclosure via APR and clear prepayment choices (reduce EMI or tenor). Failure mode is quoting flat rates that understate cost, now constrained by KFS and APR disclosure.",
+  "example": "A consumer durable loan at 10% flat over 12 months works out to roughly 18% on a reducing-balance basis."
+ },
+ {
+  "name": "EBLR vs MCLR transmission",
+  "area": "Liabilities",
+  "what": "Floating loan benchmarks. MCLR is an internal rate built from a bank's marginal cost of funds; EBLR links loans to an external benchmark, usually the repo rate, so policy moves pass through faster.",
+  "flow": "RBI changes repo rate|EBLR loans reset quickly|ALCO reviews MCLR monthly|MCLR loans reset on reset date|EMI or tenor adjusted",
+  "how": "Since October 2019 RBI requires new floating retail and MSE loans to use an external benchmark, reset at least quarterly, with the credit spread changeable only on a substantial change in borrower risk. MCLR is computed monthly from marginal deposit and borrowing costs, CRR negative carry, operating cost and tenor premium; MCLR loans reprice only on their reset date, often annually.",
+  "pm": "PM owns reset communication and the EMI-versus-tenor choice, which RBI's 2023 reset rules require banks to offer. Failure mode: silent tenor extensions that push loans past retirement age.",
+  "example": "SBI's repo-linked home loans repriced within weeks of the 2025 repo cuts, while MCLR-linked loans moved only at annual reset."
+ },
+ {
+  "name": "RBI payment data localisation",
+  "area": "Risk & compliance",
+  "what": "RBI's 2018 directive requiring payment system operators to store the entire end-to-end data of payments in Indian payment systems only in India.",
+  "flow": "Payment processed by system operator|Full data stored in India|Foreign leg copy if cross-border|Offshore processing data deleted promptly|System audit report filed",
+  "how": "It applies to all payment system operators, including card networks, payment aggregators and wallets: customer details, payer and payee data, credentials and amounts must reside in India. Data processed abroad must be brought back and deleted offshore within a short RBI-set window. Compliance is certified through system audit reports by CERT-In empanelled auditors.",
+  "pm": "Owns architecture choices: India-region primary stores, masked or tokenised data for global analytics, vendor due diligence. Failure mode: global fraud or analytics pipelines replicating raw Indian data offshore.",
+  "example": "In 2021 RBI barred Mastercard, American Express and Diners Club from onboarding new card customers over data localisation non-compliance."
+ },
+ {
+  "name": "IMPS",
+  "area": "Payments",
+  "what": "NPCI's 24x7 instant interbank transfer rail, addressed by account plus IFSC or mobile plus MMID, underpinning many bank transfers and business payouts.",
+  "flow": "Customer initiates transfer|Remitter bank debits account|ISO 8583 message to NPCI|Beneficiary bank credits instantly|Deferred net settlement via RBI",
+  "how": "IMPS runs on NPCI's switch with ISO 8583-based messages. The beneficiary is credited in real time, but interbank settlement is deferred net settlement in several cycles a day through banks' RBI accounts. The per-transaction limit is NPCI-set and has been raised over time; banks set customer charges.",
+  "pm": "Owns success rate, beneficiary-bank timeouts and fees for payout products; trade-off versus UPI (free, VPA-based) and NEFT (cheaper, slower) for B2C payouts.",
+  "example": "Insurers and lenders push claim payouts and loan disbursals via IMPS through APIs like RazorpayX for instant credit."
+ },
+ {
+  "name": "Co-lending (bank plus NBFC)",
+  "area": "Lending",
+  "what": "An RBI-permitted arrangement where a bank and an NBFC jointly fund loans in an agreed ratio, combining the bank's cheap funds with the NBFC's reach and underwriting.",
+  "flow": "NBFC originates and underwrites|Bank takes share per agreement|Joint disbursal from escrow|Repayments split by share|NBFC usually services loan",
+  "how": "A master agreement sets each party's share, with the NBFC retaining a minimum RBI-set portion, and whether the bank's take-up is automatic or per-loan after its own due diligence. Funds flow through an escrow account; each lender books its share, reports to bureaus and classifies asset quality per its own norms, with the borrower charged a blended rate.",
+  "pm": "Owns the API integration and reconciliation between two LOS/LMS stacks. Failure modes are mismatched DPD and asset classification across partners, slow bank approvals and escrow reconciliation breaks.",
+  "example": "SBI has co-lending tie-ups with NBFCs such as U GRO Capital for MSME loans."
+ },
+ {
+  "name": "ALM and liquidity coverage ratio",
+  "area": "Liabilities",
+  "what": "Asset-liability management matches maturities and rates of assets and liabilities. LCR requires banks to hold high-quality liquid assets covering net cash outflows over a 30-day stress period.",
+  "flow": "CBS feeds maturity buckets|ALM system builds gap reports|Run-off factors applied to deposits|HQLA compared to outflows|ALCO acts on gaps",
+  "how": "ALM systems map every asset and liability into time buckets for structural liquidity and interest rate sensitivity returns to RBI. LCR = HQLA / net 30-day stressed outflows, minimum 100%. Run-off rates rise from stable retail to less stable retail to wholesale. RBI added an extra run-off for retail deposits with internet or mobile banking access, effective April 2026.",
+  "pm": "Deposit PMs shape LCR through deposit mix: stable retail and operational corporate balances get low run-off. Design decision: instant FD breaks and easy transfers raise behavioural outflow assumptions.",
+  "example": "SVB's 2023 collapse, with app-driven deposit flight within hours, informed RBI's higher run-off for digitally accessible deposits."
+ },
+ {
+  "name": "PCI-DSS and the token vault",
+  "area": "Risk & compliance",
+  "what": "PCI-DSS is the card industry's security standard for storing, processing or transmitting cardholder data; a token vault swaps card numbers for tokens so most systems fall outside PCI scope.",
+  "flow": "Card captured on secure page|PAN sent to vault|Vault returns token|Systems store and use token|Detokenise only for authorisation",
+  "how": "The vault sits in a hardened cardholder data environment, encrypting PANs under HSM-held keys and mapping them to random or format-preserving tokens. Apps hold only tokens; detokenisation happens via tightly controlled APIs at authorisation. In India, RBI's card-on-file tokenisation rules bar merchants from storing card data, so network tokens (Visa VTS, Mastercard MDES, RuPay) replace PANs.",
+  "pm": "Owns PCI scope reduction and audit cost; key metrics are token provisioning success and approval rate on tokenised versus PAN transactions.",
+  "example": "Since October 2022, Indian merchants such as Swiggy and Amazon store network tokens instead of card numbers under RBI's card-on-file tokenisation rules."
+ },
+ {
+  "name": "NEFT vs RTGS",
+  "area": "Payments",
+  "what": "Both are RBI-run interbank rails: NEFT settles in half-hourly deferred net batches, while RTGS settles each payment individually, in real time, on a gross basis with finality.",
+  "flow": "Customer submits transfer|Bank sends to RBI system|NEFT queues for next batch|RTGS settles instantly, gross|Beneficiary bank credits account",
+  "how": "NEFT runs 24x7 with 48 half-hourly batches, and beneficiary banks must credit within RBI-set hours of a batch. RTGS, 24x7 since 2020, has an RBI-set minimum amount, settles in central bank money and uses ISO 20022 messages. Banks need intraday liquidity for RTGS, while NEFT nets positions.",
+  "pm": "Owns rail choice for treasury and B2B payouts: RTGS for large values needing finality, NEFT for cheap bulk. Failure mode: returns from wrong beneficiary details and batch delays.",
+  "example": "A homebuyer pays a builder ₹50 lakh by RTGS; a company runs a 2,000-vendor payment file over NEFT."
+ },
+ {
+  "name": "Default loss guarantee (DLG/FLDG)",
+  "area": "Lending",
+  "what": "A contractual promise by an LSP or another RE to compensate a lender for loan losses up to a cap, letting fintech partners share credit risk on the book they source.",
+  "flow": "LSP and RE sign DLG|LSP posts cash, FD or BG|RE lends to LSP-sourced borrowers|Defaults invoked against DLG|Losses covered up to cap",
+  "how": "RBI's 2023 DLG guidelines cap cover at 5% of the disbursed portfolio, require it as cash deposit, lien-marked FD or bank guarantee, and need invocation within a set overdue period. The RE still recognises NPAs and provisions on the full exposure, and must disclose DLG arrangements.",
+  "pm": "Owns partner economics: how loss sharing aligns LSP incentives with credit quality. Failure mode is DLG exhausting early in a bad vintage, leaving the RE with uncovered losses.",
+  "example": "A fintech LSP backs its partner NBFC's personal loan book with a lien-marked FD worth up to 5% of the portfolio."
+ },
+ {
+  "name": "Core banking system (CBS)",
+  "area": "Liabilities",
+  "what": "Centralised system of record for customers, accounts, products and transactions across all channels, running posting, interest, charges and end-of-day processing.",
+  "flow": "Channel sends transaction request|Middleware or API gateway routes|CBS validates and posts|Balance and ledger updated|Response and alert returned",
+  "how": "CBS platforms like Finacle, Flexcube or BaNCS hold the CIF, account master, product parameters and transaction ledgers in a central database. UPI and ATM switches, net banking and branches reach it via an ESB or APIs with ISO 8583 or ISO 20022 adapters. It posts online by day and runs batch EOD for interest, charges and GL.",
+  "pm": "PM designs around CBS constraints: product parameterisation, EOD windows, TPS limits. Trade-off: building in a middleware layer for speed versus inside CBS for a single source of truth.",
+  "example": "SBI runs TCS BaNCS and ICICI Bank runs Infosys Finacle; RBI barred HDFC Bank from new digital launches in 2020 after repeated outages."
+ },
+ {
+  "name": "HSMs and PIN block encryption",
+  "area": "Risk & compliance",
+  "what": "Hardware Security Modules are tamper-resistant devices that generate and hold cryptographic keys; PIN blocks are formatted, encrypted PIN payloads translated between keys without the PIN ever appearing in clear.",
+  "flow": "PIN entered at ATM or POS|Encrypted as ISO 9564 block|Acquirer HSM translates to network key|Issuer HSM verifies PIN|Approve or decline returned",
+  "how": "The PIN pad encrypts the PIN block (ISO format 0 or 4) under a terminal key, often derived per transaction with DUKPT. Acquirer and switch HSMs translate it under zone PIN keys; the issuer HSM verifies it against a stored PIN offset or PVV. Keys follow a hierarchy (LMK, ZMK, ZPK) in HSMs like Thales payShield, certified to FIPS 140 and PCI HSM.",
+  "pm": "Owns HSM capacity and latency at peak TPS plus key ceremony and rotation processes. Failure mode: an HSM bottleneck causing authorisation timeouts during festive-season peaks.",
+  "example": "Indian issuers verify ATM and RuPay PINs in HSMs; the UPI PIN is encrypted by NPCI's common library and verified at the issuer bank."
+ },
+ {
+  "name": "NACH and e-NACH mandates",
+  "area": "Payments",
+  "what": "NPCI's bulk clearing system for recurring debits and credits, with mandates registered on paper or digitally (e-NACH via netbanking, debit card or Aadhaar e-sign).",
+  "flow": "Corporate initiates mandate|Customer authenticates e-mandate|Destination bank accepts, UMRN assigned|Corporate presents debit file|Settled, returns reported",
+  "how": "The sponsor bank (the corporate's bank) uploads mandate and transaction files to NPCI NACH; destination banks accept or reject with reason codes. API e-mandates authenticate in real time; debits are presented on the due date and settled in NPCI batches, with returns for insufficient funds. NACH credit handles bulk payouts like dividends and salaries.",
+  "pm": "Owns mandate registration success and bounce rate, the core of EMI collections. Trade-off: e-NACH speed versus paper NACH reach; destination-bank rejection codes point to fixes.",
+  "example": "Bajaj Finance registers an e-NACH mandate at onboarding to auto-debit consumer durable loan EMIs."
+ },
+ {
+  "name": "BNPL",
+  "area": "Lending",
+  "what": "Buy Now Pay Later: short-tenor credit at checkout, either split payments or a revolving line, provided by a regulated lender with the BNPL brand typically acting as LSP.",
+  "flow": "Customer picks BNPL at checkout|Instant limit check runs|Lender pays merchant|Customer repays in instalments|Late fees and bureau reporting",
+  "how": "The BNPL provider pre-assigns a limit using bureau, device and transaction data, with the lending NBFC or bank as the RE on the books. At checkout the merchant is paid via the gateway and earns an MDR-like fee that subsidises zero interest. RBI's 2022 rule stopped loading credit lines into PPIs, pushing BNPL onto proper RE lending.",
+  "pm": "Owns checkout conversion lift versus credit losses and merchant fee economics. Failure modes are over-extension across many BNPL lines and weak bureau visibility of small loans.",
+  "example": "Simpl pay-in-3 and LazyPay credit lines at Indian e-commerce checkouts, funded by partner NBFCs."
+ },
+ {
+  "name": "Double-entry ledger and posting engine",
+  "area": "Liabilities",
+  "what": "Every transaction posts equal debits and credits across at least two accounts so books always balance; the posting engine turns business events into these balanced entries atomically.",
+  "flow": "Business event received|Accounting template maps legs|Engine checks debits equal credits|Atomic commit to ledger|Balances and GL updated",
+  "how": "The engine takes an event (UPI debit, fee, interest accrual), looks up the product accounting template and generates journal legs: customer account, settlement or suspense GL, income or expense GL. Entries are immutable and append-only; corrections are reversals. It enforces idempotency keys, available-balance and lien checks within one database transaction.",
+  "pm": "PM defines accounting templates with finance for every new flow. Failure mode: missing or one-sided legs that strand money in suspense and surface as reconciliation breaks and disputes.",
+  "example": "A UPI debit posts customer SA Dr, UPI settlement GL Cr; TigerBeetle and Modern Treasury sell double-entry ledgers as infrastructure."
+ },
+ {
+  "name": "Risk-based authentication",
+  "area": "Risk & compliance",
+  "what": "Adaptive authentication that scales friction to assessed risk: low-risk actions pass with minimal friction, higher-risk ones trigger extra factors or are blocked.",
+  "flow": "User starts login or payment|Device, location, behaviour signals collected|Risk engine scores session|Low risk passes, high risk challenged|Outcomes retrain the model",
+  "how": "A risk engine weighs device reputation, IP and geolocation, behavioural biometrics, amount and payee novelty, mapping the score to policies: frictionless, OTP, biometric or deny. In cards, EMV 3DS 2.x lets the issuer's ACS decide on rich data. India mandates additional factor authentication for most digital payments, and RBI's newer authentication directions let issuers layer risk-based checks on top.",
+  "pm": "Owns challenge rate versus fraud rate and drop-off. With India's AFA mandate, RBA mostly decides which factor to use and when to step up further.",
+  "example": "Indian banks add device and behaviour checks before high-value or new-payee net banking transfers; global issuers use EMV 3DS frictionless approvals."
+ },
+ {
+  "name": "BBPS / Bharat Connect",
+  "area": "Payments",
+  "what": "NPCI's interoperable bill-payment system, rebranded Bharat Connect, where any customer-side operator can fetch and pay bills of any onboarded biller with standard confirmations.",
+  "flow": "Customer picks biller|Customer BBPOU sends bill fetch|BBPCU routes to biller BBPOU|Biller returns amount due|Payment posted, BBPCU settles",
+  "how": "NPCI Bharat BillPay Ltd runs the BBPCU, the central unit setting standards, routing and clearing. BBPOUs are RBI-authorised operating units on the customer side (COU) or biller side (BOU). Fetch and payment use BBPS APIs, the customer gets a BBPS reference, and the BBPCU settles net positions between COUs and BOUs.",
+  "pm": "Owns biller coverage, fetch success and posting latency; failure mode is paid but not posted. Category expansion and interchange per category decide economics.",
+  "example": "Paying an HDFC Bank credit card bill or a Tata Power electricity bill from PhonePe or Paytm runs on Bharat Connect."
+ },
+ {
+  "name": "Credit card revolve, grace, MAD",
+  "area": "Lending",
+  "what": "A card is a revolving line: purchases get an interest-free period if the statement is paid in full; paying only the minimum amount due (MAD) avoids default but triggers finance charges.",
+  "flow": "Purchases post through billing cycle|Statement shows total and MAD|Customer pays full, partial, MAD|Unpaid balance revolves with interest|Missed MAD marks overdue",
+  "how": "The card management system (for example Euronet or Fiserv-class platforms) runs billing cycles, computes MAD from principal share, interest, fees and EMIs, and posts payments in an appropriation order. Revolving balances typically lose the grace period and accrue interest from transaction date. RBI rules require MAD not to cause negative amortisation and limit increases only with explicit consent.",
+  "pm": "Owns revolve rate versus delinquency and transparent MAD messaging. Failure mode is customers paying only MAD and compounding debt, creating complaints and later losses.",
+  "example": "A cardholder pays only the MAD on a ₹1 lakh statement; interest accrues on the balance and new spends lose the grace period."
+ },
+ {
+  "name": "General ledger vs sub-ledger",
+  "area": "Liabilities",
+  "what": "The general ledger holds aggregated balances by GL code for financial statements; sub-ledgers hold per-customer or per-contract detail that rolls up into GL control accounts.",
+  "flow": "Transaction posts to customer account|Sub-ledger balance updates|Mapped GL control account moves|EOD sub-ledger to GL reconciliation|Trial balance and financials produced",
+  "how": "Each CBS account maps via its product or scheme code to a GL head such as savings deposits. Sub-ledgers for deposits, loans, cards or wallets keep account detail; the GL keeps totals. Daily reconciliation checks that sub-ledger balances sum to the GL control balance, with breaks parked in suspense. External card or loan systems send summarised entries to the GL.",
+  "pm": "PM ensures new products get correct GL mapping and that external sub-ledgers reconcile daily. Failure mode: unreconciled GL balances that block audit sign-off.",
+  "example": "A bank's credit card ledger hosted by a processor like M2P or Zeta posts daily summary entries into the bank's CBS general ledger."
+ },
+ {
+  "name": "Maker-checker controls",
+  "area": "Risk & compliance",
+  "what": "A four-eyes control in which one user creates or modifies a record or transaction and a different authorised user must approve it before it takes effect.",
+  "flow": "Maker creates or edits request|Record held in pending state|Checker reviews diff, approves|System blocks self-approval|Change applied with audit trail",
+  "how": "Implemented in core banking, payment hubs and admin consoles as a workflow state machine (draft, pending, approved, rejected) with role-based access. The system prevents the maker approving their own entry, can require multiple approvers above amount limits, and writes before and after images to immutable audit logs. Corporate banking exposes configurable authorisation matrices per client.",
+  "pm": "Owns approval latency versus control strength: choose which actions need checking (limits, beneficiaries, rates) and show clear diffs so checkers don't rubber-stamp.",
+  "example": "Corporate net banking at ICICI Bank or HDFC Bank lets businesses set maker-checker matrices for bulk vendor payments and salary uploads."
+ },
+ {
+  "name": "Card authorisation flow",
+  "area": "Payments",
+  "what": "Real-time approval of a card payment: the acquirer sends an authorisation request through the card network to the issuer, which approves or declines and places a hold.",
+  "flow": "Card tapped or entered|Acquirer builds ISO 8583 0100|Network routes by BIN|Issuer checks funds and risk|0110 response, hold placed",
+  "how": "ISO 8583 MTIs: 0100 authorisation request and 0110 response in dual-message systems, 0200 for single-message debit. Fields carry PAN or token, amount, MCC, POS entry mode and the chip cryptogram (DE 55). The issuer runs fraud scoring; the network's stand-in processing (STIP) decides if the issuer is down. Capture later triggers clearing; uncaptured holds expire.",
+  "pm": "Owns approval rate by issuer and BIN, and false declines from fraud rules. Key decisions: soft-decline retries, network tokens and stand-in behaviour.",
+  "example": "At Swiggy checkout, Razorpay passes a Visa auth to its acquiring bank; Visa routes it to HDFC Bank as issuer."
+ },
+ {
+  "name": "Repayment mandates and bounce handling",
+  "area": "Lending",
+  "what": "Standing debit authorisations (NACH e-mandate, UPI AutoPay) that let the lender auto-debit EMIs, plus the process when a debit fails.",
+  "flow": "Borrower registers e-mandate|Lender presents debit on due date|Bank returns success or bounce|Bounce charge and re-presentation|Collections triggered on failure",
+  "how": "NACH mandates are authenticated via net banking, debit card or Aadhaar and registered on NPCI; the LMS generates presentation files, and banks return status with reason codes such as insufficient funds. UPI AutoPay sends a pre-debit notification before each debit, with higher-value debits needing extra authentication. Returns drive bounce charges, re-presentation and collections queues.",
+  "pm": "Owns mandate registration success and first-presentation success rate. Trade-offs are presentation timing around salary dates and re-presentation frequency versus bank charges and customer annoyance.",
+  "example": "Consumer loan EMIs collected via a NACH e-mandate registered during onboarding, with UPI AutoPay as a fallback for smaller tickets."
+ },
+ {
+  "name": "EOD batch and interest accrual",
+  "area": "Liabilities",
+  "what": "End-of-day is the batch cycle where CBS closes the business date, runs interest accruals, charges, standing instructions and GL roll-ups, then opens the next date.",
+  "flow": "Cut-off and day-end freeze|Accruals, charges, SIs run|GL generated and balanced|Reports and extracts produced|Next business date opened",
+  "how": "EOD runs ordered jobs: cut-off, deposit and loan interest accrual, capitalisation on due dates, charge levy, SI and sweep execution, loan dues and NPA marking, GL balancing, statement and regulatory extracts. Because UPI and IMPS run 24x7, banks use stand-in or memo posting during EOD and post to CBS afterwards. Beginning-of-day then sets the new date.",
+  "pm": "PM owns what real-time flows do during the EOD window. Failure mode: EOD overruns delaying branch opening, or stand-in balances diverging and causing false declines or overdrawn accounts.",
+  "example": "RBI requires system-based NPA and SMA classification as part of the daily day-end process, so a missed EMI is flagged overnight."
+ },
+ {
+  "name": "TAT and failed transaction compensation",
+  "area": "Risk & compliance",
+  "what": "RBI's 2019 harmonised TAT circular sets deadlines to reverse or credit failed digital transactions and requires automatic compensation to the customer for each day of delay beyond them.",
+  "flow": "Transaction fails after debit|Reconciliation detects mismatch|Auto-reversal within RBI-set TAT|Daily penalty accrues beyond TAT|Compensation credited without claim",
+  "how": "It covers ATMs, cards, IMPS, UPI, AePS, NACH and PPIs, defining a TAT per failure scenario, mostly T+1 to T+5, and a per-day compensation. Banks reconcile NPCI and network settlement files against CBS postings to find debits without credits, then reverse through credit adjustments or chargebacks. Compensation must be paid without the customer filing a claim.",
+  "pm": "Owns reconciliation latency and auto-reversal rate, since each day past TAT is a direct cost. Proactive status messaging cuts complaint volume.",
+  "example": "If an ATM debits your account without dispensing cash, the bank must reverse it within T+5 days or pay compensation for each day of delay."
+ },
+ {
+  "name": "Interchange and MDR",
+  "area": "Payments",
+  "what": "MDR is the fee a merchant pays its acquirer per transaction; interchange is the share passed to the issuer, with network fees and acquirer margin making up the rest.",
+  "flow": "Merchant accepts card payment|Acquirer charges MDR|Interchange flows to issuer|Network takes scheme fees|Acquirer keeps residual margin",
+  "how": "Networks set interchange by card type, MCC and channel. RuPay debit cards and BHIM-UPI carry zero MDR under government rules, offset partly by a government incentive scheme. Interchange nets out in network clearing, so the merchant receives the amount minus MDR. Credit, commercial and international cards carry higher interchange.",
+  "pm": "Owns pricing (blended versus interchange-plus) and margin; trade-off between interchange-funded rewards and merchant pushback. Zero-MDR UPI caps monetisation.",
+  "example": "A merchant pays higher MDR on a premium credit card than on a debit card, and none on UPI from a bank account."
+ },
+ {
+  "name": "DPD buckets, SMA and NPA",
+  "area": "Lending",
+  "what": "Days past due measure how late an account is; RBI classifies overdue loans as SMA-0, SMA-1 and SMA-2 before they become NPAs at more than 90 days.",
+  "flow": "EMI unpaid on due date|SMA-0 from 1 to 30|SMA-1 from 31 to 60|SMA-2 from 61 to 90|NPA after 90 DPD",
+  "how": "The LMS or core system computes DPD in the day-end process and tags SMA/NPA status at borrower level, per RBI's 2021 clarification. An NPA can be upgraded only after all arrears of interest and principal are cleared, not by partial payment. Status flows to CRILC for large exposures, to bureaus and to provisioning.",
+  "pm": "Owns correct DPD logic, because it drives bureau reports, NPA ratios and provisions. Failure modes are payment posting delays wrongly tipping accounts into NPA and inconsistency across linked accounts.",
+  "example": "An EMI due 5 March and still unpaid becomes SMA-1 from day 31, SMA-2 from day 61 and an NPA after day 90."
+ },
+ {
+  "name": "Dormant and inoperative accounts",
+  "area": "Liabilities",
+  "what": "A savings or current account with no customer-induced transaction for two years becomes inoperative; deposits unclaimed for ten years move to RBI's Depositor Education and Awareness (DEA) Fund.",
+  "flow": "Last customer activity tracked|Alerts before inoperative marking|Flagged inoperative at two years|Reactivation via KYC, free|Ten years: transfer to DEA Fund",
+  "how": "CBS tracks the last customer-induced transaction; interest credits and bank charges do not count. RBI's 2024 instructions require advance alerts, no charges for inoperative status or reactivation, and reactivation at any branch or via video KYC. Savings interest keeps accruing. DEA transfers stay claimable through the bank, and RBI's UDGAM portal searches unclaimed deposits.",
+  "pm": "PM owns outbound nudges and the reactivation journey. Trade-off: fraud risk from mule takeover of dormant accounts versus friction for genuine customers reactivating.",
+  "example": "RBI's UDGAM portal lets people search unclaimed deposits across banks; several banks let customers reactivate inoperative accounts via V-CIP."
+ },
+ {
+  "name": "RBI Integrated Ombudsman",
+  "area": "Risk & compliance",
+  "what": "The RBI Integrated Ombudsman Scheme, 2021 gives one free complaint channel against banks, NBFCs, payment system participants and credit bureaus when the entity's own grievance redressal fails.",
+  "flow": "Customer complains to entity|Entity resolves or rejects|No resolution in 30 days|Complaint filed on RBI CMS|Ombudsman mediates or awards",
+  "how": "Entities run tiered grievance redressal with a Principal Nodal Officer, and larger banks and NBFCs have an Internal Ombudsman review complaints before rejection. RBI's Complaint Management System routes complaints to a centralised receipt centre, and the ombudsman can award compensation within scheme limits. Entities track complaint TAT and root causes for board and RBI reporting.",
+  "pm": "Owns complaints per million transactions and ombudsman escalation rate. Fixing root causes in product flows beats reactive handling, and RBI watches complaint trends in supervision.",
+  "example": "A customer whose failed UPI refund is not resolved by the bank within 30 days can complain on RBI's CMS portal."
+ },
+ {
+  "name": "Card-on-file tokenisation",
+  "area": "Payments",
+  "what": "RBI rules bar merchants and payment aggregators from storing card numbers; saved cards are replaced by tokens bound to the card, merchant and token requestor.",
+  "flow": "User consents to save card|Token requestor calls token service|Network issues merchant-bound token|Token stored, PAN deleted|Payments use token plus cryptogram",
+  "how": "Since October 2022, card-on-file tokenisation needs explicit customer consent with AFA. Token requestors (PAs, merchants) call network token services such as Visa VTS, Mastercard MDES or RuPay's, which provision a token. At payment the token and a dynamic cryptogram go in the auth, and the network detokenises before the issuer. Merchants may keep last four digits and issuer name for display.",
+  "pm": "Owns token provisioning rate and approval uplift from tokens; failure mode is checkout friction after PAN deletion. Token lifecycle updates on card reissue reduce involuntary churn.",
+  "example": "In 2022 Amazon India asked users to re-consent with an OTP for each saved card so it could be tokenised."
+ },
+ {
+  "name": "Expected credit loss (Ind AS 109)",
+  "area": "Lending",
+  "what": "Forward-looking provisioning where lenders provide for expected losses from day one, staging loans by credit deterioration instead of waiting for default.",
+  "flow": "Loans assigned to stages|PD, LGD, EAD estimated|Macro scenarios weighted|ECL computed per stage|Provision booked in P&L",
+  "how": "Stage 1 carries 12-month ECL; stage 2, after a significant increase in credit risk (30 DPD is a rebuttable presumption), carries lifetime ECL; stage 3 is credit-impaired, usually 90 DPD. ECL = PD x LGD x EAD with forward-looking adjustments. Ind AS NBFCs apply it now; RBI has proposed moving banks from incurred-loss to ECL.",
+  "pm": "Owns how product design affects provisions: tenor, early-warning signals and stage 2 migration. Failure mode is a growth push that looks profitable until stage migration inflates provisions.",
+  "example": "Bajaj Finance discloses Stage 1, 2 and 3 assets and ECL coverage in its quarterly results under Ind AS."
+ },
+ {
+  "name": "Minimum balance and service charges",
+  "area": "Liabilities",
+  "what": "Banks may require a minimum average balance on savings accounts and levy board-approved charges for shortfalls and services, within RBI's fair-practice rules.",
+  "flow": "Daily balances averaged monthly|AMB compared to requirement|Customer notified of shortfall|Grace period, then charge levied|Charge never makes balance negative",
+  "how": "CBS computes average monthly or quarterly balance from EOD balances. RBI requires banks to notify the shortfall and allow a month to restore before charging; charges must be proportionate to the shortfall and cannot push the balance negative. Fees are configured in CBS charge tables per scheme code and post to fee income GL with GST.",
+  "pm": "PM sets AMB tiers and fee schedules. Trade-off: fee income versus churn and NPS; failure mode is fees pushing customers to keep low-balance secondary accounts.",
+  "example": "SBI abolished average minimum balance charges on all savings accounts in 2020."
+ },
+ {
+  "name": "DPDP Act consent for fintechs",
+  "area": "Risk & compliance",
+  "what": "India's Digital Personal Data Protection Act, 2023 makes consent, free, specific, informed and unambiguous, the main lawful basis for processing personal data, with notice, purpose limitation and easy withdrawal.",
+  "flow": "Notice states data and purpose|User gives affirmative, granular consent|Consent logged with purpose, timestamp|Processing limited to stated purpose|Withdrawal stops processing, triggers erasure",
+  "how": "The fintech is the data fiduciary; vendors processing for it are data processors bound by contract. Consent artefacts record purpose, data items, notice version and timestamp in a consent store checked before each use. The DPDP Rules, notified in 2025, phase obligations in; certain legal uses rely on legitimate uses, and sectoral retention rules such as KYC record-keeping still apply.",
+  "pm": "Owns consent UX and purpose design; bundling marketing with service consent is risky. Failure mode: reusing data for new models without fresh consent.",
+  "example": "RBI's digital lending rules already bar lending apps from accessing contacts, call logs and media; DPDP adds purpose-specific consent for any other data used."
+ },
+ {
+  "name": "3-D Secure and AFA",
+  "area": "Payments",
+  "what": "RBI requires an additional factor of authentication for domestic card-not-present payments; 3-D Secure is the protocol through which the issuer authenticates the cardholder during checkout.",
+  "flow": "Customer enters card|3DS server sends AReq|Directory server routes to ACS|Issuer ACS challenges, often OTP|Auth carries authentication value",
+  "how": "EMV 3DS 2.x uses AReq/ARes, CReq/CRes and RReq between the merchant's 3DS server, the network directory server and the issuer ACS. The ACS returns an authentication value (CAVV) that goes into the ISO 8583 auth, shifting fraud liability to the issuer. RBI allows exemptions such as small-value contactless, and newer RBI directions permit alternatives to SMS OTP.",
+  "pm": "Owns authentication success and OTP drop-off, often the biggest checkout leak. Design: native in-app challenge, risk data for frictionless flow, fallback when OTP is delayed.",
+  "example": "Indian online card payments open the issuer's ACS page for an OTP; many foreign merchants complete frictionless 3DS without a challenge."
+ },
+ {
+  "name": "Bucket-wise collections strategy",
+  "area": "Lending",
+  "what": "Collections treatment that escalates by DPD bucket and risk segment, from digital nudges for early delinquency to field visits and legal action for late buckets.",
+  "flow": "Pre-due reminders sent|Bucket 1 digital and calls|Later buckets: tele and field|NPA legal or settlement|Recovery posted to LMS",
+  "how": "A collections system pulls daily DPD from the LMS, scores roll-forward risk and routes accounts to channels: SMS, WhatsApp, IVR, payment links, tele-callers, field agents, agencies. Payment links post back to the LMS. RBI rules bind agents: contact only between 8 am and 7 pm, no harassment, agency details disclosed.",
+  "pm": "Owns roll rates and cure rates per bucket versus cost to collect. Failure modes are over-contacting good customers who would self-cure and agency conduct causing complaints and regulatory action.",
+  "example": "Lenders use platforms like Credgenics or Spocto for digital nudges and payment links before tele-calling and field."
+ },
+ {
+  "name": "BSBDA zero-balance accounts",
+  "area": "Liabilities",
+  "what": "Basic Savings Bank Deposit Account: an RBI-mandated no-frills savings account with no minimum balance and a set of free services. PMJDY accounts are BSBDAs.",
+  "flow": "Customer opens with KYC|No minimum balance enforced|Free ATM card issued|At least four free withdrawals|Upgrade to regular savings later",
+  "how": "RBI requires a BSBDA with no minimum balance, free deposits, a free ATM or debit card and at least four free withdrawals a month including ATM. A BSBDA holder cannot hold another savings account at the same bank. Small accounts on simplified KYC carry RBI-set balance and credit caps. CBS enforces rules through dedicated scheme codes.",
+  "pm": "PM balances the inclusion mandate with thin unit economics. Key metric is activation via DBT and UPI; failure modes are dormancy and mule use.",
+  "example": "PMJDY has opened over 50 crore BSBDA accounts since 2014, with RuPay cards and DBT linkage."
+ },
+ {
+  "name": "Consent managers and AA layer",
+  "area": "Risk & compliance",
+  "what": "Consent managers are registered intermediaries through which users give, review and revoke consent; India's account aggregators are RBI-licensed NBFC-AAs acting as data-blind consent managers for financial data.",
+  "flow": "FIU raises consent request via AA|User approves consent artefact|FIP sends encrypted data via AA|FIU decrypts with its key|User revokes anytime, AA logs",
+  "how": "The consent artefact, per ReBIT specs, is a digitally signed JSON defining purpose, FI types, date range, fetch frequency, data life and expiry. The AA never sees data: the FIP encrypts it with keys negotiated with the FIU, and the AA only relays. Sahamati runs the ecosystem's central registry. DPDP consent managers register with the Data Protection Board.",
+  "pm": "Owns consent approval rate: narrow FI types and short data life raise approvals. Failure mode: FIP downtime or poor data quality breaking fetches.",
+  "example": "A lender requests six months of bank statements through Finvu or OneMoney; the user approves in the AA app and can revoke later."
+ },
+ {
+  "name": "Clearing and settlement",
+  "area": "Payments",
+  "what": "Clearing exchanges transaction details between banks and computes who owes whom; settlement moves the funds, usually as net positions across banks' RBI accounts.",
+  "flow": "Transactions captured during day|Network clears, computes net positions|Settlement reports to banks|Net funds move at RBI|Acquirer pays merchant T+1",
+  "how": "Card networks and NPCI run clearing cycles producing per-bank settlement reports, net of interchange and fees. Net amounts settle in banks' current accounts at RBI; UPI settles in several cycles a day. Acquirers or PAs then pay merchants on their settlement cycle, commonly T+1, with RBI's PA rules governing escrow timelines.",
+  "pm": "Owns settlement timeliness and reconciliation breaks; trade-off is faster merchant payouts (instant settlement as a product) versus funding the float.",
+  "example": "Razorpay settles merchant card and UPI collections T+1 by default and sells instant settlement as a paid add-on."
+ },
+ {
+  "name": "Credit limit management",
+  "area": "Lending",
+  "what": "Ongoing raising or lowering of a revolving line's limit based on usage, repayment behaviour and refreshed risk, for cards, credit lines and BNPL.",
+  "flow": "Behaviour and bureau refreshed|Behaviour score recalculated|Policy proposes limit change|Customer consents to increase|Limit updated in CMS",
+  "how": "Behaviour scorecards using utilisation, payment ratio, DPD and bureau changes run monthly; strategies in the decision engine propose increases for low-risk heavy users and decreases for rising risk. For credit cards, RBI requires explicit customer consent before increasing a limit; decreases need notice.",
+  "pm": "Owns spend and revolve lift from increases versus higher exposure at default. Failure mode is cutting limits on good customers, or increasing limits just before a bust-out.",
+  "example": "Card issuers offer in-app limit enhancement to eligible cardholders, applied only after the customer accepts."
+ },
+ {
+  "name": "Digital account opening funnel",
+  "area": "Liabilities",
+  "what": "App-based savings account onboarding from lead capture through KYC, risk checks, account creation and first funding, managed and measured as a conversion funnel.",
+  "flow": "Mobile OTP and PAN entry|Aadhaar e-KYC or V-CIP|Dedupe, AML and risk checks|CIF and account created|First funding via UPI",
+  "how": "An onboarding orchestrator calls PAN verification, UIDAI e-KYC through a KUA, CKYCR search and download, AML screening and internal dedupe, then creates CIF and account via CBS APIs. OTP e-KYC accounts carry RBI-set caps until full KYC via V-CIP or biometric. Device binding and a UPI add-money step activate the account.",
+  "pm": "PM owns drop-off by step, time to fund and 30-day activation. Core trade-off is friction versus fraud: digitally opened mule accounts are a major risk.",
+  "example": "Kotak 811 grew through digital zero-balance opening; RBI halted Kotak's digital onboarding in 2024 over IT deficiencies, lifting it in 2025."
+ },
+ {
+  "name": "Webhooks: delivery, retries, signatures",
+  "area": "Payments",
+  "what": "Server-to-server HTTP callbacks a payment provider sends to a merchant's endpoint when an event occurs, such as payment captured, refund processed or mandate revoked.",
+  "flow": "Payment event occurs at provider|Provider POSTs signed JSON payload|Merchant verifies HMAC signature|Merchant returns 2xx quickly|Provider retries failures with backoff",
+  "how": "The payload carries event type, entity ID and timestamp, signed with HMAC-SHA256 using a shared secret in a header such as X-Razorpay-Signature. Delivery is at-least-once, so merchants dedupe on event ID and process idempotently via a queue. Providers retry with exponential backoff for hours and may disable failing endpoints; merchants reconcile through status APIs.",
+  "pm": "Owns webhook delivery success and event-to-fulfilment latency. Design decision: never rely only on the client redirect; combine webhooks with status polling as fallback.",
+  "example": "Razorpay sends payment.captured webhooks signed in X-Razorpay-Signature; Stripe signs with a timestamped Stripe-Signature header to block replays."
+ },
+ {
+  "name": "Chargebacks and representment",
+  "area": "Payments",
+  "what": "A chargeback is an issuer-initiated reversal of a card transaction after a cardholder dispute; representment is the acquirer's evidence-backed challenge to it on the merchant's behalf.",
+  "flow": "Cardholder disputes with issuer|Issuer raises chargeback via network|Acquirer debits merchant, notifies|Merchant submits evidence|Pre-arbitration or arbitration decides",
+  "how": "Networks define reason codes (fraud, not received, not as described) and strict timelines for each stage. Disputes run through network systems such as Visa Resolve Online and Mastercom, with funds moving through clearing. Representment needs proof like delivery records, 3DS data or usage logs; 3DS-authenticated fraud claims usually leave liability with the issuer.",
+  "pm": "Owns chargeback ratio, which network monitoring programmes penalise, and win rate. Key decision: auto-represent with evidence versus accept low-value disputes.",
+  "example": "An airline facing service-not-provided chargebacks after cancellations represents them with proof that refunds were already issued."
+ },
+ {
+  "name": "Gold loans and LTV",
+  "area": "Lending",
+  "what": "Secured loans against pledged gold jewellery, priced and sized on the gold's assessed value, with disbursal often same day.",
+  "flow": "Gold appraised and weighed|Value at benchmark gold price|Loan sized within LTV cap|Gold sealed in vault|Auction if unpaid at maturity",
+  "how": "Value is based on purity, net weight and a benchmark gold price, with LTV capped by RBI, tiered by ticket size. The LMS tracks LTV daily against gold prices and triggers margin calls; bullet repayment loans must keep LTV within limits through tenor. Auctions on default follow notice and transparency rules.",
+  "pm": "Owns turnaround time and LTV headroom versus price-crash risk. Failure modes are appraisal fraud (spurious gold), vault security and LTV breaches when gold prices fall.",
+  "example": "Muthoot Finance and Manappuram give same-day gold loans in branch; Rupeek offers doorstep gold loans with partner banks."
+ },
+ {
+  "name": "Video KYC (V-CIP)",
+  "area": "Liabilities",
+  "what": "Video-based Customer Identification Process: a trained bank official completes full KYC over a live, consented video call, treated as equivalent to face-to-face verification.",
+  "flow": "Customer does Aadhaar e-KYC or DigiLocker|Joins live video with official|Liveness, geotag, PAN shown|Face matched to Aadhaar photo|Concurrent audit, account activated",
+  "how": "RBI's KYC Master Direction requires the customer to be in India (geo-tagged), liveness checks and random questions, display of original PAN, face match against the Aadhaar or OVD photo, RE-controlled infrastructure with encryption, and timestamped recordings retained. Accounts opened via V-CIP become operational only after concurrent audit.",
+  "pm": "PM owns slot availability, wait time, call completion and rejection rates. Trade-off: agent capacity cost versus drop-off; failure mode is deepfake or coached-customer fraud.",
+  "example": "Banks such as ICICI and Kotak use V-CIP to upgrade OTP-based accounts to full KYC, often on vendor stacks from IDfy or Signzy."
+ },
+ {
+  "name": "Event-driven ledger architecture",
+  "area": "Payments",
+  "what": "A ledger design in which every money movement is an immutable event posted as balanced double-entry journal lines, with balances and views derived from the event log.",
+  "flow": "Payment command validated|Event appended to log|Balanced postings written atomically|Balances projected from postings|Consumers update statements, reconciliation",
+  "how": "Commands (debit, credit, hold) are validated against current balance, then appended to an append-only store such as an event table or Kafka; postings must net to zero across accounts. Projections build ledger and available balances, idempotency keys block double posting, and corrections are reversing entries, never updates. TigerBeetle and Modern Treasury offer such ledgers.",
+  "pm": "Owns correctness and auditability versus latency: strong consistency for debits, eventual for analytics. Failure mode: projection lag showing stale available balances.",
+  "example": "Global: Modern Treasury and TigerBeetle provide append-only double-entry ledgers; Stripe records every fund flow internally as balanced ledger entries."
+ },
+ {
+  "name": "Payment aggregator vs gateway",
+  "area": "Payments",
+  "what": "A payment aggregator onboards merchants and handles their funds before settlement, so it needs RBI authorisation; a payment gateway only provides the technology to route transactions, without touching funds.",
+  "flow": "Customer pays merchant|Gateway routes to acquirer or rail|Funds land in PA escrow|PA deducts fees|Settles to merchant account",
+  "how": "Under RBI's PA rules, aggregators need authorisation, minimum net worth, merchant KYC and due diligence, and an escrow account with a scheduled commercial bank, settling merchants within RBI-set timelines. The gateway is the API layer: checkout, tokenisation, routing. RBI has also brought cross-border aggregators under its framework.",
+  "pm": "Owns merchant onboarding TAT versus KYC risk, and escrow settlement timing. Failure mode: onboarding a fraudulent merchant, exposing the PA to chargebacks and regulatory action.",
+  "example": "Razorpay and Cashfree operate as RBI-authorised PAs, holding merchant collections in escrow before settling them."
+ },
+ {
+  "name": "Loan against property (LAP)",
+  "area": "Lending",
+  "what": "A secured term loan against residential or commercial property, used for business or personal needs, with long tenors and lower rates than unsecured credit.",
+  "flow": "Applicant offers property|Legal title and valuation done|Underwriting on income and LTV|Mortgage created and registered|Disbursal and EMI servicing",
+  "how": "Lenders run legal due diligence (title chain, encumbrance), technical valuation and income underwriting, sizing the loan at a conservative LTV. The mortgage is registered and the charge recorded with CERSAI. On default, secured lenders can enforce via SARFAESI without court intervention for eligible accounts.",
+  "pm": "Owns turnaround time, which legal and valuation steps dominate, versus collateral quality. Failure modes are title fraud, inflated valuations and end-use diversion.",
+  "example": "Banks such as HDFC Bank offer LAP against self-occupied residential property after title search and CERSAI registration of the mortgage."
+ },
+ {
+  "name": "Aadhaar e-KYC: OTP vs biometric",
+  "area": "Liabilities",
+  "what": "UIDAI returns a signed record of demographic data and photo to a bank after the resident authenticates with an OTP to their Aadhaar-linked mobile or a fingerprint or iris scan.",
+  "flow": "Customer gives Aadhaar and consent|Bank as KUA calls UIDAI|OTP or biometric authentication|UIDAI returns signed XML|Bank creates KYC record",
+  "how": "Banks act as AUA/KUA, reaching UIDAI's CIDR through an ASA, with certified registered devices for biometrics. OTP e-KYC is treated as non-face-to-face and carries limited-KYC caps; biometric e-KYC gives full KYC. The response is digitally signed XML; banks store an Aadhaar reference key in an Aadhaar Data Vault instead of raw numbers.",
+  "pm": "PM picks the modality per channel: OTP for app scale, biometric for assisted channels. Failure mode: OTP failures from unlinked or stale mobiles; trade-off is limited-KYC caps.",
+  "example": "Business correspondents open PMJDY accounts with fingerprint e-KYC; digital-first savings accounts use Aadhaar OTP, then upgrade via V-CIP."
+ },
+ {
+  "name": "Core banking strangler modernisation",
+  "area": "Payments",
+  "what": "Incrementally replacing a legacy core banking system by routing selected products or functions to new services behind a facade until the old core can be retired.",
+  "flow": "API facade fronts legacy core|Carve out one domain|Route new traffic to new service|Sync data during transition|Decommission legacy module",
+  "how": "An integration layer, an API gateway or ESB, intercepts calls while change data capture streams legacy core data, say from Finacle or Flexcube, to new services. Products migrate in slices, often new deposit products or payments first, with dual-run reconciliation before cutover. Cloud-native cores such as Thought Machine Vault, Mambu or Temenos run the new books.",
+  "pm": "Owns migration sequencing and dual-run risk; metric is share of volume on the new core with zero reconciliation breaks. Failure mode: indefinite dual maintenance.",
+  "example": "Chase UK runs on Thought Machine's Vault, the cloud-native core JPMorgan chose to modernise its retail banking."
+ },
+ {
+  "name": "Marketplace split settlement",
+  "area": "Payments",
+  "what": "Splitting one customer payment between a marketplace and its sellers or partners, settling each party's share directly from the payment aggregator's escrow.",
+  "flow": "Customer pays marketplace order|Funds land in PA escrow|Split rules allocate shares|Hold until delivery or return|Each party settled separately",
+  "how": "Marketplaces use the PA's split or linked-account APIs to define shares, commissions and holds, while the PA's escrow ledger tracks each seller's balance. Settling sellers from escrow keeps the marketplace from holding their money in its own account, which would make it an aggregator itself. Refunds and chargebacks are clawed back from pending balances.",
+  "pm": "Owns split accuracy, hold-release logic tied to delivery, and negative balances after refunds. Trade-off: faster seller payouts versus clawback risk.",
+  "example": "Razorpay Route lets an edtech platform pay instructors their share of course fees directly while keeping its commission."
+ },
+ {
+  "name": "Secured credit cards (FD-backed)",
+  "area": "Lending",
+  "what": "Credit cards issued against a lien-marked fixed deposit, so new-to-credit or low-score customers can get a card and build bureau history.",
+  "flow": "Customer books fixed deposit|Bank marks lien on FD|Card limit set below FD|Spends billed like normal card|Default recovered from FD",
+  "how": "The issuer books an FD in core banking, marks a lien, and issues a card with a limit set as a percentage of the FD in the card management system. Bureau checks are minimal since the exposure is cash-collateralised. Repayments are reported to CICs like any card, building a credit file.",
+  "pm": "Owns NTC acquisition and graduation to unsecured cards. Failure modes are customers misunderstanding that missed payments still damage scores, and lien release errors when the card closes.",
+  "example": "IDFC FIRST Bank's WOW credit card is issued against a fixed deposit for customers without credit history."
+ },
+ {
+  "name": "Central KYC registry (CKYCR)",
+  "area": "Liabilities",
+  "what": "CERSAI-run central repository of KYC records. Regulated entities upload KYC once and others fetch it using a 14-digit KYC identifier, avoiding repeat document collection.",
+  "flow": "RE completes customer KYC|Uploads record to CKYCR|CKYCR issues KYC identifier|Another RE searches and downloads|Updates notified to linked REs",
+  "how": "REs upload KYC data and document scans in CERSAI's template within RBI-set timelines; CKYCR dedupes and issues a KYC Identifier Number. Another RE searches by PAN or other ID and downloads the record with the customer's consent. When an RE updates a record, CKYCR alerts other REs linked to that customer.",
+  "pm": "PM owns CKYC hit rate and when a download can replace fresh verification. Failure mode: stale or mismatched CKYC data, such as an old address, failing downstream checks.",
+  "example": "A KYC record uploaded by an insurer or mutual fund can prefill a customer's savings account opening at a bank via CKYCR download."
+ },
+ {
+  "name": "Open banking APIs",
+  "area": "Payments",
+  "what": "Standardised, consented APIs that let licensed third parties read bank account data or initiate payments on a customer's behalf.",
+  "flow": "Customer consents at third party|Redirect to bank to authenticate|Bank issues scoped access token|TPP calls account or payment APIs|Customer manages or revokes consent",
+  "how": "In the UK and EU under PSD2, AISPs and PISPs use OAuth 2.0 with FAPI security profiles, eIDAS certificates and strong customer authentication at the bank. India took another route: data sharing via account aggregators and payment initiation via UPI and third-party apps, not bank APIs. The US is shaping it through the CFPB's Section 1033 rulemaking.",
+  "pm": "Owns API conversion (redirect drop-off) and bank uptime. Pay-by-bank undercuts cards on cost but needs refund and dispute flows built separately.",
+  "example": "UK pay-by-bank, accepted for HMRC tax payments, runs on standardised open banking payment initiation APIs; India's equivalent is AA plus UPI."
+ },
+ {
+  "name": "Payouts and virtual accounts",
+  "area": "Payments",
+  "what": "Payouts are API-driven outbound transfers from a business to many recipients; virtual accounts are unique account numbers mapped to one master account to identify who paid in.",
+  "flow": "Business funds current account|Payout API call with beneficiary|Bank sends via IMPS, NEFT, UPI|Status webhook returned|Inbound credits auto-tagged",
+  "how": "Banks or fintechs such as RazorpayX and Cashfree Payouts expose APIs over the bank's core banking, choosing rails by amount and urgency, with idempotency and status checks. Virtual accounts use a bank prefix plus customer ID, so NEFT, RTGS or IMPS credits land in one pooled account with remitter details for automatic matching. Penny-drop validates beneficiaries first.",
+  "pm": "Owns payout success rate, pending states and reconciliation; key decisions are rail fallback and beneficiary validation. Virtual accounts cut manual matching in B2B collections.",
+  "example": "An NBFC disburses loans through RazorpayX payouts and gives each borrower a virtual account for NEFT EMI repayments."
+ },
+ {
+  "name": "Invoice financing and TReDS",
+  "area": "Lending",
+  "what": "Financing MSMEs against receivables; TReDS is an RBI-authorised exchange where buyer-accepted invoices are auctioned to financiers without recourse to the MSME.",
+  "flow": "MSME uploads invoice|Buyer accepts on platform|Financiers bid discount rates|MSME accepts best bid|Buyer pays financier on due date",
+  "how": "TReDS platforms run onboarding, invoice acceptance and auction; the accepted factoring unit becomes the buyer's obligation. Settlement runs through NACH: the financier pays the MSME after acceptance, and on due date the buyer's account is debited to pay the financier. Large companies are mandated to onboard, and pricing tracks the buyer's credit quality.",
+  "pm": "Owns buyer onboarding and invoice acceptance speed, the main bottleneck. Failure mode is buyers delaying acceptance, leaving MSMEs unfunded despite platform liquidity.",
+  "example": "An MSME supplier to a large manufacturer discounts accepted invoices on RXIL or M1xchange and is paid within days."
+ },
+ {
+  "name": "Periodic re-KYC and risk categorisation",
+  "area": "Liabilities",
+  "what": "Banks classify customers as low, medium or high risk and refresh KYC periodically: at least every two years for high, eight for medium and ten for low risk.",
+  "flow": "Risk score set at onboarding|Review due date assigned|Reminders sent before due|Self-declaration or fresh KYC|Partial freeze if non-compliant",
+  "how": "Risk categorisation uses customer type, geography, product, occupation, PEP status and transaction behaviour, recomputed by AML systems. If nothing changed, a self-declaration via app, net banking, email, ATM or branch suffices; an address change needs fresh proof. After due notice, RBI allows partial freezing of accounts with pending re-KYC.",
+  "pm": "PM drives digital re-KYC completion to avoid freezes. Failure mode: mass freezes of PMJDY and DBT accounts, which RBI has flagged as a customer service problem.",
+  "example": "The 2025 government financial inclusion campaign ran panchayat-level camps for re-KYC of PMJDY accounts."
+ },
+ {
+  "name": "e-Rupee retail CBDC",
+  "area": "Payments",
+  "what": "RBI's retail digital rupee (e-Rupee-R), a direct liability of RBI held as tokens in wallets provided by banks, piloted since December 2022.",
+  "flow": "User loads wallet from account|Bank draws tokens from RBI|Pay person or merchant QR|Tokens move wallet to wallet|Redeem back to bank deposit",
+  "how": "Two-tier model: RBI issues and maintains the core ledger while banks, and later some non-banks, distribute through wallets. It is token-based with cash-like denominations; tokens move between wallets, not accounts, and earn no interest. Wallets interoperate with UPI QR for merchant acceptance, and RBI is piloting offline transfers and programmability.",
+  "pm": "Owns adoption beyond incentivised pilots: the e-Rupee must beat UPI on something, such as offline use or programmability. Wallet caps limit deposit disintermediation.",
+  "example": "SBI's and HDFC Bank's e-Rupee apps hold CBDC tokens and pay merchants by scanning any UPI QR."
+ },
+ {
+  "name": "Payment orchestration and smart routing",
+  "area": "Payments",
+  "what": "A layer connecting one merchant to many gateways, acquirers and rails, choosing per transaction where to send it based on success rate, cost and health.",
+  "flow": "Checkout calls orchestrator|Rules and models score routes|Send to best gateway|Soft decline retries elsewhere|Unified status and reconciliation",
+  "how": "The orchestrator normalises gateway APIs and webhooks, holds portable tokens, and tracks live success rates by gateway, issuer, BIN and method. Routing weighs success, MDR and downtime; cascading retries happen only on soft declines to avoid double charges. A single SDK keeps the checkout UI constant while backends change.",
+  "pm": "Owns overall success rate and cost per transaction; trade-off is routing for cost versus approval. Failure modes: retries causing duplicate debits, and tokens that are not portable across gateways.",
+  "example": "Juspay routes payments for large Indian merchants such as Swiggy across multiple aggregators by live success rate."
+ },
+ {
+  "name": "Supply chain finance (anchor-led)",
+  "area": "Lending",
+  "what": "Working capital for an anchor corporate's suppliers (vendor finance) or dealers (dealer finance), underwritten largely on the anchor relationship and transaction data.",
+  "flow": "Bank signs programme with anchor|Anchor shares vendor or dealer data|Limits set per counterparty|Invoices financed as they arise|Repayment via anchor or dealer",
+  "how": "The bank sets a programme limit and counterparty limits, ingesting invoice and purchase order data via ERP integration or SCF platforms. In vendor finance the anchor pays the bank at maturity; in dealer finance the dealer repays, often backed by anchor buyback or stop-supply. Transaction-level data and anchor rating drive pricing.",
+  "pm": "Owns ERP integration, programme utilisation and counterparty onboarding. Failure modes are concentration risk on one anchor and fictitious or duplicate invoices.",
+  "example": "Vayana Network runs bank-funded vendor and dealer finance programmes for Indian corporate anchors."
+ },
+ {
+  "name": "Standing instructions",
+  "area": "Liabilities",
+  "what": "A customer mandate letting the bank make recurring transfers or payments automatically on set dates, such as RD instalments, loan EMIs or transfers to another account.",
+  "flow": "Customer sets SI in app|CBS stores schedule and limits|Batch executes the debit|Retry if funds insufficient|Success or failure alert sent",
+  "how": "Intra-bank SIs live in CBS with amount, frequency, beneficiary and expiry, executed in the EOD or BOD batch as internal postings, or via NEFT to other banks. Interbank pulls use NPCI's NACH or e-NACH mandates. Card recurring payments follow RBI's e-mandate rules: AFA at registration, pre-debit notice, AFA above a threshold. UPI AutoPay covers UPI recurring.",
+  "pm": "PM owns execution success rate and retry policy. Trade-off: retrying through the day lifts success but risks multiple bounce charges; insufficient balance is the dominant failure.",
+  "example": "An HDFC Bank customer pays an HDFC home-loan EMI by internal SI, but needs e-NACH for a loan at another lender."
+ },
+ {
+  "name": "UPI international linkages (NIPL)",
+  "area": "Payments",
+  "what": "NPCI International Payments Ltd (NIPL), NPCI's overseas arm, takes UPI abroad through merchant acceptance, bilateral fast-payment linkages and helping other countries build UPI-like systems.",
+  "flow": "Indian user scans overseas QR|App shows INR with FX|NPCI routes via NIPL partner|Partner pays local merchant|Settlement through sponsor banks",
+  "how": "Three models: merchant acceptance through partners such as Lyra in France and NETS in Singapore, interlinking fast payment systems like UPI-PayNow for P2P remittances, and licensing the UPI stack to other central banks. The issuer debits the INR account including FX markup, with conversion and settlement via sponsor banks. Users enable UPI International in-app for a set period.",
+  "pm": "Owns FX markup transparency, merchant density abroad and activation of the UPI International toggle. Failure mode: thin acceptance turning it into a novelty.",
+  "example": "The UPI-PayNow link, live since February 2023, enables India-Singapore transfers; UPI QR also works at merchants in the UAE, Mauritius and France."
+ },
+ {
+  "name": "Idempotency keys",
+  "area": "Payments",
+  "what": "A unique client-generated key sent with a payment API request so that retries of the same operation are executed only once.",
+  "flow": "Client generates unique key|Sends create request with key|Server stores key and result|Client retries with same key|Server returns stored result",
+  "how": "The server persists key, request hash and response atomically, often under a unique constraint, before calling downstream rails. Concurrent duplicates get locked or a conflict error, and a reused key with a different payload is rejected. Keys expire after a window. In UPI the transaction ID plays the same role end to end.",
+  "pm": "Owns duplicate-payment rate and retry design for mobile timeouts; decisions are key scope and retention. Failure mode: clients generating a new key on retry, causing double debits.",
+  "example": "Stripe's Idempotency-Key header; RazorpayX payouts use an X-Payout-Idempotency header to prevent double disbursement."
+ },
+ {
+  "name": "OCEN and GST-based lending",
+  "area": "Lending",
+  "what": "OCEN is an open protocol by iSPIRT for embedding credit in any platform via standard APIs; GST-based lending underwrites MSMEs on GST filings and invoices.",
+  "flow": "Platform acts as LSP|Borrower consents to GST data|Lenders receive loan request|Offers returned via OCEN APIs|Disbursal and repayment tracked",
+  "how": "OCEN defines APIs between LSPs, lenders and derived-credit or collection partners: loan application, offers, acceptance, disbursal and repayment status. GST data comes from GSTN, increasingly as an FIP over Account Aggregator, giving turnover, filing regularity and buyer concentration. Lenders score on these and offer invoice or working capital loans.",
+  "pm": "Owns lender adoption and standardised integration versus bespoke partnerships. Failure mode is a protocol with few active lenders and weak repayment hooks, limiting real volumes.",
+  "example": "SIDBI's GST Sahay app was built on OCEN to give MSMEs invoice-based loans using GST data."
+ },
+ {
+  "name": "Virtual accounts for corporate collections",
+  "area": "Liabilities",
+  "what": "A bank issues unique virtual account numbers per payer or invoice, all mapping to one real corporate account, so incoming NEFT, RTGS, IMPS or UPI credits reconcile automatically.",
+  "flow": "Corporate creates virtual accounts|Payer remits to virtual number|Bank validates against master|Credit lands in real account|MIS or webhook to ERP",
+  "how": "Virtual numbers combine a corporate prefix with a payer-specific suffix. The bank's collections module intercepts inward credits by account number, validates the code with optional amount or payer checks, and posts to the parent current account. Real-time callbacks or reverse MIS files feed the corporate ERP; invalid numbers are returned to the remitter.",
+  "pm": "PM owns auto-reconciliation rate and validation rules. Design decision: accept-all versus validate-and-reject, trading failed payments against unreconciled credits.",
+  "example": "Razorpay Smart Collect and ICICI Bank's eCollect issue virtual accounts so businesses auto-match B2B payments to customers."
+ },
+ {
+  "name": "RBI regulatory sandbox",
+  "area": "Risk & compliance",
+  "what": "RBI's framework letting eligible firms test innovative financial products with real customers under tailored rules, within limits on users, value and duration.",
+  "flow": "RBI announces cohort or theme|Firms apply with test design|Selected entities test live|RBI monitors against success metrics|Exit: approve, extend or discontinue",
+  "how": "Run by RBI's FinTech Department, cohorts have themes such as retail payments, cross-border payments, MSME lending and fraud prevention; the revised framework also allows theme-neutral applications. Participants must meet eligibility criteria, obtain customer consent with safeguards, and report results. Sandbox status confers no licence, so products need regular authorisation afterwards.",
+  "pm": "Owns test design: tight success metrics, customer safeguards and a path to licence. Trade-off: sandbox limits on scale can make results unrepresentative.",
+  "example": "RBI's first sandbox cohort, launched in 2020, focused on retail payments, including offline and feature-phone payment solutions."
+ },
+ {
+  "name": "Three-way reconciliation",
+  "area": "Payments",
+  "what": "Matching each transaction across three records: the internal ledger or orders, the PA or processor settlement report, and the bank statement, to find and fix breaks.",
+  "flow": "Pull orders from internal ledger|Ingest PA settlement file|Ingest bank statement credits|Match on IDs and amounts|Flag and resolve exceptions",
+  "how": "Matching keys include order ID, PA payment ID, settlement ID and UTR; one bank credit often maps to thousands of transactions net of MDR, GST, refunds and chargebacks. Engines run rule-based and fuzzy matching daily, parking unmatched items in suspense with ageing. Settlement lags and cut-offs create expected timing breaks.",
+  "pm": "Owns auto-match rate, ageing of unreconciled items and revenue leakage; key design is one canonical ID passed end to end. Failure mode: refunds and netting breaking matches.",
+  "example": "A D2C brand matches Shopify orders, Razorpay settlement reports and HDFC Bank current account credits by settlement UTR each morning."
+ },
+ {
+  "name": "Unified Lending Interface (ULI)",
+  "area": "Lending",
+  "what": "An RBI Innovation Hub platform that gives lenders standard, consent-based APIs to fetch borrower data from many sources, such as land records and satellite data, through one integration.",
+  "flow": "Lender connects once to ULI|Borrower gives consent|ULI routes to data providers|Standard data returned to lender|Lender underwrites and disburses",
+  "how": "ULI exposes plug-and-play APIs to central and state data sources including land records, satellite crop data, PAN, Aadhaar eKYC, AA and dairy cooperative data. Data flows only with borrower consent, and lenders avoid building separate integrations with each provider, cutting rural and MSME credit turnaround.",
+  "pm": "Owns which ULI data sources to wire into credit policy and the consent UX. Failure modes are uneven state data quality and partial coverage weakening a policy that depends on it.",
+  "example": "RBI's ULI pilots let banks use digitised land records for Kisan Credit Card and dairy loans."
+ },
+ {
+  "name": "Cash management services",
+  "area": "Liabilities",
+  "what": "A bank suite for corporates covering collections, payables, liquidity and reporting, integrated with the client's ERP through host-to-host files or APIs.",
+  "flow": "Corporate ERP generates payment file|Host-to-host or API to bank|Bank validates, debits, routes rails|Collections captured and reconciled|Statements and MIS fed back",
+  "how": "CMS platforms take bulk payment files (CSV or ISO 20022 pain.001) over SFTP or APIs, apply maker-checker approvals, then route each line to NEFT, RTGS, IMPS, internal transfer or cheque printing. Collections combine virtual accounts, NACH, cash pickup and cheque deposits. MT940 or camt.053 statements and reverse MIS drive reconciliation.",
+  "pm": "PM owns straight-through processing rate, ERP connector coverage and payment status visibility. Failure mode: file rejections or duplicate payouts from reprocessed files.",
+  "example": "HDFC Bank's ENet and ICICI Bank's corporate internet banking handle bulk payables; J.P. Morgan Access offers the same globally."
+ },
+ {
+  "name": "CERSAI security interest registration",
+  "area": "Risk & compliance",
+  "what": "The Central Registry of Securitisation Asset Reconstruction and Security Interest of India records security interests that lenders create over assets, giving public notice and establishing priority.",
+  "flow": "Loan sanctioned against collateral|Lender registers charge on CERSAI|Registry records and timestamps|Other lenders search before lending|Satisfaction filed on closure",
+  "how": "Under the SARFAESI Act, banks, NBFCs and other secured creditors register charges over immovable property, movables, intangibles and receivables within a statutory window; enforcement and priority depend on registration. Searching CERSAI before sanction catches multiple financing of one asset. CERSAI also operates the Central KYC Records Registry.",
+  "pm": "Owns automating filing and search in the loan origination system so charge creation and satisfaction happen on time. Failure mode: missed satisfaction blocking a customer's refinancing.",
+  "example": "A bank giving a home loan registers its mortgage on CERSAI; a second lender searching that property sees the existing charge."
+ },
+ {
+  "name": "SoftPOS / tap-to-phone",
+  "area": "Payments",
+  "what": "Turning an NFC-enabled phone into a contactless card acceptance terminal through a certified app, with no dedicated POS hardware.",
+  "flow": "Merchant opens SoftPOS app|Customer taps card or phone|Phone reads EMV contactless data|Encrypted data to acquirer|Auth via network to issuer",
+  "how": "Apps are certified to PCI MPoC (successor to CPoC): secure card reading, device attestation and back-end monitoring, with PIN on glass where certified. The EMV contactless kernel runs on the phone, and encrypted data goes to the acquirer's back end for ISO 8583 authorisation. On iPhone, acquirers use Apple's Tap to Pay framework.",
+  "pm": "Owns merchant activation and device compatibility; trade-off is near-zero hardware cost versus PIN and fraud limits. Above the RBI-set contactless limit, PIN entry is required.",
+  "example": "Globally, Stripe and Square support Tap to Pay on iPhone; Indian acquirers offer Android SoftPOS to small merchants."
+ },
+ {
+  "name": "Cooling-off period and foreclosure",
+  "area": "Lending",
+  "what": "A cooling-off (look-up) period lets digital loan borrowers exit early without penalty; foreclosure is full prepayment, which is penalty-free for individuals on floating-rate non-business loans.",
+  "flow": "Loan disbursed|Cooling-off window runs|Borrower requests exit or prepay|Payable computed by rules|Loan closed and NOC issued",
+  "how": "For digital loans, the board-set cooling-off period, subject to an RBI minimum, lets the borrower repay principal plus proportionate APR with no penalty. After that, foreclosure charges follow the agreement and KFS, but RBI bars prepayment penalties on floating-rate loans to individuals for non-business purposes. The LMS computes the payoff and triggers closure, lien release and bureau update.",
+  "pm": "Owns a clear exit path in app and accurate payoff quotes. Failure modes are hidden foreclosure fees and slow closure updates to bureaus.",
+  "example": "A digital personal loan borrower exits within the cooling-off window by repaying principal and proportionate APR, with no penalty."
+ },
+ {
+  "name": "Positive Pay for cheques",
+  "area": "Liabilities",
+  "what": "Cheque fraud control where the drawer shares key details of high-value cheques with the bank in advance, and clearing verifies them before payment.",
+  "flow": "Drawer submits cheque details|Bank passes data to CTS|Cheque presented in clearing|Drawee bank matches details|Mismatch returned or flagged",
+  "how": "Under NPCI's Positive Pay System, live since January 2021, the drawer shares date, payee, amount and cheque number via app, net banking, SMS or branch for cheques above an RBI-set threshold; banks may mandate it above a higher amount. Data flows to CTS and the drawee bank matches it against the presented image. Only PPS-confirmed cheques qualify for CTS dispute resolution.",
+  "pm": "PM owns PPS adoption and ease of submission. Trade-off: mandatory confirmation cuts fraud but raises returns when customers forget to confirm.",
+  "example": "SBI and HDFC Bank require Positive Pay confirmation for cheques above a high-value threshold, submitted via app or net banking."
+ },
+ {
+  "name": "Beneficiary cooling and new-payee limits",
+  "area": "Risk & compliance",
+  "what": "Controls that restrict how much, or how soon, money can be sent to a newly added payee, limiting losses when an account is compromised.",
+  "flow": "Customer adds new beneficiary|Second factor confirms addition|Cooling period starts|Reduced limit applies initially|Full limit unlocks after window",
+  "how": "The net banking or mobile platform stores the beneficiary-added timestamp, and the payment engine checks payee age before applying a lower cap or delay on NEFT, RTGS and IMPS. Alerts go to the registered mobile and email. In UPI, similar caps apply after first registration or a device or SIM change.",
+  "pm": "Owns friction versus fraud: cooling periods cut account takeover losses but frustrate urgent payments. Design decision: whether trusted signals like an old device shorten the window.",
+  "example": "Indian banks commonly cap transfers to a newly added net banking beneficiary for the first several hours, often up to a day."
+ },
+ {
+  "name": "Soundbox and static vs dynamic QR",
+  "area": "Payments",
+  "what": "A static QR encodes only the payee VPA, so the payer types the amount; a dynamic QR embeds amount and order reference per transaction. A soundbox announces received payments aloud.",
+  "flow": "Merchant displays QR|Payer scans and pays|NPCI confirms to payee PSP|Backend pushes event to soundbox|Speaker announces amount",
+  "how": "A dynamic QR, generated per order by the POS or PA, carries tr and am, enabling auto-reconciliation and blocking amount tampering; static QR payments match only by VPA and time. Soundboxes use a SIM and a server push from the acquirer's back end after the credit confirmation, and are usually rented to merchants monthly.",
+  "pm": "Owns notification latency and device uptime; soundbox rentals and merchant loans drive monetisation. Failure mode: fake payment screenshots when confirmations lag.",
+  "example": "Paytm and PhonePe soundboxes announce payments in kiranas; restaurant billing systems show a dynamic QR carrying the bill amount."
+ },
+ {
+  "name": "Restructuring and moratorium",
+  "area": "Lending",
+  "what": "Restructuring changes loan terms for a stressed borrower to avoid default; a moratorium defers repayments for a period, usually with interest still accruing.",
+  "flow": "Borrower stress identified|Restructuring plan proposed|Terms revised in LMS|Asset classification per rules|Monitored through specified period",
+  "how": "Under RBI's prudential framework, restructuring usually triggers downgrade unless a special framework allows retention, and upgrade needs satisfactory performance over a specified period. The LMS regenerates the schedule, capitalises or defers interest, and flags restructured status for bureau reporting and higher provisioning.",
+  "pm": "Owns eligibility rules and borrower communication. Trade-off is preserving viable borrowers versus masking losses; failure mode is moral hazard and re-default after the moratorium.",
+  "example": "RBI's Covid Resolution Framework 2.0 in 2021 let lenders restructure stressed retail and MSME loans without NPA downgrade."
+ },
+ {
+  "name": "Cheque Truncation System (CTS)",
+  "area": "Liabilities",
+  "what": "NPCI's image-based cheque clearing: banks exchange cheque images and MICR data instead of moving physical paper.",
+  "flow": "Payee deposits cheque|Presenting bank scans image|Image and data sent to CTS|Drawee bank pays or returns|Net settlement in RBI accounts",
+  "how": "The presenting bank captures front and back images plus the MICR codeline, signs them with PKI and sends them to the CTS clearing house. The drawee bank checks signature, funds and PPS data, then pays or returns within the window. Positions settle in banks' RBI current accounts. From October 2025 RBI moved CTS to continuous clearing with settlement on realisation.",
+  "pm": "PM owns deposit UX, time to credit and return-reason communication. Failure mode: image-quality rejects and slow fund availability frustrating customers.",
+  "example": "Since October 2025's continuous clearing, a cheque deposited in the morning can be credited within hours instead of the next day."
+ },
+ {
+  "name": "Card fraud: CNP, CP, velocity",
+  "area": "Risk & compliance",
+  "what": "Card-present fraud uses counterfeit or stolen physical cards at terminals; card-not-present fraud uses stolen card details online. Velocity rules flag abnormal frequency or volume of card use in short windows.",
+  "flow": "Authorisation reaches issuer|POS entry mode identifies channel|Velocity counters updated, checked|Rules plus model decide|Decline, step up or approve",
+  "how": "Issuers read POS entry mode (chip, contactless, magstripe, e-commerce) and ECI from ISO 8583 messages. EMV chip cryptograms defeat counterfeiting at POS, pushing fraud to CNP, countered by 3DS and AFA. Velocity rules count transactions, amounts, distinct merchants or countries per card over sliding windows in an in-memory store, catching card testing and enumeration.",
+  "pm": "Owns thresholds balancing fraud basis points against false declines, especially international and recurring CNP. Failure mode: card-testing bursts of tiny authorisations passing unflagged.",
+  "example": "Under RBI rules, new Indian cards are domestic-only with online and international use off by default; users enable them in-app."
+ },
+ {
+  "name": "SWIFT gpi, nostro and vostro",
+  "area": "Payments",
+  "what": "Cross-border payments move through correspondent banks: a nostro is a bank's own foreign-currency account held abroad, a vostro is a foreign bank's account held with it. SWIFT gpi adds tracking and speed.",
+  "flow": "Customer initiates outward remittance|Bank sends SWIFT payment message|Correspondents debit and credit accounts|gpi tracker updates status|Beneficiary bank credits funds",
+  "how": "Money never physically crosses borders; it moves by debiting and crediting nostro and vostro accounts along a correspondent chain. SWIFT gpi tags each payment with a UETR for end-to-end tracking, with same-day credit and fee transparency commitments. India's Special Rupee Vostro Accounts let partner-country banks settle trade in INR.",
+  "pm": "Owns cost, speed and transparency; trade-off is longer correspondent chains (hidden fees, FX markups) versus reach. Failure mode: sanctions-screening holds delaying credit.",
+  "example": "An Indian bank's USD nostro at a New York correspondent receives an exporter's invoice payment, tracked end to end by its gpi UETR."
+ },
+ {
+  "name": "Synthetic identity and first-party fraud",
+  "area": "Lending",
+  "what": "Synthetic identity fraud builds fake borrowers from real and fabricated details; first-party fraud is a real borrower borrowing with no intent to repay, such as bust-out or loan stacking.",
+  "flow": "Fraudster creates or uses identity|Applies across many lenders|Builds limits or stacks loans|Defaults or busts out|Lenders detect via patterns",
+  "how": "Defences combine identity checks (Aadhaar eKYC, CKYC, PAN-name match, video KYC with liveness), device fingerprinting, velocity checks and consortium or bureau signals. Loan stacking exploits bureau lag, so recent enquiries and faster CIC reporting matter. Graph analysis links shared phones, devices, addresses and bank accounts.",
+  "pm": "Owns fraud loss rate versus false declines and onboarding friction. Failure mode is classifying fraud losses as credit losses, which hides the real problem and mis-tunes risk models.",
+  "example": "Fraud rings take small app loans across many lenders in one day, exploiting bureau reporting lag before repayments fall due."
+ },
+ {
+  "name": "Nomination and deceased claim settlement",
+  "area": "Liabilities",
+  "what": "Depositors name nominees who receive balances on their death; banks settle claims to nominees or legal heirs under a standardised RBI process.",
+  "flow": "Customer registers nominees|Death reported with certificate|Bank verifies claimant and documents|Balance paid to nominee|FDs and lockers released",
+  "how": "Nominations sit in CBS against each account. The Banking Laws (Amendment) Act 2025 allows up to four nominees for deposits, simultaneous or successive. Paying a nominee gives the bank a valid discharge; the nominee holds funds as trustee for legal heirs. Without nomination, banks accept simplified documents up to a bank or RBI-set threshold, else a succession certificate.",
+  "pm": "PM owns nomination coverage at onboarding and a digital claims journey. Failure mode: unnominated accounts forcing heirs into succession certificates and swelling unclaimed deposits.",
+  "example": "From November 2025 customers can register up to four nominees on bank deposits under the amended banking laws."
+ },
+ {
+  "name": "Behavioural biometrics",
+  "area": "Risk & compliance",
+  "what": "Passive authentication and fraud detection that profiles how a user interacts with a device: typing rhythm, swipe pressure, hold angle and navigation patterns.",
+  "flow": "SDK captures interaction signals|Features streamed to risk engine|Compared with user's profile|Anomaly score returned|Engine allows or steps up",
+  "how": "An SDK in the app or web page collects keystroke dynamics, touch pressure and gyroscope data, not content, and sends feature vectors to a vendor or in-house model. It detects account takeover, remote access tool sessions, bots and coached scam victims showing hesitation. Scores feed risk-based authentication rather than making standalone decisions.",
+  "pm": "Owns detection uplift versus privacy and SDK performance; DPDP notice and consent matter. Key failure: cold start for new users and devices.",
+  "example": "Global: BioCatch behavioural biometrics are used by large banks to spot account takeover and authorised push payment scams."
+ },
+ {
+  "name": "ISO 20022 messaging",
+  "area": "Payments",
+  "what": "A global standard for financial messages using structured XML (pain, pacs, camt families), replacing legacy formats like SWIFT MT and carrying much richer payment data.",
+  "flow": "Customer instruction pain.001|Interbank transfer pacs.008|Status report pacs.002|Statement camt.053|Reconcile using structured data",
+  "how": "Messages carry structured party, address, purpose and remittance fields, improving sanctions screening and straight-through reconciliation. SWIFT ended MT and MX coexistence for cross-border payment instructions in November 2025, and RBI's RTGS runs on ISO 20022. Banks map fields between ISO 20022 and older internal systems.",
+  "pm": "Owns data mapping and truncation risk during migration; upside is richer data for reconciliation, compliance and analytics. Failure mode: structured fields dropped when converting to legacy formats.",
+  "example": "SWIFT cross-border payments now use ISO 20022 MX messages such as pacs.008; India's RTGS also runs on ISO 20022."
+ },
+ {
+  "name": "Risk-based pricing",
+  "area": "Lending",
+  "what": "Charging different interest rates and fees to borrowers based on their assessed credit risk, rather than a single rate for all.",
+  "flow": "Risk grade assigned by scorecard|Pricing grid maps grade to rate|Benchmark plus risk spread|Rate shown in offer and KFS|Repriced if risk changes",
+  "how": "Banks price floating retail loans as an external benchmark such as repo-linked EBLR plus a spread, where the credit risk premium can change only on a substantial change in risk. NBFCs use a board-approved interest rate model. Pricing grids combine expected loss, cost of funds, opex and capital charge.",
+  "pm": "Owns the pricing grid: approval and take-up versus margin and adverse selection. Failure mode is pricing too high for good risk and losing them, leaving a riskier book.",
+  "example": "SBI's home loan spread over its EBLR varies by the applicant's CIBIL score band."
+ },
+ {
+  "name": "Liquidity pooling: notional vs physical",
+  "area": "Liabilities",
+  "what": "Group treasury techniques to optimise interest across entity accounts. Physical pooling sweeps balances into a header account; notional pooling computes interest on the combined net position without moving funds.",
+  "flow": "Entity accounts linked to structure|Daily balances aggregated|Physical: sweep to header account|Notional: interest on net position|Intercompany positions booked",
+  "how": "Physical pooling (zero or target balancing) runs EOD sweeps from participant accounts to a header, creating intercompany loans that need tracking and arm's-length interest. Notional pooling leaves balances in place and the bank offsets debits and credits for interest, but it consumes balance sheet and faces legal limits. It is largely unavailable in India, where groups use physical sweeps.",
+  "pm": "PM owns structure setup, sweep rules and intercompany reporting. Trade-off: notional avoids intercompany loans but is capital-heavy for the bank; physical is simpler but creates tax and entity issues.",
+  "example": "Indian groups run zero-balancing sweeps with HDFC Bank or ICICI; multinationals use J.P. Morgan or Citi notional pools in Europe."
+ },
+ {
+  "name": "Model risk management",
+  "area": "Risk & compliance",
+  "what": "The governance framework for developing, validating, approving, monitoring and retiring models, so credit and fraud models stay accurate, fair and explainable.",
+  "flow": "Model developed and documented|Independent validation challenges it|Approved and added to inventory|Production monitoring for drift|Periodic revalidation or retirement",
+  "how": "Built on standards like the US Federal Reserve's SR 11-7; RBI has also proposed model risk principles for credit models. Validation tests conceptual soundness, data, discrimination (Gini, KS, AUC), stability (PSI) and bias. A model inventory tracks owner, tier and limits, and monitoring alerts on drift, override rates and champion-challenger results.",
+  "pm": "Owns model performance and explainability for decline reasons; trade-off between complex ML lift and validation burden. Failure mode: silent drift after a policy or population shift.",
+  "example": "US banks such as JPMorgan run SR 11-7 programmes where credit and fraud models need independent validation before production."
+ }
+]

@@ -151,7 +151,7 @@ def tech_numbers(rows):
         "sma20": sma(xs, 20), "sma50": sma(xs, 50), "sma200": sma(xs, 200),
         "sma200_prev": sma(xs[:-20], 200) if len(xs) >= 220 else None,
         "rsi14": rsi(xs), "macd": m, "macd_hist_prev": m_prev["hist"] if m_prev else None,
-        "ret_1m": ret(xs, 21), "ret_3m": ret(xs, 63), "ret_6m": ret(xs, 126), "ret_1y": ret(xs, 250),
+        "ret_1w": ret(xs, 5), "ret_1m": ret(xs, 21), "ret_3m": ret(xs, 63), "ret_6m": ret(xs, 126), "ret_1y": ret(xs, 250),
         "high_52w": hi, "low_52w": lo,
         "from_high": xs[-1] / hi - 1 if hi else None, "from_low": xs[-1] / lo - 1 if lo else None,
         "support_60d": min(r["low"] for r in prior) if len(prior) >= 20 else None,
@@ -601,7 +601,7 @@ def compute(raw, holdings, today=None):
             "value": qty * lp, "return": (lp / avg - 1) if avg else None,
             "fund": {"score": fs, "lean": lean(fs), "parts": fparts, "gaps": fgaps, "pillars": fpil,
                      "source": (f or {}).get("source"), "url": (f or {}).get("url"), "basis": (f or {}).get("basis"), "fetched": (f or {}).get("fetched") or fund.get("fetched")},
-            "tech": {"score": ts, "lean": lean(ts), "parts": tparts, "gaps": tgaps, "pillars": tpil, "as_of": t["as_of"] if t else None, "days": t["days"] if t else 0},
+            "tech": {"score": ts, "lean": lean(ts), "parts": tparts, "gaps": tgaps, "pillars": tpil, "as_of": t["as_of"] if t else None, "days": t["days"] if t else 0, "ret_1w": t.get("ret_1w") if t else None},
             "score": cs, "computed": cat, "category": cat, "rule": why,
         })
     return {"date": today, "market": market, "macro": [m for m in (macro.get("notes") or []) if isinstance(m, dict) and m.get("text")],
