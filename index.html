@@ -257,6 +257,9 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .cp{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,transparent);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);white-space:nowrap}
 .pl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.45}
 .lvg{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));font-size:12px}.lvg div{display:flex;flex-direction:column}.lvg span{color:var(--muted);font-size:11px}
+.ind{border-bottom:1px solid var(--line)}.ind>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(90px,1.3fr) 2fr auto 52px auto;gap:8px;align-items:center;padding:7px 4px;font-size:13px}.ind>summary::-webkit-details-marker{display:none}
+.ib{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ib i{display:block;height:8px;background:var(--mkt)}.iv{font-size:12px;color:var(--muted);text-align:right}.ip{font-weight:700;text-align:right}
+@media (max-width:520px){.ind>summary{grid-template-columns:minmax(80px,1fr) 1fr 48px auto}.ind .iv{display:none}}
 .vs{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:rgba(255,255,255,.02)}
 .vs>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 12px}
 .vs>summary::-webkit-details-marker{display:none}
@@ -649,6 +652,106 @@ function perfRows(D) {
   if (!out.length && H[0].date < D.today) { const b = H[0]; out.push({lab: 'Since ' + fdate(b.date), since: b.date, you: (E.value - b.eq - (E.invested - b.eqi)) / b.eq, nifty: niftyRet(b.date, D.today, D.ratings, P.track)}); }
   return out;
 }
+// ---------- Industries: stocks plus what sits inside each fund ----------
+// Nifty 50's sector split and top companies (NSE Indices factsheet, 30 Nov 2026): public index data, used to look
+// through Nifty 50 index funds and NIFTYBEES, and as the yardstick for over- or under-weight.
+const NIFTY50 = {as_of: '2026-11-30', sectors: {'Financial Services': 39.18, 'Oil, Gas & Consumable Fuels': 9.15, 'Information Technology': 7.91, 'Automobile and Auto Components': 6.41, 'Fast Moving Consumer Goods': 5.44, 'Telecommunication': 5.40, 'Healthcare': 4.52, 'Construction': 4.07, 'Metals & Mining': 4.05, 'Consumer Services': 3.20, 'Consumer Durables': 2.56, 'Power': 2.37, 'Construction Materials': 2.27, 'Services': 2.26, 'Capital Goods': 1.22},
+  top: [['HDFC Bank', 11.09], ['ICICI Bank', 9.99], ['Reliance Industries', 7.65], ['Bharti Airtel', 5.40], ['Larsen & Toubro', 4.07], ['State Bank of India', 3.98], ['Infosys', 3.46], ['Axis Bank', 3.31], ['Kotak Mahindra Bank', 3.12], ['Mahindra & Mahindra', 2.59]]};
+const SECRULES = [
+  [/reit|invit|realty|real estate|housing project/i, 'Realty'],
+  [/\bbank|financ|nbfc|insurance|broking|capital market|asset manag|stock exchange|depositor|fintech|credit|lending|microfin/i, 'Financial Services'],
+  [/defen[cs]e|aerospace|ship ?build|heavy electrical|electrical equip|equipment|machinery|engineering(?! ?& ?construction)|cables|compressor|bearing|wind|turbine|capital goods|industrial products/i, 'Capital Goods'],
+  [/software|\bit\b|it[- ]enabled|computers|internet services|information tech|digital services/i, 'Information Technology'],
+  [/refiner|oil|\bgas\b|petro|lpg|coal|lubricant|exploration|consumable fuel/i, 'Oil, Gas & Consumable Fuels'],
+  [/power|electric utilit|renewable|energy generation|transmission|solar|hydro|utilities/i, 'Power'],
+  [/auto|tyre|tractor|vehicle|two wheeler|forg/i, 'Automobile and Auto Components'],
+  [/steel|metal|mining|minerals|iron|alumin|copper|zinc|tubes|ferro/i, 'Metals & Mining'],
+  [/pharma|hospital|health|diagnos|medical|drug|life science/i, 'Healthcare'],
+  [/food|fmcg|beverage|tobacco|personal care|edible|sugar|dairy|consumer staple|household/i, 'Fast Moving Consumer Goods'],
+  [/telecom/i, 'Telecommunication'],
+  [/cement|construction material|building material/i, 'Construction Materials'],
+  [/construction|infra/i, 'Construction'],
+  [/chemical|fertili|pesticide|agrochem|paint/i, 'Chemicals'],
+  [/shipping|logistic|\bport|courier|airline|aviation|transport|trading|business support|commercial services|staffing|outsourc/i, 'Services'],
+  [/retail|hotel|restaurant|e-?commerce|entertainment|travel|leisure|education/i, 'Consumer Services'],
+  [/durable|appliance|jewel|footwear|consumer electronics|furniture/i, 'Consumer Durables'],
+  [/textile|apparel|garment|yarn/i, 'Textiles'],
+  [/media|broadcast|film|publishing/i, 'Media'],
+  [/diversified|conglomerate|holding compan/i, 'Diversified']];
+function sectorOf(sector, company) {
+  if (/\bcoal\b/i.test(company || '')) return 'Oil, Gas & Consumable Fuels'; // NSE files coal miners with oil and gas
+  for (const [re, name] of SECRULES) if (re.test(sector || '')) return name;
+  for (const [re, name] of SECRULES) if (re.test(company || '')) return name;
+  return 'Others';
+}
+const SHORT = {'Oil, Gas & Consumable Fuels': 'Oil, gas & coal', 'Automobile and Auto Components': 'Auto & auto parts', 'Fast Moving Consumer Goods': 'FMCG', 'Information Technology': 'IT', 'Telecommunication': 'Telecom'};
+const sname = (s) => SHORT[s] || s;
+const fkey = (s) => String(s || '').toLowerCase().replace(/ - direct plan.*$/, '').replace(/direct|plan|growth|fund|\(g\)/g, '').replace(/small ?cap/g, 'smallcap').replace(/[^a-z0-9]/g, '');
+const ckey = (s) => String(s || '').toLowerCase().replace(/\b(ltd|limited|the|india|inc)\b/g, '').replace(/[^a-z0-9]/g, '');
+const isNiftyIdx = (name) => /nifty ?50\b.*index|nifty ?bees|nifty 50 etf/i.test(name || '') && !/next|junior|midcap|smallcap/i.test(name || '');
+const VIEWC = {positive: '#4ade80', neutral: '#eab308', negative: '#f43f5e', none: '#9aa1b2'};
+function industries(D, rows) {
+  const P = D.pf || {}, R = D.ratings || {}, F = R.funds || {};
+  const sec = {}, comp = {}, add = (s, amt, from) => { const x = sec[s] = sec[s] || {s, v: 0, stocks: 0, funds: 0, names: [], fundsFrom: {}}; x.v += amt; if (from === 'stock') x.stocks += amt; else { x.funds += amt; x.fundsFrom[from] = (x.fundsFrom[from] || 0) + amt; } };
+  const addC = (name, amt, from) => { const k = ckey(name); if (!k) return; const c = comp[k] = comp[k] || {name, v: 0, from: {}}; c.v += amt; c.from[from] = (c.from[from] || 0) + amt; };
+  const look = (label, value, split, top) => { const tot = Object.values(split).reduce((a, b) => a + b, 0) || 100; Object.entries(split).forEach(([k, w]) => add(/^n\/?a$|cash|others?$/i.test(k) ? 'Cash & others' : k, value * w / tot, label)); (top || []).forEach(([n, w]) => addC(n, value * w / 100, label)); };
+  let pending = [];
+  for (const r of rows) {
+    if (r.call === 'etf') {
+      if (r.sym === 'NIFTYBEES') look('NIFTYBEES', r.value, NIFTY50.sectors, NIFTY50.top);
+      else add('Gold', r.value, r.sym);
+      continue;
+    }
+    const s = r.s || {}, name = sectorOf(s.sector, s.company);
+    add(name, r.value, 'stock'); sec[name].names.push(r);
+    addC(s.company || r.sym, r.value, 'your shares');
+  }
+  for (const m of P.mf || []) {
+    const fk = fkey(m.fund), hit = Object.keys(F).find((k) => fkey(k) === fk || fkey(k).includes(fk) || fk.includes(fkey(k)));
+    if (isNiftyIdx(m.fund)) look(m.fund, m.value, NIFTY50.sectors, NIFTY50.top);
+    else if (hit) look(m.fund, m.value, F[hit].sectors, F[hit].top);
+    else { add('Fund, split not in yet', m.value, m.fund); pending.push(m.fund); }
+  }
+  const total = Object.values(sec).reduce((a, x) => a + x.v, 0);
+  if (!total) return '';
+  const views = {}; (R.sector_views || []).forEach((v) => { views[sectorOf(v.sector)] = v; views[v.sector] = v; });
+  const out = Object.values(sec).sort((a, b) => b.v - a.v).map((x) => {
+    x.share = x.v / total; x.nifty = NIFTY50.sectors[x.s] != null ? NIFTY50.sectors[x.s] / 100 : (['Gold', 'Cash & others', 'Fund, split not in yet'].includes(x.s) ? null : 0);
+    const rated = x.names.filter((r) => r.t != null), rv = rated.reduce((a, r) => a + r.value, 0);
+    x.score = rv ? rated.reduce((a, r) => a + r.t * r.value, 0) / rv : null;
+    const v = views[x.s];
+    const sc = x.score == null ? '' : `${x.score > 0 ? '+' : x.score < 0 ? '−' : ''}${Math.abs(x.score).toFixed(1)}`;
+    const mine = x.score == null ? '' : rated.length > 1 ? `Your ${rated.length} stocks here average an outlook of ${sc} (${rated.slice(0, 4).map((r) => r.sym).join(', ')}).` : `Your stock here, ${rated[0].sym}, has an outlook of ${sc}.`;
+    if (v) { x.view = v.view; x.src = 'news'; x.why = v.why + (mine ? ' ' + mine : ''); }
+    else if (x.score != null) { x.view = x.score >= 2 ? 'positive' : x.score <= -2 ? 'negative' : 'neutral'; x.src = 'stocks'; x.why = mine; }
+    else if (x.s === 'Gold') { x.view = 'none'; x.why = 'A hedge rather than a growth bet; it tends to hold up when shares fall.'; }
+    else if (x.s === 'Cash & others') { x.view = 'none'; x.why = 'Cash and unclassified holdings inside your funds.'; }
+    else if (x.s === 'Fund, split not in yet') { x.view = 'none'; x.why = `${pending.join(', ')}: the sector split arrives with Monday's scores.`; }
+    else if (x.stocks > 0) { x.view = 'none'; x.why = 'Your stocks here have no outlook score yet.'; }
+    else { x.view = 'none'; x.why = 'Held only through your funds, so there is no outlook score of your own here yet.'; }
+    return x;
+  });
+  const real = out.filter((x) => !['Gold', 'Cash & others', 'Fund, split not in yet', 'Others'].includes(x.s));
+  const flags = [];
+  real.filter((x) => x.share >= 0.25).forEach((x) => flags.push(`${sname(x.s)} is ${Math.round(x.share * 100)}% of everything you own. A bad patch there would hit the whole portfolio.`));
+  real.filter((x) => x.nifty != null && x.share - x.nifty >= 0.08).forEach((x) => flags.push(`You hold ${Math.round((x.share - x.nifty) * 100)} points more ${sname(x.s)} than the Nifty 50 does (${Math.round(x.share * 100)}% vs ${Math.round(x.nifty * 100)}%).`));
+  real.filter((x) => x.nifty != null && x.nifty - x.share >= 0.05).forEach((x) => flags.push(`Light on ${sname(x.s)}: ${Math.round(x.share * 100)}% vs ${Math.round(x.nifty * 100)}% in the Nifty 50.`));
+  real.filter((x) => x.view === 'negative' && x.share >= 0.08).forEach((x) => flags.push(x.src === 'news' ? `${sname(x.s)} (${Math.round(x.share * 100)}% of your money) has a weak outlook. Worth trimming there first if you rebalance.` : `Your own ${sname(x.s)} stocks lean weak (outlook ${x.score > 0 ? '+' : '−'}${Math.abs(x.score).toFixed(1)}), and the industry is ${Math.round(x.share * 100)}% of your money. Those stocks are the first place to trim.`));
+  const top3 = out.slice(0, 3).reduce((a, x) => a + x.share, 0);
+  const comps = Object.values(comp).sort((a, b) => b.v - a.v).slice(0, 8);
+  const maxS = Math.max(...out.map((x) => x.share));
+  const vpill = (v) => `<span class="cp" style="--cc:${VIEWC[v || 'none']}">${v === 'positive' ? 'Good' : v === 'negative' ? 'Weak' : v === 'neutral' ? 'Mixed' : '—'}</span>`;
+  const rowH = (x) => `<details class="ind"><summary><span class="in">${esc(sname(x.s))}</span><span class="ib"><i style="width:${Math.max(2, x.share / maxS * 100)}%"></i></span><span class="pv iv">${INRk(x.v)}</span><span class="ip">${(x.share * 100).toFixed(1)}%</span>${vpill(x.view)}</summary>
+    <p class="vcs" style="margin:0 12px 6px">${esc(x.why)}</p><p class="sub pv" style="margin:0 12px 8px;font-size:12px">${x.stocks ? `Your shares ${INRk(x.stocks)}${x.names.length ? ' (' + x.names.map((r) => esc(r.sym)).join(', ') + ')' : ''}` : ''}${x.stocks && x.funds ? ' · ' : ''}${x.funds ? `through funds and ETFs ${INRk(x.funds)} (${Object.entries(x.fundsFrom).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k.replace(/ - Direct Plan.*$/i, '')) + ' ' + INRk(v)).join(', ')})` : ''}${x.nifty ? ` · Nifty 50 weight ${(x.nifty * 100).toFixed(1)}%` : ''}</p></details>`;
+  const fundsAsOf = [...new Set(Object.values(F).map((f) => f.as_of).filter(Boolean))];
+  return `<details class="d" id="industries" open><summary>🏭 Industries: where your money really sits <span class="sub" style="font-weight:400">· stocks plus what's inside your funds · <span class="pv">${INR(total)}</span></span></summary>
+  <p class="vmk">Top 3 industries hold ${Math.round(top3 * 100)}% of your money. Tap an industry for the outlook and where the money comes from.</p>
+  ${flags.length ? `<ul class="pl" style="margin:0 0 8px">${flags.slice(0, 4).map((f) => `<li>⚠️ ${esc(f)}</li>`).join('')}</ul>` : ''}
+  ${out.slice(0, 8).map(rowH).join('')}
+  ${out.length > 8 ? `<details class="d" style="margin-top:6px"><summary>${out.length - 8} smaller industries <span class="sub" style="font-weight:400">· ${(out.slice(8).reduce((a, x) => a + x.share, 0) * 100).toFixed(1)}% together</span></summary>${out.slice(8).map(rowH).join('')}</details>` : ''}
+  ${comps.length ? `<p class="kl" style="margin:12px 0 4px">Biggest single-company exposures, shares and funds together</p><ul class="pl pv">${comps.map((c) => `<li><b>${esc(c.name.replace(/\s+(Ltd\.?|Limited)$/i, ''))}</b> ${INRk(c.v)} · ${(c.v / total * 100).toFixed(1)}% <span class="sub">(${Object.entries(c.from).map(([k, v]) => esc(k.replace(/ - Direct Plan.*$/i, '')) + ' ' + INRk(v)).join(', ')})</span></li>`).join('')}</ul>` : ''}
+  <p class="note" style="font-size:11px;margin:10px 0 0">Funds are split by their latest monthly portfolio${fundsAsOf.length ? ' (' + fundsAsOf.map((d) => esc(fdate(d))).join(', ') + ')' : ''}; Nifty 50 index funds and NIFTYBEES by the index's ${esc(fdate(NIFTY50.as_of))} weights. Outlook comes from Monday's sector notes, or your own stocks' scores. Data-based signals, not financial advice.</p></details>`;
+}
 function stocksSection(D) {
   const P = D.pf || {}, R = D.ratings || {}, h = P.holdings || [], T = P.track;
   const bySym = {}; (R.stocks || []).forEach((s) => { bySym[s.symbol] = s; });
@@ -686,7 +789,8 @@ function stocksSection(D) {
   <p class="vmk">Call first, then the outlook score (−10 strongly bearish to +10 strongly bullish over 6 to 12 months), then your gain. Tap a stock for the reasons and levels.</p>
   ${R.stocks ? moved(R) : ''}${R.market && R.market.text ? `<p class="vmk">🌐 ${esc(R.market.text)}</p>` : ''}
   ${rows.map(row).join('')}</details>` : '';
-  return {kpis, perfCard, plan, list};
+  let ind = ''; try { ind = industries(D, rows); } catch (e) { console.error(e); }
+  return {kpis, perfCard, plan, list, ind};
 }
 
 function greet() {
@@ -792,6 +896,7 @@ function render(D) {
   ${P.value != null && (P.mf || []).length ? `<p class="kn pv" style="margin:-4px 0 12px">Whole portfolio with ${P.mf.length} mutual funds: ${INR(P.value)}, ${SGN(P.pnl)} (${P1(P.pnl_pct)}) overall.</p>` : ''}
   ${SX.plan}
   ${SX.list}
+  ${SX.ind}
   <div class="grid">${SX.perfCard}<div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div><div class="pv">${lineChart(P.history)}</div></div>
   ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · <span class="pv">${INRk(a.value)}</span> · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}</div>
   ${(P.mf || []).length ? `<details class="d"><summary>Mutual funds <span class="sub" style="font-weight:400">· ${P.mf.length} funds on Coin · <span class="pv">${INR(P.mf.reduce((a, m) => a + m.value, 0))}, ${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</span></span></summary><div class="tw pv"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></details>` : ''}

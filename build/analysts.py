@@ -656,6 +656,33 @@ def apply_debate(block, debate):
     return block
 
 
+def fund_lookthrough(block, raw):
+    """What sits inside each mutual fund (sector split and top companies, from its latest monthly portfolio) and a
+    one-line view per sector, both gathered by the weekly run (fund_sectors.json, sector_views.json). Kept inside the
+    encrypted rating block, so which funds you hold never appears in the public repo. Missing files leave them out."""
+    f = load(os.path.join(raw, "fund_sectors.json"))
+    funds = {}
+    for name, v in ((f or {}).get("funds") or {}).items() if isinstance(f, dict) else []:
+        if not isinstance(v, dict) or not isinstance(v.get("sectors"), dict):
+            continue
+        sec = {str(k): float(x) for k, x in v["sectors"].items() if num(x) is not None and float(x) > 0}
+        top = [[str(t[0]), float(t[1])] for t in (v.get("top") or []) if isinstance(t, (list, tuple)) and len(t) == 2 and num(t[1]) is not None][:10]
+        if sec:
+            funds[str(name)] = {"sectors": sec, "top": top, "as_of": v.get("as_of"), "source": v.get("source"), "url": v.get("url")}
+    if funds:
+        block["funds"] = funds
+    sv = load(os.path.join(raw, "sector_views.json"))
+    items = (sv or {}).get("items") if isinstance(sv, dict) else None
+    views = []
+    for it in items or []:
+        if isinstance(it, dict) and it.get("sector") and it.get("view") in ("positive", "neutral", "negative"):
+            views.append({"sector": str(it["sector"]), "view": it["view"], "why": str(it.get("why") or "")[:300],
+                          "source": str(it.get("source") or "")[:80], "url": str(it.get("url") or "")[:300]})
+    if views:
+        block["sector_views"] = views
+    return block
+
+
 def build_block(raw, holdings, today):
     if not os.path.isdir(raw):
         return None
@@ -664,6 +691,7 @@ def build_block(raw, holdings, today):
         return None
     b = compute(raw, holdings, today)
     apply_debate(b, load(os.path.join(raw, "debate.json")))
+    fund_lookthrough(b, raw)
     b["cats"] = [{"key": k, "name": n} for k, n in CATS]
     return b
 
