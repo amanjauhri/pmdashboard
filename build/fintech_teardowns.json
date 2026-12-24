@@ -1,0 +1,1666 @@
+[
+ {
+  "n": 1,
+  "name": "CRED",
+  "market": "India",
+  "category": "Credit card bill payments and rewards",
+  "one_liner": "Pays your credit card bills, rewards on-time payers, then sells to that affluent audience.",
+  "what": "CRED lets people pay credit card bills and rewards them for paying on time. It targets creditworthy urban card holders, historically gating entry by credit score.",
+  "model": "Bill payment earns little. Money comes from brands paying to reach high spenders through offers and the CRED store, credit products with partner lenders, and convenience fees on paying rent or education fees by card.",
+  "goods": [
+   "The credit score gate made membership feel exclusive and filtered in a creditworthy base that lenders and premium brands want.",
+   "Card bill payment is a monthly obligation with a due date, a built-in reason to return without paid reminders.",
+   "Strong design and brand made users comfortable linking cards and sharing statement data, a real trust hurdle."
+  ],
+  "bads": [
+   "Rewards came to be seen as low value once the novelty faded, weakening the core promise that paying on time pays back.",
+   "Monetisation took years and heavy marketing spend, with losses critics cited as proof of a weak model.",
+   "Verticals added over time, from travel to commerce to UPI, clutter the app and blur what CRED is for."
+  ],
+  "steal": "Use the bill due date as the habit anchor: on a bank's card payment screen, show one offer picked for that user instead of a generic banner carousel.",
+  "north_star": "Monthly members paying at least one bill: proves the habit and sizes the audience brands and lenders pay for.",
+  "metrics": [
+   "Share of a member's card bills paid via CRED|Shows whether CRED is the default payment route or one of several.",
+   "Offer click to purchase conversion|Proves to brands the audience buys, which sets ad pricing.",
+   "Credit product default rate by cohort|Tests whether the score gate truly yields better borrowers.",
+   "Revenue per monthly transacting member|Tracks whether monetisation is catching up with acquisition cost."
+  ],
+  "interview": [
+   "How would you monetise CRED's affluent users without breaking trust?|Lead with lending and commerce where their credit profile is the edge, with complaint and opt-out rates as guardrails.",
+   "Daily usage dips between bill cycles. Should CRED care?|Judge it on its natural monthly frequency and cycle retention, adding only adjacent frequent uses like UPI.",
+   "How would you test if the credit score gate is still worth it?|Let a holdout of lower-score users in and compare revenue, defaults and brand perception with the gated base."
+  ]
+ },
+ {
+  "n": 2,
+  "name": "Revolut",
+  "market": "UK/Europe",
+  "category": "Multi-currency neobank and financial super app",
+  "one_liner": "A global money app that started with cheap travel FX and now wants to be your everything-account.",
+  "what": "Revolut offers accounts, cards, currency exchange, transfers, savings, trading and crypto in one app across many countries. It began with frequent travellers and now wants to be people's main account.",
+  "model": "It earns card interchange, monthly fees from paid plans with higher limits and perks, and fees on FX above free allowances, trading and crypto. Interest on customer deposits is also a large income line.",
+  "goods": [
+   "In-app currency exchange near market rates solved a painful, costly travel problem and drove word-of-mouth growth across Europe.",
+   "Ships features very fast and bundles many products, so one download replaces several apps.",
+   "Tiered paid plans turn heavy users into subscribers, giving recurring revenue that does not rely on lending."
+  ],
+  "bads": [
+   "Feature sprawl crowds the app, and new users struggle to find basics among trading, crypto and lifestyle tabs.",
+   "Automated compliance checks sometimes freeze accounts with slow support, badly hurting trust for a main-account ambition.",
+   "Becoming a full bank in its home market took years, reflecting regulator doubts about controls."
+  ],
+  "steal": "Make upgrades concrete with real usage: show what a user would have saved last month with the next plan, and recommend it only when savings exceed the price.",
+  "north_star": "Monthly active customers using Revolut as their main account: main-account users bring deposits, card spend and plan upgrades.",
+  "metrics": [
+   "Share of actives with salary deposits|The clearest signal that Revolut is primary, not a travel side card.",
+   "Free to paid plan conversion|Measures whether perks are valued enough to pay for monthly.",
+   "Products used per active customer|Shows whether cross-sell is building stickiness or just adding clutter.",
+   "Accounts frozen per thousand and time to resolve|A trust guardrail for automated compliance that can push good users away."
+  ],
+  "interview": [
+   "Revolut launches in a new country. What do you prioritise first?|Lead with the sharpest local wedge, often FX or fee-free spending, then push salary deposits toward main-account status.",
+   "Should Revolut keep adding products or simplify?|Personalise the home screen around each segment's top jobs rather than cutting products that serve profitable niches.",
+   "Complaints about frozen accounts rise 30 percent. Debug it.|Split by rule, country and segment to find new high false-positive rules, then fix them and add a fast human review path."
+  ]
+ },
+ {
+  "n": 3,
+  "name": "PhonePe",
+  "market": "India",
+  "category": "UPI payments and financial services distribution",
+  "one_liner": "India's biggest UPI app, using free payments as the funnel for merchants, insurance, investments and loans.",
+  "what": "PhonePe lets people send money, pay at shops by QR, recharge phones and pay bills over UPI. It serves the mass market across cities and small towns, plus millions of small merchants.",
+  "model": "UPI carries no merchant fee, so the core earns almost nothing. Revenue comes from merchant payment speakers, bill and recharge commissions, distributing insurance, funds and loans for partners, and ads.",
+  "goods": [
+   "Fast, reliable UPI flows in many Indian languages won it the largest share of UPI transactions, close to half by most reports.",
+   "Its payment speaker announces received money aloud, solving shopkeepers' fear of fake payment screenshots and locking in merchant loyalty.",
+   "A huge, frequent payment base gives near-free distribution for insurance and investments that normally need costly agents."
+  ],
+  "bads": [
+   "Its biggest product earns nothing per transaction, so profitability depends on cross-sell that most payment users never buy.",
+   "A long-discussed cap on any single app's UPI market share is a regulatory overhang over its main growth engine.",
+   "Users treat it as a pay-and-leave utility, and a packed home screen makes cross-sell feel like noise."
+  ],
+  "steal": "Remove the moment of anxiety with a confirmation users trust, like the speaker's spoken alert: for a bank app, an unmistakable success signal on big transfers and bill payments.",
+  "north_star": "Monthly transacting users: payments frequency is the funnel that every revenue line depends on.",
+  "metrics": [
+   "Merchant payment share of transactions|Merchant flows are stickier and lead to devices, lending and ads revenue.",
+   "Cross-sell conversion per thousand payers|Shows whether the free payments funnel actually turns into paying financial products.",
+   "Payment success rate|Failed payments push users to rival UPI apps in seconds.",
+   "Speaker device active rate and churn|Device subscriptions are recurring revenue and a merchant lock-in signal."
+  ],
+  "interview": [
+   "UPI earns nothing. How would you make PhonePe profitable?|Treat payments as acquisition and earn on merchant services, distribution and credit, prioritising products with high intent at payment moments.",
+   "Monthly transactions fell 5 percent in one state. Debug it.|Check data and payment success rates first, then bank or network outages, local competitor offers, seasonality and merchant churn in that region.",
+   "Should PhonePe launch credit on UPI?|Yes for users with long, clean payment history, starting small; key trade-off is growth against defaults, with tight limits and monitoring."
+  ]
+ },
+ {
+  "n": 4,
+  "name": "Nubank",
+  "market": "Brazil",
+  "category": "Digital bank built on a no-fee credit card",
+  "one_liner": "A no-fee purple credit card that grew into Latin America's largest digital bank.",
+  "what": "Nubank offers credit cards, accounts, loans, insurance and investments through an app. It targets everyday Latin Americans tired of bank fees and poor service, in Brazil, Mexico and Colombia.",
+  "model": "It earns card interchange and interest on revolving balances and personal loans, very profitable in Brazil's high-rate market. No branches keeps the cost to serve each customer low.",
+  "goods": [
+   "Attacked a hated problem: annual card fees, branch queues and poor service, with a free card and friendly app support.",
+   "Growth came mostly from word of mouth and referrals, keeping acquisition cost far below incumbents.",
+   "Starts customers on small credit limits and raises them with good behaviour, learning risk cheaply while building loyalty."
+  ],
+  "bads": [
+   "Profits lean heavily on lending, so a rise in defaults in a credit downturn can hit earnings fast.",
+   "Revenue per customer started far below big banks, so much of its value relies on deepening each relationship over years.",
+   "Repeating its Brazil success in other countries is slower, with different competition, regulation and consumer habits."
+  ],
+  "steal": "Make credit growth visible and earned: show users how on-time behaviour moves them toward a limit increase, and let the recommendation engine trigger the increase at the moment of need.",
+  "north_star": "Monthly active customers: reported widely by Nubank, it shows real use rather than dormant signups.",
+  "metrics": [
+   "Activity rate of customers|Separates engaged customers from inactive accounts that cost money but earn nothing.",
+   "Monthly revenue per active customer|Tracks how far cross-sell has deepened relationships from the free card.",
+   "Cost to serve per active customer|The structural edge over branch banks; must stay low as products grow.",
+   "Delinquency rate over 90 days|Early warning for the lending engine that drives most profit."
+  ],
+  "interview": [
+   "How would you grow revenue per customer without raising fees?|Cross-sell products tied to proven behaviour, such as loans to good payers and investments to savers, ranked by expected value minus risk.",
+   "Nubank enters a new country. How do you pick the wedge?|Find the most hated, fee-heavy product there and offer a simple, free alternative, as the card did in Brazil.",
+   "Delinquency rises two points in one cohort. What do you do?|Check acquisition source, limit-increase rules and macro changes for that cohort, then tighten limit growth before broad cuts."
+  ]
+ },
+ {
+  "n": 5,
+  "name": "Groww",
+  "market": "India",
+  "category": "Investing: mutual funds, stocks and derivatives",
+  "one_liner": "Made investing simple for first-timers with mutual funds, then moved them up to stocks and trading.",
+  "what": "Groww lets Indians invest in direct mutual funds, stocks, IPOs, derivatives and more through a simple app. It targets young, first-time investors outside the traditional broking crowd, and has become one of India's largest brokers by active clients.",
+  "model": "Direct mutual funds earn little, as there is no distributor commission. Most money comes from brokerage per order on stocks and especially futures and options trading, plus margin interest and its own asset management business.",
+  "goods": [
+   "Very simple onboarding and jargon-free screens turned first-time investors from small towns into customers at scale.",
+   "Mutual fund SIPs were a low-risk entry point, building trust before introducing stocks and trading.",
+   "Clear graduation path from funds to stocks to derivatives lets one customer grow in value over time."
+  ],
+  "bads": [
+   "Revenue leans on derivatives trading, where most retail traders lose money per regulator studies, which is a reputational and regulatory risk.",
+   "Stricter derivatives rules from the market regulator directly shrink the most profitable revenue line.",
+   "Outages or slow screens on heavy market days hurt trust badly in a product where seconds cost money."
+  ],
+  "steal": "Recommend the next product only after the user shows readiness, such as several months of steady SIPs before suggesting stocks, so suggestions feel earned rather than pushy.",
+  "north_star": "Monthly active investors, with a running SIP or a trade in the month: shows real ongoing investing, not dormant demat accounts.",
+  "metrics": [
+   "SIP continuation rate after 12 months|Tests whether first-timers become long-term investors or quit after a dip.",
+   "Share of revenue from derivatives|A concentration risk to watch against rule changes.",
+   "Funds to stocks graduation rate|Measures the ladder that drives lifetime value.",
+   "Order success and latency on peak days|Reliability is trust for active traders."
+  ],
+  "interview": [
+   "Should Groww push futures and options harder for revenue?|No as a default: weigh short-term revenue against user losses and regulatory risk, and grow lower-risk products and assets instead.",
+   "SIP cancellations spike in a market fall. What do you do?|Segment by tenure and fund type, then test education, pause options and calm nudges rather than letting users stop entirely.",
+   "How would you measure a new stocks onboarding flow?|Primary metric first-trade completion within a week, with guardrails on early losses and support tickets."
+  ]
+ },
+ {
+  "n": 6,
+  "name": "Klarna",
+  "market": "Sweden/global",
+  "category": "Buy now pay later and shopping app",
+  "one_liner": "Split purchases into interest-free instalments at checkout, then keep shoppers in its own app.",
+  "what": "Klarna lets shoppers pay later or in instalments online and in stores, and offers a shopping app with deals and price alerts. It serves younger shoppers and the retailers who want higher conversion.",
+  "model": "Merchants pay Klarna a fee per sale, usually above card fees, because instalments lift conversion and basket size. It also earns interest on longer financing, some consumer fees, and in-app advertising.",
+  "goods": [
+   "Removes checkout friction: splitting a price into small interest-free parts makes buying easier and lifts merchant sales.",
+   "Moved from a checkout button to a shopping app, trying to own the shopper rather than rent each merchant's checkout.",
+   "Decides credit per purchase with small amounts and short repayment periods, limiting how much any single bad loan can cost."
+  ],
+  "bads": [
+   "Can push young users into stacking many small debts, drawing regulator and media criticism that threatens the model.",
+   "BNPL has become a commodity offered by PayPal, Apple, card issuers and rivals, squeezing merchant fees.",
+   "Grew fast at heavy cost, and a sharp fall in its valuation in 2022 showed how quickly sentiment can turn."
+  ],
+  "steal": "Offer instalment conversion at the exact purchase moment, personalised to the item and user, for example a bank card prompting EMI only on large purchases from users who repay reliably.",
+  "north_star": "Gross merchandise volume from repeat shoppers: repeat use shows real value to consumers and drives merchant revenue.",
+  "metrics": [
+   "Merchant take rate|Shows pricing power as BNPL becomes common.",
+   "Credit losses as a share of volume|Must stay low for thin per-transaction margins to work.",
+   "Share of volume started in the Klarna app|Measures whether Klarna owns demand or just the checkout button.",
+   "Users with multiple open plans|A responsible-lending guardrail against debt stacking."
+  ],
+  "interview": [
+   "Is BNPL good or bad for users? How would you design responsibly?|Good for planned purchases, risky when stacked; add spending limits, clear reminders and affordability checks, tracked as guardrail metrics.",
+   "Merchants push back on Klarna's fees. How do you defend them?|Prove incremental conversion and basket size through controlled tests, and add value like traffic from the Klarna app.",
+   "How would you grow the Klarna app versus checkout?|Give reasons to open it between purchases, such as price drop alerts and order tracking, and track app-started volume."
+  ]
+ },
+ {
+  "n": 7,
+  "name": "Jupiter",
+  "market": "India",
+  "category": "Neobank on top of a partner bank",
+  "one_liner": "A smart money app wrapped around a partner bank's savings account.",
+  "what": "Jupiter offers a digital savings account, debit card, UPI, spend tracking, savings pots and credit products. It targets salaried young professionals who want a cleaner money app than their bank's.",
+  "model": "Indian neobanks cannot hold deposits themselves, so Jupiter fronts a licensed partner bank and shares income such as card fees and interchange. It adds income from credit cards, loans and mutual fund distribution.",
+  "goods": [
+   "Automatic spend categorisation and monthly insights help users understand their money without spreadsheets.",
+   "Savings pots for goals make saving visible and simple, a habit traditional bank apps did not offer well.",
+   "Clean, fast onboarding and UPI flows show what a modern Indian banking experience can feel like."
+  ],
+  "bads": [
+   "Depends on a partner bank for accounts, KYC and limits, so it controls neither the core product nor freezes and service issues.",
+   "Debit card and savings income in India is thin, making the account alone a weak business without credit.",
+   "Most users keep their salary account elsewhere, so Jupiter stays a secondary app with low balances."
+  ],
+  "steal": "Turn categorised transactions into timely, personal nudges, like flagging that food delivery spend is well above last month and suggesting a savings pot move on payday.",
+  "north_star": "Monthly active users with a salary credit: salary accounts bring balances, spend and credit eligibility.",
+  "metrics": [
+   "Funded account rate within 30 days|Many open accounts but never add money; this is the first leak.",
+   "Monthly balance per active user|Shows whether Jupiter holds real money or just spare change.",
+   "Credit product uptake among actives|Lending is where unit economics can work.",
+   "Insight-to-action rate|Tests whether money insights actually change behaviour."
+  ],
+  "interview": [
+   "Indian neobank economics are weak. How would you make Jupiter profitable?|Use the account as a data and engagement layer, then earn on credit and investments where spend data improves targeting and risk.",
+   "Users open accounts but never fund them. Debug.|Map the funnel from KYC to first deposit, find drop-off steps, then test reasons to fund like salary switch help or a starter reward.",
+   "Should Jupiter try to become a bank?|Weigh control and deposit economics against capital needs and long licensing timelines, and consider partnerships or lending licences first."
+  ]
+ },
+ {
+  "n": 8,
+  "name": "Cash App",
+  "market": "US",
+  "category": "Peer-to-peer payments and everyday money app",
+  "one_liner": "Send money by a $cashtag, then bank, invest and buy bitcoin in the same app.",
+  "what": "Cash App, owned by Block, lets Americans send and receive money, get paychecks, spend with a debit card, invest in stocks and buy bitcoin. It is strong with younger and lower-income users underserved by traditional banks.",
+  "model": "It charges a fee to move money out instantly instead of waiting, earns interchange on its card, and earns from bitcoin sales and small loans. Businesses also pay fees on payments received through it.",
+  "goods": [
+   "The $cashtag makes sending money as simple as sharing a username, a viral loop where every payment invites a new user.",
+   "Boosts give instant discounts at chosen merchants on the card, a clear reason to spend through Cash App.",
+   "Direct deposit and a debit card give banking to people who find traditional banks costly or unwelcoming."
+  ],
+  "bads": [
+   "Instant, hard-to-reverse transfers attract scams and fraud, harming vulnerable users and drawing regulator scrutiny.",
+   "Bitcoin revenue swings with crypto prices and adds little profit, making headline revenue noisy.",
+   "Customer support has long been criticised as thin, painful when money goes missing."
+  ],
+  "steal": "Let the user pick one personalised merchant discount applied automatically at the till, as Boosts do, ranked by the recommendation engine on their real spending.",
+  "north_star": "Monthly transacting actives: Block reports it, and it reflects real money movement through the app.",
+  "metrics": [
+   "Inflows per transacting active|Block's key measure of how much money users route through Cash App.",
+   "Share of actives with direct deposit|Paychecks signal primary-account status.",
+   "Boost usage rate|Shows whether card rewards drive spend through Cash App.",
+   "Fraud and scam loss rate|A trust guardrail on fast P2P payments."
+  ],
+  "interview": [
+   "Scam reports rise sharply. What do you do?|Find the dominant scam pattern, add friction like warnings and holds only for risky transfers, and track fraud losses against good-user drop-off.",
+   "How would you grow inflows per active?|Push direct deposit with early pay perks, then add saving and investing so money stays in the app instead of moving out.",
+   "Should Cash App charge more for instant transfers?|Test price elasticity by segment, weighing fee revenue against users moving money elsewhere."
+  ]
+ },
+ {
+  "n": 9,
+  "name": "Zerodha Kite",
+  "market": "India",
+  "category": "Discount stockbroking",
+  "one_liner": "The broker that killed percentage brokerage in India with a flat fee and no marketing.",
+  "what": "Zerodha's Kite app lets Indians trade stocks, futures and options, with Coin for direct mutual funds. It serves active traders and long-term investors who want low costs and a fast, clean terminal.",
+  "model": "Equity delivery is free; it charges a small flat fee per intraday and derivatives order. It also earns from margin funding interest and account charges, run lean, bootstrapped and profitable without outside funding.",
+  "goods": [
+   "Flat, simple pricing replaced confusing percentage brokerage and became the category standard competitors had to copy.",
+   "Its free Varsity learning content builds trust and pulls in users at near-zero acquisition cost.",
+   "Nudges warn users before risky actions, such as trading thinly traded stocks, signalling that the broker is on the user's side."
+  ],
+  "bads": [
+   "Revenue leans heavily on derivatives trading, exposed to regulator curbs and to the fact that most retail traders lose money.",
+   "Lost the top spot by active clients to Groww, as its pro-trader focus felt intimidating to first-time investors.",
+   "Product breadth is narrow compared with app-first rivals, slowing cross-sell into credit or wealth products."
+  ],
+  "steal": "Let the recommendation engine sometimes advise against an action, like warning before a costly overdraft or risky trade, because honest no recommendations make the yes recommendations more trusted.",
+  "north_star": "Active clients trading at least once a month: shows a habit, which drives revenue and word-of-mouth.",
+  "metrics": [
+   "Share of revenue from derivatives|Concentration risk to track against regulatory changes.",
+   "Order latency and uptime on peak days|Speed and reliability are the core promise for traders.",
+   "Nudge acceptance rate|Shows whether warnings change behaviour or are ignored.",
+   "New investor share of signups|Tracks progress beyond the active-trader base."
+  ],
+  "interview": [
+   "Zerodha does almost no paid marketing. Would you change that?|Keep word of mouth as the engine, but test targeted acquisition for first-time investors, judged on long-term retention, not signups.",
+   "Derivatives revenue falls after new rules. What next?|Diversify into recurring revenue like mutual funds, margin products and premium tools, ranked by fit and margin.",
+   "How would you measure if Nudges work?|Compare loss rates and complaints between nudged and holdout users, watching for trading drop-off and trust scores."
+  ]
+ },
+ {
+  "n": 10,
+  "name": "Monzo",
+  "market": "UK",
+  "category": "Digital bank",
+  "one_liner": "The coral card bank that made instant spend alerts and money pots the norm in the UK.",
+  "what": "Monzo is a UK licensed bank offering current accounts, savings, loans, overdrafts, paid plans and business accounts through an app. It started with young, digital-first users and now targets mainstream customers as their main bank.",
+  "model": "It earns interchange on card spend, interest on loans, overdrafts and its pay-later product, and monthly fees from paid plans and business accounts. Customer deposits fund lending and earn interest.",
+  "goods": [
+   "Real-time spend notifications and instant categorisation set a new standard that older banks rushed to copy.",
+   "Pots and payday tools like getting paid early make budgeting automatic and push users to move salary in.",
+   "Built a fiercely loyal community early, using public forums and transparency to shape product decisions."
+  ],
+  "bads": [
+   "Rapid growth strained financial crime controls, which drew regulator attention and showed the cost of scaling too fast.",
+   "Took many years to become profitable, as early revenue per customer was too low for its costs.",
+   "Early US expansion was slow and hard, showing that a UK brand advantage does not travel easily."
+  ],
+  "steal": "On payday, recommend a split of salary into bills, savings and spending pots based on the user's own past months, executed in one tap.",
+  "north_star": "Monthly active customers paid into Monzo: salary deposits make it the main bank, powering deposits, spend and lending.",
+  "metrics": [
+   "Share of customers with salary deposits|Primary-account status drives most value.",
+   "Deposits per customer|Funds lending and shows trust in Monzo as a real bank.",
+   "Paid plan subscriber share|Fee income that does not rely on credit risk.",
+   "Lending loss rate|Guardrail as lending becomes a bigger profit driver."
+  ],
+  "interview": [
+   "How would Monzo grow salary deposits?|Reduce switching effort with assisted switching, then reward it with early pay and automated budgeting that only works with salary in.",
+   "Fraud losses rise. How do you balance safety and smooth payments?|Add risk-based friction only on unusual payments, measuring fraud prevented against good-payment drop-off and complaints.",
+   "Should Monzo prioritise US growth or UK depth?|Compare expected value: UK cross-sell has known demand and a licence, while US needs heavy spend for an uncertain wedge."
+  ]
+ },
+ {
+  "n": 11,
+  "name": "Paytm",
+  "market": "India",
+  "category": "Merchant payments, devices and financial services",
+  "one_liner": "India's original wallet super app, now mainly a merchant payments and loan distribution business.",
+  "what": "Paytm offers UPI and other payments, bill payments, ticketing and loans for consumers, plus QR codes, payment speakers and card machines for merchants. It serves both mass-market consumers and millions of small shops.",
+  "model": "It earns fees from merchants on card and other non-UPI payments, monthly rentals on its speaker and card devices, commissions for distributing loans for partner lenders, and some commerce such as ticketing.",
+  "goods": [
+   "First mover in digital wallets, especially during the 2016 demonetisation, which built huge early awareness and merchant reach.",
+   "Turned merchant devices into subscription revenue, creating steady income from a payment mode that earns nothing itself.",
+   "Merchant payment flows give data to recommend small loans for partner lenders, turning payments into credit distribution."
+  ],
+  "bads": [
+   "RBI's 2024 curbs on Paytm Payments Bank hit its wallet and banking products and damaged trust.",
+   "Lost consumer UPI leadership to PhonePe and Google Pay, as UPI made the wallet's early edge irrelevant.",
+   "The super app spread across too many services, diluting focus and making the home screen cluttered."
+  ],
+  "steal": "Use a merchant's or customer's own transaction flow to pre-approve small credit lines, offered right inside the payment journey, as Paytm does with merchant loans.",
+  "north_star": "Merchants with an active device subscription: shows sticky, paying merchant relationships that also feed lending.",
+  "metrics": [
+   "Device subscription churn|Recurring revenue only works if merchants keep devices.",
+   "Loan disbursals per thousand active merchants|Measures how well payments convert into credit distribution.",
+   "Partner lender default rates|Lenders stop partnering if Paytm-sourced loans perform badly.",
+   "Consumer monthly transacting users|Consumer reach keeps merchants valuing Paytm acceptance."
+  ],
+  "interview": [
+   "After the Payments Bank curbs, how would you rebuild trust?|Be transparent about what changed, keep core payments flawless, and add compliance visibly before chasing growth.",
+   "Should Paytm focus on consumers or merchants?|Merchants: they bring recurring device revenue and lending data, while consumer UPI is crowded and earns little.",
+   "How would you grow merchant lending safely?|Underwrite on payment flow history, start small with repayments deducted from daily settlements, and tighten by default rates."
+  ]
+ },
+ {
+  "n": 12,
+  "name": "Wise",
+  "market": "UK/global",
+  "category": "International money transfers and multi-currency accounts",
+  "one_liner": "Send money abroad at the real exchange rate with the fee shown upfront.",
+  "what": "Wise lets people and businesses send money internationally, hold many currencies and spend with a card abroad. It serves migrants, freelancers, travellers and small businesses, and powers transfers for some banks.",
+  "model": "It charges a visible fee per transfer and converts at the mid-market rate, instead of hiding a markup in the rate. It also earns interest on customer balances, card interchange and fees from banks using its infrastructure.",
+  "goods": [
+   "Radical price transparency exposed hidden bank FX markups and turned price into a trust-building marketing message.",
+   "Local bank accounts in many countries let it match flows so money often does not physically cross borders, cutting cost and time.",
+   "Clear speed and arrival estimates reduce the anxiety of sending money to family abroad."
+  ],
+  "bads": [
+   "Users can easily compare prices and switch, so loyalty depends on staying cheapest.",
+   "Income from interest on balances rises and falls with rates, adding volatility to profits.",
+   "Operating under many licences and countries makes compliance heavy and limits how fast it can launch."
+  ],
+  "steal": "Promise a full price and arrival time before the user confirms every transfer, then track performance against that promise.",
+  "north_star": "Cross-border volume from active customers: Wise reports it, and it ties customer value directly to revenue.",
+  "metrics": [
+   "Share of transfers arriving instantly|Speed is a core promise and a competitive edge.",
+   "Average take rate per transfer|Wise aims to keep cutting prices; this tracks that trade-off.",
+   "Repeat sender rate|Most cross-border needs are recurring, like family support.",
+   "Wise Platform volume|Business infrastructure can scale beyond the consumer app."
+  ],
+  "interview": [
+   "Wise keeps cutting prices. Is that smart?|Yes if lower prices bring volume that lowers unit costs, creating a cost advantage rivals cannot match; monitor margin.",
+   "How would you prioritise a new corridor?|Size the flow, current pricing pain, local payout options and regulatory cost, then launch where the gap versus banks is largest.",
+   "Transfer delays rise in one corridor. Debug.|Check compliance holds, local payout partner issues and funding method mix for that corridor before broad changes."
+  ]
+ },
+ {
+  "n": 13,
+  "name": "slice",
+  "market": "India",
+  "category": "Youth credit turned digital small finance bank",
+  "one_liner": "Started as an easy credit card for young Indians and pivoted to UPI and banking when the rules changed.",
+  "what": "slice offers payments, credit and savings for young, digitally native Indians, many with little credit history. It began with a card-like credit line and has since merged with a small finance bank to offer banking products.",
+  "model": "Historically it earned interest and fees on credit lines and card interchange. As a bank, it now earns mainly from lending, funded by customer deposits, plus payment and card income.",
+  "goods": [
+   "Targeted young, thin-file users with simple credit, such as splitting a bill into a few months, that banks ignored.",
+   "A youthful brand and fast app onboarding made credit feel approachable instead of bureaucratic.",
+   "Pivoted quickly to UPI-based products when its original card model was disrupted, showing strong execution speed."
+  ],
+  "bads": [
+   "Its original model depended on loading credit lines onto prepaid cards, which RBI rules stopped in 2022.",
+   "Lending to thin-file young users carries high default risk, especially when growth is prioritised.",
+   "Repeated changes in product identity can confuse users about what slice is for."
+  ],
+  "steal": "Put credit where users already pay: offer a small UPI credit line to users whose payment patterns show short cash gaps, instead of pushing a separate card.",
+  "north_star": "Monthly active borrowers repaying on time: balances growth and credit quality, the core of a lending-led bank.",
+  "metrics": [
+   "First-month default rate|Early warning on thin-file underwriting.",
+   "Credit line utilisation|Shows whether users actually need and use the line.",
+   "Deposit growth per active customer|A bank needs stable funding, not only borrowers.",
+   "Share of UPI spend on credit|Tracks adoption of the new UPI-led credit model."
+  ],
+  "interview": [
+   "How would slice underwrite users with no credit history?|Start with small limits using alternative data like payment behaviour, then grow limits on good repayment.",
+   "Its core product was hit by a rule change. How do you respond?|Identify the user job that still exists, rebuild within the new rules quickly, and protect users and lenders during migration.",
+   "Should slice prioritise deposits or lending growth?|Deposits first, because cheap, stable funding is what makes lending profitable as a bank."
+  ]
+ },
+ {
+  "n": 14,
+  "name": "Robinhood",
+  "market": "US",
+  "category": "Commission-free stock, options and crypto trading",
+  "one_liner": "Made stock trading free and mobile-first, then earns from order flow, interest and subscriptions.",
+  "what": "A US app for buying stocks, options, ETFs and crypto with no commission. Built for first-time, mobile-native investors who found brokers expensive and intimidating.",
+  "model": "Market makers pay it for routing customer orders to them (payment for order flow), and it earns interest on customer cash and margin loans. It also earns from crypto trading and the Robinhood Gold subscription.",
+  "goods": [
+   "Zero commission and fractional shares removed the two biggest barriers for small investors, turning a costly chore into a one-tap action.",
+   "Very simple onboarding and order flow; opening an account and placing a first trade takes minutes, which drove strong word-of-mouth growth.",
+   "The Gold subscription bundles margin, higher cash interest and research, creating recurring revenue less tied to trading volumes."
+  ],
+  "bads": [
+   "Revenue depends heavily on trading activity, especially options and crypto, so it swings with market mood and invites gamification criticism.",
+   "The 2021 meme-stock buying restrictions badly hurt trust; users learned that clearing requirements could block their trades without warning.",
+   "Payment for order flow faces ongoing regulatory debate; a ban or tight limits would remove a core revenue line."
+  ],
+  "steal": "Use free, fractional, one-tap first actions to get users to try a new product category, like a ₹100 first mutual fund or FD inside the bank app, then upsell a bundled subscription.",
+  "north_star": "Net deposits into funded accounts: shows trust and wallet share growing, not just trading excitement.",
+  "metrics": [
+   "Funded accounts|Users who actually moved money in, the true base for revenue",
+   "Assets under custody per user|Shows whether customers consolidate savings here or keep a small test account",
+   "Gold subscribers and attach rate|Recurring revenue that smooths out volatile trading income",
+   "Revenue mix by source|Tracks dependence on options and crypto versus interest and subscriptions"
+  ],
+  "interview": [
+   "Robinhood is accused of gamifying investing. How would you redesign it responsibly?|Add friction and education for options and margin, reward long-term actions like recurring investing, and judge success by retained assets, not trade count.",
+   "Trading volume drops 40 percent in a bear market. What do you do?|Check whether it is market-wide or share loss, then lean on less cyclical revenue such as cash interest, retirement accounts, recurring investing and Gold, while protecting retention.",
+   "Should Robinhood launch a full bank account?|Yes if it lifts deposits and daily engagement; weigh licence and compliance cost against higher lifetime value."
+  ]
+ },
+ {
+  "n": 15,
+  "name": "Google Pay",
+  "market": "India",
+  "category": "UPI payments and financial product distribution",
+  "one_liner": "Turned UPI into a habit with rewards and contact-based payments, then distributes loans and other products.",
+  "what": "A UPI app for paying friends, shops, bills and recharges straight from a bank account. One of the two largest UPI apps in India, alongside PhonePe.",
+  "model": "UPI payments earn almost nothing because merchant fees on UPI are zero. Money comes from distributing partner products, mainly personal and merchant loans from partner lenders, plus merchant offers and ads, while the app also strengthens Google's wider ecosystem.",
+  "goods": [
+   "Contact-list and chat-style payment history made paying people feel like messaging, which lowered fear for first-time digital payment users.",
+   "Rewards like scratch cards and festive campaigns built a daily habit fast, with referral bonuses driving early viral growth.",
+   "Google's brand and reliability gave strong trust in a category where users worry about fraud and failed transactions."
+  ],
+  "bads": [
+   "Zero MDR on UPI means huge volumes with little direct revenue; it relies on cross-sell that many users ignore.",
+   "Heavy dependence on bank UPI uptime; failed or pending transactions damage trust, yet the app controls little of that stack.",
+   "Regulators have discussed caps on any single app's share of UPI volume, which could limit growth for market leaders."
+  ],
+  "steal": "Show payment history as a conversation per person or merchant, and trigger recommendations in that context, such as offering a split, a reminder or a loan right where the user is already looking.",
+  "north_star": "Monthly transacting users: payments are the habit that makes every cross-sell possible.",
+  "metrics": [
+   "Transactions per user per month|Measures habit strength, the base for all monetisation",
+   "Payment success rate|Failed payments break trust faster than anything else in UPI",
+   "Loan disbursals via partners|Main monetisation lever; tracks whether payment users convert to credit",
+   "Merchant share of transactions|Shows the shift from P2P to P2M, where offers and ads earn"
+  ],
+  "interview": [
+   "How would you monetise Google Pay India without charging users for UPI?|Use payments data to distribute high-margin products, credit first, then insurance and gold, plus merchant ads; keep payments free as the acquisition and engagement engine.",
+   "Payment success rate drops 3 points on a Friday evening. Diagnose it.|Segment by bank, app version and UPI flow (collect, intent, QR); a single remitter bank outage is the usual cause, so check bank and NPCI status first.",
+   "Should Google Pay keep scratch card rewards now that UPI is mainstream?|Shift from blanket cashback to targeted rewards for new behaviours, like a first loan, and measure incremental retention."
+  ]
+ },
+ {
+  "n": 16,
+  "name": "Chime",
+  "market": "US",
+  "category": "Mobile-only banking for everyday Americans",
+  "one_liner": "A fee-free mobile bank account that earns mainly from debit card swipes.",
+  "what": "A US app offering checking and savings accounts, held at partner banks, with no monthly fees and early access to paychecks. Built for paycheck-to-paycheck workers poorly served by fee-heavy big banks.",
+  "model": "Most revenue is interchange, the fee merchants pay each time a Chime debit card is used. Because its partner banks are smaller banks, that interchange rate is higher than the largest banks can charge. It also earns from optional add-ons such as instant pay advances.",
+  "goods": [
+   "Getting paid up to two days early via direct deposit is a simple, concrete benefit that pushes users to move their salary.",
+   "SpotMe lets eligible users overdraw a small amount without fees, directly attacking the overdraft fees users hate at big banks.",
+   "The Credit Builder card helps people with thin or poor credit build history without interest or a credit check."
+  ],
+  "bads": [
+   "Revenue depends on card spending and interchange rules; any regulatory change to debit interchange would hit the core model hard.",
+   "As a non-bank relying on partner banks, it has less direct control over compliance, account freezes and customer issues.",
+   "Users often report frozen or closed accounts and slow support, damaging trust with customers who live close to the edge."
+  ],
+  "steal": "Make salary credit the core hook: reward users who route their paycheck in with visible benefits like early salary access or a small fee-free buffer, then recommend products off that steady inflow.",
+  "north_star": "Active members with direct deposit: primary-account status drives spending, interchange and retention.",
+  "metrics": [
+   "Direct deposit penetration|Share of users who route salary here, the sign of primary account status",
+   "Debit spend per active member|Drives interchange revenue directly",
+   "SpotMe usage and repayment|Tests whether the fee-free buffer builds loyalty without credit losses",
+   "Support contacts per 1,000 members|Early warning on freezes and errors that erode trust"
+  ],
+  "interview": [
+   "How would Chime grow revenue beyond interchange?|Add cash-flow products like pay advances, credit building and small loans, priced transparently, without recreating the fees it attacks.",
+   "Direct deposit signups drop after a redesign. What do you check?|Map the funnel steps (employer search, form download, payroll switch), compare cohort conversion before and after, and look for added friction or broken payroll integrations.",
+   "How do you balance fraud controls with frozen-account complaints?|Tiered risk scoring so most users see no friction, clear reasons and fast human review on freezes, and track both fraud losses and wrongful freezes."
+  ]
+ },
+ {
+  "n": 17,
+  "name": "Razorpay",
+  "market": "India",
+  "category": "Online payments and banking for businesses",
+  "one_liner": "A developer-friendly payment gateway that grew into a full money stack for Indian businesses.",
+  "what": "Lets Indian businesses accept online payments by card, UPI, netbanking and wallets, and manage payouts, payroll and business banking. Started with startups and developers, now also serves large enterprises.",
+  "model": "It takes a small percentage of each payment, though UPI and RuPay debit payments carry zero merchant fees by regulation, which squeezes margins. It also earns from payouts and current accounts (RazorpayX), partner loans, offline POS and add-ons like subscriptions.",
+  "goods": [
+   "Clean APIs, good documentation and quick onboarding won developers first, who then kept Razorpay as their companies grew.",
+   "Expanded from checkout into payouts, payroll, current accounts and lending, raising revenue per merchant and making switching harder.",
+   "Smart routing across banks and payment methods improves success rates, which directly increases merchant revenue and is easy to prove."
+  ],
+  "bads": [
+   "Zero MDR on UPI shifts volume to a method that earns nothing, while card fees face competitive and regulatory pressure.",
+   "Gateway services are close to a commodity; big merchants negotiate hard and often split traffic across several providers.",
+   "Sitting in the money flow brings heavy compliance duties, and merchant fraud or onboarding lapses can trigger regulator action."
+  ],
+  "steal": "Sell on measured outcomes: show each customer a simple view of what your product earned or saved them, as Razorpay does with success rate gains, and use it to drive upgrades.",
+  "north_star": "Total payment volume from active merchants: captures merchant growth and share of their payments.",
+  "metrics": [
+   "Payment success rate|Every failed payment is lost merchant revenue; the clearest proof of value",
+   "Net take rate|Revenue per rupee processed, tracking pressure from zero MDR and big-merchant pricing",
+   "Products per merchant|Cross-sell depth that raises switching costs and lifetime value",
+   "Merchant churn by cohort|Shows whether merchants stay as they grow or move to rivals"
+  ],
+  "interview": [
+   "UPI is now a large share of Razorpay's volume but earns no MDR. What is the strategy?|Treat UPI as the entry product and monetise around it: value-added services, payouts, lending from transaction data, and premium features for large merchants.",
+   "How would you design a lending product using payment data?|Underwrite on daily settlement flows, repay automatically from future settlements, and start small with the best cohorts to learn default rates before scaling.",
+   "A large merchant threatens to leave over pricing. What do you do?|Quantify your value, such as success rate uplift and reconciliation savings, and offer tiered pricing tied to volume and products used, not one-off discounts."
+  ]
+ },
+ {
+  "n": 18,
+  "name": "Affirm",
+  "market": "US",
+  "category": "Buy now, pay later loans at checkout",
+  "one_liner": "Lets shoppers split purchases into fixed payments at checkout, with no late fees and merchants paying much of the cost.",
+  "what": "A US point-of-sale lender offering pay-in-four and longer monthly instalment loans at checkout, plus the Affirm Card. Aimed at shoppers who want transparent payments instead of revolving card debt.",
+  "model": "Merchants pay Affirm a fee per transaction because instalments raise conversion and basket size. Consumers pay interest on many longer-term loans, and Affirm earns interchange on its card. It funds loans through bank partners, warehouse lines and selling or securitising loans.",
+  "goods": [
+   "No late fees or compounding interest, with the total cost shown upfront, gives a clear trust message against credit cards.",
+   "Large merchant and platform partnerships put Affirm directly in checkout flows, giving distribution without heavy consumer marketing spend.",
+   "Underwriting each purchase separately, rather than giving a fixed credit line, lets it price risk per item and merchant."
+  ],
+  "bads": [
+   "Funding costs rise with interest rates, squeezing margins, since merchant fees and consumer pricing cannot adjust as quickly.",
+   "Volume is concentrated in a few large merchants and platforms; losing one partnership can noticeably hurt growth.",
+   "Stacking several BNPL loans across providers can hide total debt, raising regulatory concern and future credit risk."
+  ],
+  "steal": "Show the exact total cost and every payment date before the user commits to any EMI or loan in the bank app; plain upfront pricing builds trust that lifts acceptance.",
+  "north_star": "Gross merchandise volume with healthy credit performance: growth only counts if loans are repaid.",
+  "metrics": [
+   "Revenue less transaction costs as a share of GMV|Unit economics after funding, losses and processing",
+   "30-plus day delinquency rate|Early credit health signal before charge-offs show up",
+   "Repeat user rate|Repeat borrowers are cheaper to acquire and safer to underwrite",
+   "Merchant conversion lift|Proves value to merchants, justifying the fee they pay"
+  ],
+  "interview": [
+   "Affirm charges no late fees. How does that affect product and risk?|It strengthens trust and brand but removes a penalty lever, so underwriting must be tighter and reminders and autopay must do the work late fees would.",
+   "How would you decide whether to push further into in-store payments?|Size in-store spend in target categories, check integration cost and fraud risk, then pilot with online partners whose users already know Affirm.",
+   "BNPL is criticised for encouraging overspending. How would you respond as PM?|Add affordability checks, show total outstanding across loans, cap new loans for stretched users, and track repayment health alongside volume."
+  ]
+ },
+ {
+  "n": 19,
+  "name": "Navi",
+  "market": "India",
+  "category": "Loans, insurance, mutual funds and UPI in one app",
+  "one_liner": "A digital-first financial app that uses cheap UPI payments to acquire users for loans, insurance and low-cost funds.",
+  "what": "An Indian app founded by Flipkart co-founder Sachin Bansal, offering instant personal loans, home loans, health insurance, low-cost index funds and UPI payments. Aimed at mass-market digital users who want simple, fast, paperless products.",
+  "model": "Most money comes from interest on loans made by its own NBFC. It also earns premiums from health insurance and fees from its mutual fund business. UPI earns little directly; cashback brings users in cheaply, who are then offered loans and other products.",
+  "goods": [
+   "Fully digital loan journeys with instant approval and disbursal remove paperwork and branch visits for mass-market borrowers.",
+   "Owning lending, insurance and asset management licences lets Navi control product and pricing rather than earn small referral fees.",
+   "Low-cost index funds offer a simple, cheap entry into investing, matching its no-frills positioning against expensive active funds."
+  ],
+  "bads": [
+   "Growth via aggressive UPI cashback can attract deal seekers who never take a loan, making acquisition cost hard to recover.",
+   "Unsecured lending to mass-market users carries high credit risk, and loan pricing draws close attention from the regulator.",
+   "Running payments, loans, insurance and funds at once can blur the brand and stretch focus across very different businesses."
+  ],
+  "steal": "Use everyday payments as a low-cost data and acquisition layer, then trigger relevant offers, like a pre-approved loan or a cover top-up, from actual spending patterns instead of generic banners.",
+  "north_star": "Users with two or more active products: shows the payments-to-financial-products funnel working.",
+  "metrics": [
+   "UPI-to-loan conversion rate|Tests whether cashback-acquired users ever become profitable",
+   "Acquisition cost per lending customer|Must stay well below expected lifetime interest income",
+   "Early default rate by cohort|Defaults in the first few months flag underwriting mistakes fast",
+   "Insurance claim settlement time|Speed of payouts is the main trust signal in health insurance"
+  ],
+  "interview": [
+   "Navi gets millions of UPI users via cashback but few take loans. What do you do?|Segment users by credit potential, stop blanket cashback, target rewards at high-value behaviours, and build context-based loan offers tied to spending patterns.",
+   "How would you set the interest rate for an instant personal loan?|Price by risk tier using bureau and cash flow data to cover funding cost, expected loss and operations, and keep pricing transparent.",
+   "Should a lending-led company also run a mutual fund business?|Only if shared customers and trust lower acquisition cost; judge it on cross-sell rates and standalone economics, not breadth."
+  ]
+ },
+ {
+  "n": 20,
+  "name": "Venmo",
+  "market": "US",
+  "category": "Social peer-to-peer payments",
+  "one_liner": "Made splitting bills a social activity, then has worked to monetise friends paying friends.",
+  "what": "A US app, owned by PayPal, for sending money to friends, with a social feed of payments and emoji notes. Popular with younger users for splitting rent, meals and trips.",
+  "model": "Standard transfers funded from a bank account or balance are free. Venmo earns from instant transfer fees to a bank, a fee for paying with a credit card, fees from merchants and business profiles accepting Venmo, and interchange on its debit and credit cards.",
+  "goods": [
+   "The social feed turned payments into content, so every transaction advertised the app to friends and drove viral growth.",
+   "Fast, simple splitting with notes and emoji fits how young people actually share costs, so the brand became a verb.",
+   "Instant transfer for a small fee is a smart monetisation lever: users pay only when they value speed."
+  ],
+  "bads": [
+   "A public-by-default payment feed raised serious privacy concerns, exposing who users pay and when, with many unaware of settings.",
+   "Most usage is free friend-to-friend transfers, so turning a huge engaged base into revenue has been slow and hard.",
+   "Scams and mistaken payments are hard to reverse, and P2P payments carry weak buyer protection compared with card purchases."
+  ],
+  "steal": "Charge only for speed or convenience on top of a free core, like instant transfers, and surface it at the exact moment users care, such as an urgent withdrawal.",
+  "north_star": "Monthly active users who also use a monetised feature: links engagement to revenue.",
+  "metrics": [
+   "Payment volume per active user|Shows depth of use and potential for fees",
+   "Instant transfer take-up rate|Main fee lever; measures how much users value speed",
+   "Pay with Venmo merchant volume|Shift from free P2P to merchant payments that earn fees",
+   "Fraud and scam loss rate|Rising scams quickly erode trust in an irreversible payment app"
+  ],
+  "interview": [
+   "How would you monetise Venmo without hurting free P2P?|Keep P2P free and monetise adjacent intent: instant transfers, cards, merchant checkout and business profiles, using the social graph for discovery.",
+   "Venmo's feed has been public by default. Would you change it?|Yes, default to private or friends-only; virality comes more from payment requests and notifications than public posts, and privacy trust matters more long term.",
+   "How do you measure whether the social feed still matters?|Run holdout tests hiding the feed for some users and compare retention, payment frequency and invite rates."
+  ]
+ },
+ {
+  "n": 21,
+  "name": "Jar",
+  "market": "India",
+  "category": "Daily micro-savings in digital gold",
+  "one_liner": "Turns spare change and small daily amounts into digital gold, making saving automatic for first-time savers.",
+  "what": "An Indian app that lets users save small amounts daily, or round up spare change from spending, into 24 karat digital gold held through partners. Aimed at young, lower-income users with no savings habit.",
+  "model": "Jar earns a margin or commission on gold bought and sold through its partner gold providers, and users can convert savings into physical coins. It aims to cross-sell other financial products to its growing savings base.",
+  "goods": [
+   "Tiny default amounts like ten rupees a day via UPI autopay remove the mental barrier of saving a large sum.",
+   "Gold is culturally trusted in India, so it is an easier first savings product than mutual funds for new savers.",
+   "Automation means saving happens without daily decisions, turning a good intention into a habit that keeps running quietly."
+  ],
+  "bads": [
+   "Digital gold sits outside SEBI and RBI regulation, so investor protection depends on the partner's vault and trustee setup.",
+   "Buy and sell spreads plus GST on gold purchases make small, frequent savings costly compared with a recurring deposit.",
+   "Small ticket sizes mean thin revenue per user, so profitability needs huge scale or successful cross-sell to other products."
+  ],
+  "steal": "Offer an opt-in daily micro-saving autopay in the bank app with a tiny default amount and a visible streak, then recommend upgrades like an RD or SIP once the habit sticks.",
+  "north_star": "Users with an active daily or weekly saving mandate: the habit is the product.",
+  "metrics": [
+   "Autopay mandate retention at 30 and 90 days|Shows whether saving becomes a lasting habit",
+   "Average saved balance per user|Drives revenue and shows real value created",
+   "Early withdrawal rate|High selling soon after buying means users treat it as a wallet, not savings",
+   "Cross-sell conversion|Needed to make tiny-ticket economics work"
+  ],
+  "interview": [
+   "Jar users cancel autopay after one month. How do you fix retention?|Find the drop points, such as low balance days or gold price dips, then add flexible pauses, goals and progress nudges instead of all-or-nothing mandates.",
+   "Is digital gold the right first product for new savers?|It wins on trust and simplicity but loses on cost and regulation; a good PM is transparent about spreads and offers a path to regulated options.",
+   "How would Jar make money from users saving ten rupees a day?|Lifetime value beats per-transaction margin: maximise retention, grow ticket size over time and cross-sell higher-margin products."
+  ]
+ },
+ {
+  "n": 22,
+  "name": "M-Pesa",
+  "market": "Kenya",
+  "category": "Mobile money for the unbanked",
+  "one_liner": "Turned any basic phone into a wallet, with corner-shop agents acting as human ATMs.",
+  "what": "A mobile money service from Safaricom, launched in Kenya in 2007, that lets people store, send and receive money via SIM menus or an app and pay merchants. Built for people without bank accounts, now used across Kenya's economy.",
+  "model": "Users pay tiered fees on sending money and withdrawing cash at agents, while merchants pay fees on Lipa na M-Pesa payments. It also earns from bill payments and from credit and savings products like Fuliza overdrafts and M-Shwari, run with partner banks.",
+  "goods": [
+   "A dense agent network lets people deposit and withdraw cash nearby, solving the cash-to-digital problem that kills most wallets.",
+   "Works on basic feature phones via SIM menus, so it reached rural, low-income users that smartphone-only apps would miss.",
+   "Built around one simple need, urban workers sending money home, which drove trust, habit and strong network effects."
+  ],
+  "bads": [
+   "Transaction fees are a real cost for poor users, and fee levels draw steady political and regulatory attention.",
+   "Easy mobile credit like Fuliza can push users into repeated borrowing, raising debt and consumer protection concerns.",
+   "Its dominance raises competition concerns and can slow interoperability, which regulators and rival providers keep pushing back against."
+  ],
+  "steal": "Design for the least connected user first: a lightweight fallback channel, such as SMS or a feature-phone flow for key bank actions, widens reach where app adoption is weak.",
+  "north_star": "Customers transacting monthly: network effects only work if people keep using it.",
+  "metrics": [
+   "Agent cash availability|Users lose trust instantly if agents have no cash or float",
+   "Monthly transactions per active user|Shows how far it is part of daily life",
+   "Merchant payment share of volume|Shift from P2P to commerce broadens revenue",
+   "Credit repayment rate|Keeps overdraft and loan products healthy and safe for users"
+  ],
+  "interview": [
+   "Why did M-Pesa succeed where many mobile money launches failed?|It solved a clear need, sending money home, had a trusted telecom brand with a large base, and built an agent network to handle cash in and out.",
+   "How would you launch M-Pesa in a new country?|Check regulation, telecom share and cash habits, then start with one strong use case and invest early in agent density and liquidity.",
+   "How would you cut fees for poor users without hurting revenue?|Make small transfers cheaper or free to grow volume, and recover revenue from merchant payments, credit and higher-value transfers."
+  ]
+ },
+ {
+  "n": 23,
+  "name": "INDmoney",
+  "market": "India",
+  "category": "Investing and net worth tracking",
+  "one_liner": "Tracks all your money in one place and lets Indians invest in US and Indian stocks and funds.",
+  "what": "An Indian app for tracking net worth across accounts and investing in Indian stocks, direct mutual funds and US stocks. Aimed at salaried, digitally savvy investors who want one dashboard for their money.",
+  "model": "Direct mutual funds earn it no commission, so they mainly attract and retain users. Revenue comes from charges around US stock investing and remittance, from Indian stock broking, and from distributing other financial products such as credit and deposits.",
+  "goods": [
+   "Pulling balances from banks, funds, stocks and EPF into one net worth view gives a strong recurring reason to open the app.",
+   "Making US stock investing simple, with fractional shares and in-app remittance, solved a real pain for Indian investors.",
+   "Commission-free direct mutual funds build trust and position the app as aligned with the investor rather than the fund house."
+  ],
+  "bads": [
+   "Commission-free funds attract users but earn nothing, so profitability depends on trading revenue and cross-sell that may lag.",
+   "US investing faces friction from LRS limits and tax collected at source on large remittances, which limits ticket size.",
+   "It competes with large, focused brokers like Zerodha and Groww, so it must win on breadth while matching their execution."
+  ],
+  "steal": "Use a full net worth view, with consent via the account aggregator framework, to power recommendations: spot idle cash or high-cost debt elsewhere and suggest the next best action.",
+  "north_star": "Assets invested through the app: shows real trust beyond tracking.",
+  "metrics": [
+   "Tracked-to-invested conversion|Shows whether dashboard users become investing customers",
+   "Linked accounts per user|More linked data improves insights and stickiness",
+   "Monthly active US stock investors|Core revenue line, sensitive to remittance friction",
+   "Revenue per investing user|Tests whether breadth beats focused brokers on economics"
+  ],
+  "interview": [
+   "Many users track net worth but few invest. How do you convert them?|Use tracked data for specific, timely nudges, such as idle savings or high-cost funds, and make switching one tap with the savings clearly shown.",
+   "How would you use account aggregator data responsibly?|Ask for consent only for clear user benefits, show what is used and why, allow easy revocation, and never use it in ways users would find surprising.",
+   "Should INDmoney keep betting on US stocks?|It is a differentiator, but regulation and tax cap its size, so treat it as a hook and build durable revenue in Indian broking and wealth products."
+  ]
+ },
+ {
+  "n": 24,
+  "name": "Alipay",
+  "market": "China",
+  "category": "Payments super app and financial services platform",
+  "one_liner": "Started as escrow for online shopping and became China's everyday payments, wealth and credit super app.",
+  "what": "A Chinese app run by Ant Group, an Alibaba affiliate, for QR code payments, transfers, bills, wealth products, credit and mini programs for daily services. Used by hundreds of millions of people and merchants.",
+  "model": "It charges merchants a small fee on payments and earns fees from distributing money market funds, insurance and loans, where partner banks fund most of the credit. Mini programs and services inside the app add further fees and ad income.",
+  "goods": [
+   "Escrow for Taobao purchases solved a real trust problem between strangers online, making early e-commerce in China possible.",
+   "QR code payments needing only a printed code let even street vendors accept digital payments cheaply and instantly.",
+   "Yu'ebao let users earn returns on idle balances with no minimum, turning a wallet into a savings product for millions."
+  ],
+  "bads": [
+   "Its scale in consumer credit drew heavy regulatory action, including the halted Ant IPO in 2020 and a major restructuring.",
+   "Super-app breadth can overwhelm users with features, ads and mini programs, making core tasks harder to find.",
+   "Holding vast behavioural data raises privacy and data control concerns, and regulators now limit how it is used for credit."
+  ],
+  "steal": "Turn idle balances into value automatically: offer a one-tap sweep of spare savings account money into a liquid fund or higher-yield option, a natural recommendation for a bank app.",
+  "north_star": "Monthly active users across payments and services: breadth of daily use drives every revenue line.",
+  "metrics": [
+   "Services used per active user|Measures super-app depth beyond payments",
+   "Merchant acceptance coverage|Payments are only useful where users can spend",
+   "Wealth assets under distribution|Main fee base from money market and fund products",
+   "Credit partner loss rates|Keeps the lending distribution model healthy for bank partners"
+  ],
+  "interview": [
+   "What made Alipay a super app, and could an Indian app copy it?|Daily payments plus trust plus an open mini program platform; in India, regulation, UPI interoperability and strong competition make a single winner less likely.",
+   "How would you prioritise features on a crowded super-app home screen?|Personalise by usage, keep core payments one tap away, rank other tiles by engagement and value, and test changes against retention.",
+   "How should a fintech respond when regulators cap its lending role?|Shift to a technology and distribution model where banks hold the risk, invest in compliance and partner economics, and diversify into fee-based services."
+  ]
+ },
+ {
+  "n": 25,
+  "name": "BharatPe",
+  "market": "India",
+  "category": "Merchant payments and lending for small shops",
+  "one_liner": "Gave small shops one free QR for all UPI apps, then lends to them using their payment data.",
+  "what": "An Indian fintech for offline merchants such as kirana stores, offering an interoperable UPI QR code, card POS machines, settlements and business loans. Aimed at small merchants poorly served by banks and card networks.",
+  "model": "UPI QR payments earn no merchant fee, so the QR is the acquisition tool. Money comes mainly from interest on merchant loans made with lending partners, plus POS rental and card fees. It also co-promoted Unity Small Finance Bank with Centrum.",
+  "goods": [
+   "A single interoperable QR accepting all UPI apps ended the clutter of separate wallet QRs that confused merchants and customers.",
+   "Daily settlement data lets it underwrite merchants who lack formal credit history, with repayments collected from daily payments.",
+   "Simple onboarding through a field sales force reached small-town merchants that digital-only acquisition would struggle to reach."
+  ],
+  "bads": [
+   "Public governance disputes involving a co-founder hurt trust and distracted leadership during a critical growth phase.",
+   "The QR itself earns nothing, so the model rests on credit, which brings default risk and regulatory scrutiny.",
+   "PhonePe, Paytm and banks offer similar QRs, sound boxes and loans, so merchant loyalty is weak and price driven."
+  ],
+  "steal": "Underwrite small business customers on their account cash flows, collect repayments automatically from daily inflows, and show pre-approved credit when inflows peak.",
+  "north_star": "Active merchants with a loan in good standing: combines engagement, lending and credit health.",
+  "metrics": [
+   "Daily active merchants|Payment activity is the data source and loyalty signal",
+   "Loan penetration among active merchants|Core monetisation of free payments",
+   "Collection efficiency|Share of dues collected on time; credit health in one number",
+   "Merchant churn to rival QRs|Shows whether the product has any moat"
+  ],
+  "interview": [
+   "How do you build a moat in merchant QR payments when the QR is free?|Layer on products merchants value, such as instant settlement, credit and bookkeeping, and use data advantages; the QR is the door, not the moat.",
+   "Defaults rise in one region's merchant loans. What do you check?|Segment by vintage, merchant type and sales agent, look for local shocks, agent-sourced fraud or policy changes, then tighten limits in that segment.",
+   "Should BharatPe build a consumer app?|Only if it strengthens the merchant side, such as driving footfall; otherwise it adds acquisition cost against stronger consumer incumbents."
+  ]
+ },
+ {
+  "n": 26,
+  "name": "SoFi",
+  "market": "US",
+  "category": "Digital bank for loans, banking and investing",
+  "one_liner": "Started with student loan refinancing and became a licensed digital bank that cross-sells to high earners.",
+  "what": "A US app offering personal, student and home loans, high-interest checking and savings, investing and credit cards. Aimed at young, high-earning professionals; it also sells banking technology through Galileo.",
+  "model": "Most revenue is net interest income on loans, funded largely by its own deposits since it became a bank. It also earns from selling loans, card interchange, and technology platform fees from Galileo serving other fintechs and banks.",
+  "goods": [
+   "Targeted high-earning graduates, a low-risk segment, with student loan refinancing as a clear money-saving first hook.",
+   "A bank charter lets it fund loans with cheaper deposits instead of costlier market funding, improving margins.",
+   "Cross-selling across loans, banking and investing, which SoFi calls its productivity loop, lowers acquisition cost per product."
+  ],
+  "bads": [
+   "Student loan refinancing is exposed to government policy, such as payment pauses and forgiveness debates, which hurt demand.",
+   "High savings rates attract deposits but can draw rate-chasing customers who leave when better offers appear elsewhere.",
+   "Running a consumer bank and a B2B tech platform together splits focus, and Galileo's clients may compete with SoFi."
+  ],
+  "steal": "Use a high-value first product to acquire a quality segment, make products per customer a core goal, and build recommendations around the next logical product.",
+  "north_star": "Products per member: captures cross-sell success and lowers acquisition cost.",
+  "metrics": [
+   "New members and new products|Tracks growth of the cross-sell base",
+   "Direct deposit members|Primary-banking relationships fund loans cheaply and stick longer",
+   "Cost of deposits versus loan yield|Core margin of the bank model",
+   "Personal loan net charge-off rate|Credit quality in its largest loan book"
+  ],
+  "interview": [
+   "How would SoFi increase products per member?|Map common journeys, like refinance then bank then invest, trigger offers at life events, and give bundle rewards for using several products.",
+   "Student loan payments were paused for years. How should SoFi have responded?|Diversify fast into personal loans and banking, keep refinance users engaged through other products, and plan for policy-driven demand swings.",
+   "Is a bank charter worth it for a fintech?|Yes when cheaper, stable deposits outweigh compliance cost and slower product changes; for lenders at scale it usually does."
+  ]
+ },
+ {
+  "n": 27,
+  "name": "Fi Money",
+  "market": "India",
+  "category": "Neobank on a partner bank",
+  "one_liner": "A mobile-first money app layered on a partner bank account, now a case study in why Indian neobanks struggle.",
+  "what": "Fi gave salaried young Indians a zero-balance savings account opened through Federal Bank, wrapped in a modern app with savings rules, insights and rewards. It has since wound down the banking services on its platform.",
+  "model": "The partner bank held the deposits and the licence, so Fi earned a share of interchange and deposit economics plus fees from cross-selling funds, loans and cards. Splitting that revenue with the bank kept margins thin.",
+  "goods": [
+   "Fast video-KYC account opening and a clean app made a savings account feel like a consumer product rather than a branch form.",
+   "Automated savings rules and goal pots turned good habits into one-time setups instead of monthly willpower.",
+   "Spend insights and a rewards currency tied to account activity gave users a reason to keep salary in the account."
+  ],
+  "bads": [
+   "Without its own banking licence, deposit and interchange revenue was shared with the partner bank, leaving little to fund growth.",
+   "Rewards-driven engagement attracted deal seekers who moved money out once the coins became less generous.",
+   "Primary-account behaviour is sticky in India; few users moved salary credits away from their main bank, so balances stayed small."
+  ],
+  "steal": "Rule-based savings automation: let users set one rule, like round up every UPI spend or sweep salary surplus on the 5th, and have the engine suggest the next rule from their cash flow.",
+  "north_star": "Salary-credit accounts with monthly active use: only primary accounts generate the balances and cross-sell that pay for the app.",
+  "metrics": [
+   "Share of accounts receiving salary credit|Shows whether Fi became the primary account or a side wallet.",
+   "Average monthly balance per active account|Deposits drive the partner bank's interest margin and Fi's revenue share.",
+   "Cross-sell attach rate|Funds, loans and cards were the real profit lever beyond the account itself.",
+   "Cost of acquisition versus 12-month revenue per user|Exposes whether neobank unit economics can ever turn positive."
+  ],
+  "interview": [
+   "Why do neobanks without a licence struggle in India?|Revenue sharing, low balances and free UPI leave little margin; the fix is owning a lending or wealth profit pool, or a licence.",
+   "How would you make users move their salary account to Fi?|Remove switching pain with pre-filled employer forms and salary-linked perks, and prove value through insights first.",
+   "Rewards engagement is high but balances are falling. What do you do?|Separate deal seekers from savers, tie rewards to balance and tenure, and cut spend on cohorts with no retention lift."
+  ]
+ },
+ {
+  "n": 28,
+  "name": "PayPal",
+  "market": "Global",
+  "category": "Digital wallet and online checkout",
+  "one_liner": "A two-sided wallet that made paying strangers online safe, now fighting to stay the default checkout button.",
+  "what": "PayPal lets consumers pay online merchants and send money to people without sharing card details, and lets businesses accept payments worldwide. It also owns Venmo and the Braintree processing platform.",
+  "model": "Merchants pay a percentage fee on each payment, with higher fees for cross-border and currency conversion. It also earns from Braintree processing for large merchants, consumer credit and pay-later products, and interest on customer balances.",
+  "goods": [
+   "Buyer and seller protection built the trust that let people pay unknown sellers, which is still its core brand promise.",
+   "The checkout button is a network: millions of stored accounts make merchants add it, and merchant reach makes users keep the account.",
+   "Cross-border payouts serve freelancers and exporters, including in India, where receiving foreign payments is otherwise painful."
+  ],
+  "bads": [
+   "Sudden account holds and frozen funds for small sellers created lasting distrust and a support-heavy reputation.",
+   "Device wallets like Apple Pay now sit closer to the user at checkout, eating PayPal's branded button share.",
+   "Growth shifted toward low-margin unbranded Braintree processing, so volume rose faster than profit."
+  ],
+  "steal": "Buyer protection as a visible promise: a bank app could show a clear protected badge and one-tap dispute flow on eligible payments, and use dispute data to warn users before they pay risky merchants.",
+  "north_star": "Branded checkout volume from active accounts: the high-margin button, not raw processed volume, decides profitability.",
+  "metrics": [
+   "Transactions per active account|Frequency shows whether PayPal is a habit or an occasional fallback.",
+   "Take rate on total payment volume|Tracks mix shift between high-margin branded and low-margin processing.",
+   "Checkout conversion with PayPal versus guest card|Proves value to merchants and justifies the fee.",
+   "Account hold and dispute resolution time|Trust erodes fastest for sellers whose money is stuck."
+  ],
+  "interview": [
+   "Apple Pay is taking checkout share. What is PayPal's response?|Compete where device wallets are weak: cross-border, protection, pay-later and identity; make the button smarter, such as faster guest checkout, rather than fight on tap speed.",
+   "Should PayPal push Braintree volume or branded checkout?|Branded has far better margin; use Braintree to win large merchants, then pull them into branded features, measuring profit per transaction, not volume.",
+   "How would you reduce wrongful account freezes?|Tier risk models by seller history, release funds in stages instead of full holds, and give clear reasons and a human review path within a set time."
+  ]
+ },
+ {
+  "n": 29,
+  "name": "Upstox",
+  "market": "India",
+  "category": "Discount stock broking",
+  "one_liner": "A low-cost trading app that rode India's retail investing boom with fast onboarding and cheap trades.",
+  "what": "Upstox lets Indian retail investors buy stocks, derivatives, mutual funds, IPOs and other products from one app. It targets first-time and active traders who want low fees and quick account opening.",
+  "model": "It earns a flat brokerage per order, mostly from intraday and futures and options trading, plus interest on margin funding and fees on other products. Active derivatives traders generate a large share of revenue.",
+  "goods": [
+   "Paperless onboarding with Aadhaar-based e-KYC and e-sign cut account opening from days to minutes, which unlocked mass acquisition.",
+   "Flat, simple pricing is easy to understand and compare, which fits first-time investors wary of hidden charges.",
+   "One app for stocks, funds, IPOs and more lets users grow from a first purchase into a fuller investing relationship."
+  ],
+  "bads": [
+   "Heavy dependence on derivatives traders exposes revenue to SEBI tightening and to the fact that most such traders lose money.",
+   "Outages during peak market hours do outsized damage, because a trader who cannot exit a position remembers it.",
+   "Products are close to identical across Zerodha, Groww and others, so differentiation leans on marketing and price."
+  ],
+  "steal": "Progressive product ladders: a bank app can map each investor's next sensible step, such as SIP to direct equity to ETFs, and have the recommendation engine suggest it only after the user shows readiness signals.",
+  "north_star": "Monthly active trading or investing accounts: funded, active accounts generate brokerage, while dormant sign-ups only add cost.",
+  "metrics": [
+   "Activation rate from KYC to first funded trade|Shows whether acquisition spend turns into real customers.",
+   "Revenue share from derivatives|Measures regulatory and concentration risk in the business.",
+   "Order success rate and latency at market open|Reliability at peak load is the core trust metric for traders.",
+   "12-month retention of new investors|Reveals whether users stay after their first bull run or loss."
+  ],
+  "interview": [
+   "SEBI tightens F&O rules and revenue drops 30 percent. What do you do?|Diversify toward long-term products like funds, margin funding and wealth, and shift acquisition toward investors over traders, accepting slower but steadier revenue.",
+   "How would you reduce churn after a user's first big loss?|Detect loss events, offer education and lower-risk options like SIPs, and avoid nudging more trading; long-term retention beats short-term brokerage.",
+   "Is encouraging more trades good for Upstox?|Short term yes, but it harms users and invites regulation; a better goal is active investing accounts and assets held, with guardrails for risky behaviour."
+  ]
+ },
+ {
+  "n": 30,
+  "name": "Apple Pay and Apple Card",
+  "market": "US",
+  "category": "Device wallet and co-branded credit card",
+  "one_liner": "Apple turned the phone into the wallet, then used that position to launch its own credit card.",
+  "what": "Apple Pay stores tokenised cards on iPhone and Watch for tap-to-pay in stores, apps and websites. Apple Card is a credit card built into the Wallet app, issued by a partner bank, for iPhone users who want simple rewards.",
+  "model": "Card issuers pay Apple a small cut of each Apple Pay transaction, and the wallet deepens iPhone loyalty. For Apple Card, the issuing bank carries the lending and earns interest and interchange, while Apple shares the economics.",
+  "goods": [
+   "Tokenisation plus Face ID made tap-to-pay both faster and safer than a physical card, so trust and convenience moved together.",
+   "Apple Card shows spending, interest and payoff choices in plain visuals, nudging users to pay more than the minimum.",
+   "Daily Cash rewards land instantly in the wallet, giving a much tighter reward feedback loop than monthly statement points."
+  ],
+  "bads": [
+   "The original issuing bank reportedly lost money and moved to exit, showing a brand cannot fix weak credit unit economics.",
+   "Closed control of the phone's tap-to-pay chip drew antitrust pressure and forced Apple to open access in some markets.",
+   "Apple Card is iPhone-only and US-focused, which caps its reach and ties its fate to the hardware base."
+  ],
+  "steal": "Interest shown before the decision: a bank app could display exactly how much interest a chosen repayment amount will cost, live as the user moves a slider, and let the engine suggest a better amount.",
+  "north_star": "Apple Pay transacting users per month: habit at the point of sale is what keeps users in the Apple ecosystem.",
+  "metrics": [
+   "Share of iPhone users with an active Apple Pay card|Measures adoption of the wallet as a default payment method.",
+   "Transactions per active user per month|Frequency shows whether tap-to-pay replaced the physical card.",
+   "Apple Card credit losses versus peers|Brand-led underwriting must still hold up on defaults.",
+   "Share of cardholders paying more than the minimum|Tests whether the payoff design actually changes behaviour."
+  ],
+  "interview": [
+   "Why would Apple launch a credit card when it has Apple Pay?|To own more of the customer's financial relationship, deepen lock-in and capture more economics per user, while showcasing better design than incumbents.",
+   "Apple Card's partner bank wanted out. What went wrong?|A premium brand met a broad, riskier customer base and costly servicing; align segment, underwriting and service costs before scaling.",
+   "How would you grow Apple Pay in online checkout?|Remove friction where cards still win: merchant integration, autofill and issuer rewards for paying with Apple Pay."
+  ]
+ },
+ {
+  "n": 31,
+  "name": "Policybazaar",
+  "market": "India",
+  "category": "Insurance comparison marketplace",
+  "one_liner": "An online insurance marketplace that turned confusing policies into comparable options, then sold them with phone advisers.",
+  "what": "Policybazaar lets Indian consumers compare and buy health, term life, motor and other insurance from many insurers in one place. It serves buyers who find policy wording confusing and want help choosing and claiming.",
+  "model": "Insurers pay Policybazaar a commission or fee on policies sold and renewed, with health and term life paying the most. It also earns from marketing services to insurers and from an agent network that sells through its platform.",
+  "goods": [
+   "Side-by-side comparison of premium, cover and exclusions makes a confusing purchase understandable for a first-time buyer.",
+   "Phone advisers close complex health and term sales that rarely complete fully online, blending digital reach with human trust.",
+   "Claim assistance after purchase builds loyalty and renewals, because a claim is the moment insurance actually proves its value."
+  ],
+  "bads": [
+   "Aggressive follow-up calls after a single quote request annoy users and hurt the brand's reputation.",
+   "Commission-based revenue creates a perceived conflict of interest in which policy gets recommended.",
+   "Insurers and the regulator control payout rules, so a change in commission norms can squeeze margins quickly."
+  ],
+  "steal": "Explain exclusions, not just price: a bank's insurance cross-sell could show the two or three exclusions that matter most for this user's profile, such as waiting periods for existing conditions, before the buy button.",
+  "north_star": "Renewal-weighted premium sold: renewals show the policy fit the user, and recurring commission is cheaper than new acquisition.",
+  "metrics": [
+   "Quote-to-purchase conversion by product|Shows where comparison or advice breaks down in the funnel.",
+   "Renewal rate at year one|A low rate signals mis-selling or poor claim experience.",
+   "Claim assistance satisfaction score|Claims are the trust moment that drives referrals and renewals.",
+   "Calls per policy sold|Tracks how efficiently human advisers convert, a big cost line."
+  ],
+  "interview": [
+   "Users complain about spam calls after getting a quote. What do you do?|Let users choose call or no-call upfront, cap call frequency, and route only high-intent leads to advisers, measuring conversion against complaint rates.",
+   "How should Policybazaar decide which policy to show first?|Rank by fit to the user's needs and claim experience, not commission, and disclose the logic; trust drives lifetime renewals more than one sale.",
+   "Health insurance conversion fell 15 percent last month. How do you investigate?|Split by funnel stage, channel, insurer and product; check pricing changes, form or adviser capacity issues and competitor moves before concluding."
+  ]
+ },
+ {
+  "n": 32,
+  "name": "Starling Bank",
+  "market": "UK",
+  "category": "Licensed digital bank",
+  "one_liner": "A UK app-only bank with a full licence that profits from lending and sells its own tech to other banks.",
+  "what": "Starling offers app-based current accounts for individuals and small businesses in the UK, with real-time notifications, savings spaces and fee-free spending abroad. It also licenses its banking software to other banks.",
+  "model": "As a licensed bank it earns net interest income by lending out deposits, plus card interchange and business account fees. Its Engine platform earns licence fees from other banks that run their accounts on Starling's technology.",
+  "goods": [
+   "A full banking licence lets it keep deposit margins and lend directly, unlike app layers that share revenue with a partner bank.",
+   "Business accounts for sole traders and small firms gave it a profitable, underserved niche beyond consumer spending accounts.",
+   "Turning its own core banking stack into a software product adds a second revenue line that does not depend on UK deposits."
+  ],
+  "bads": [
+   "Fast customer growth outpaced financial crime controls, and the UK regulator fined it over those weaknesses.",
+   "Profitability leans on interest rates, so falling rates squeeze net interest income from its large deposit base.",
+   "Consumer brand awareness trails Monzo and Revolut, making retail acquisition more expensive."
+  ],
+  "steal": "Spaces with live context: let users split their balance into named pots, and have the engine suggest a pot, such as annual insurance renewal, when it spots a recurring large payment coming in the next few months.",
+  "north_star": "Primary accounts with salary or business income paid in: these drive deposits, lending and fee revenue.",
+  "metrics": [
+   "Deposits per primary account|Cheap, stable deposits fund lending and drive interest margin.",
+   "Loan book growth and credit losses|Shows whether lending profit grows without rising defaults.",
+   "Engine clients live and revenue|Measures progress on the software business beyond UK banking.",
+   "Financial crime alerts handled within target time|Signals control maturity after regulatory findings."
+  ],
+  "interview": [
+   "Starling is growing fast but its regulator flags weak controls. How do you balance growth and compliance?|Slow high-risk onboarding segments, invest in automated checks first, and set growth limits tied to control capacity; a regulatory cap costs more than slower growth.",
+   "Rates fall and interest income drops. What levers do you pull?|Grow lending and fee products, expand Engine software revenue, and lower funding costs, prioritising income that does not depend on rate levels.",
+   "Should Starling compete with Revolut on travel and crypto?|Only if it fits its core; better to deepen small business banking where it already wins and has better economics."
+  ]
+ },
+ {
+  "n": 33,
+  "name": "SBI YONO",
+  "market": "India",
+  "category": "Bank super app",
+  "one_liner": "India's largest bank packed banking, loans, investments and shopping into one app for its huge customer base.",
+  "what": "YONO is State Bank of India's mobile app for banking, instant pre-approved loans, investments, insurance and partner shopping offers. It serves SBI's tens of millions of customers, from metro salaried users to rural account holders.",
+  "model": "SBI earns mainly by cross-selling its own and subsidiary products, such as personal loans, cards, insurance and mutual funds, at far lower acquisition cost than branches. Partner marketplace commissions add a smaller stream.",
+  "goods": [
+   "Pre-approved loans disbursed in minutes use the bank's own data, turning a branch process into a few taps.",
+   "Cardless ATM cash withdrawal through the app shows clever reuse of existing bank infrastructure for a real user need.",
+   "Massive distribution: every new SBI customer is a potential user, so acquisition cost is close to zero."
+  ],
+  "bads": [
+   "The shopping marketplace never matched e-commerce apps, diluting focus without building a habit.",
+   "Outages and slow performance at peak times frustrate users who depend on it for everyday banking.",
+   "Multiple overlapping SBI apps for payments, lite banking and business confuse users about which to use."
+  ],
+  "steal": "Pre-approved offers from own data: use salary, balance and repayment history to show only loans the customer is already approved for, with amount and EMI, so the engine sells certainty rather than an application.",
+  "north_star": "Monthly active users completing a financial action: logins alone hide whether the app replaces branch visits and drives cross-sell.",
+  "metrics": [
+   "Share of SBI customers active on YONO monthly|Measures digital adoption across a huge, mixed customer base.",
+   "Pre-approved loan offer to disbursal conversion|Shows whether instant lending is a real revenue engine.",
+   "Transaction success rate at peak hours|Reliability is basic trust for a primary bank app.",
+   "Branch transactions shifted to app|Proves cost savings and digital adoption, the core business case."
+  ],
+  "interview": [
+   "Should YONO keep its shopping marketplace?|Probably cut or shrink it; banking and lending have clear advantages and better margins, while shopping needs skills and habits SBI lacks.",
+   "How would you increase YONO adoption among rural customers?|Simplify flows, support regional languages and voice, partner with branch staff and correspondents for assisted onboarding, and start with high-need use cases like balance and transfers.",
+   "How do you prioritise between reliability fixes and new features for YONO?|Reliability first: failures hit trust in the primary bank, so set uptime targets, then layer features that drive cross-sell."
+  ]
+ },
+ {
+  "n": 34,
+  "name": "Coinbase",
+  "market": "US",
+  "category": "Crypto exchange and custody",
+  "one_liner": "The regulated, beginner-friendly front door to crypto that is trying to earn beyond trading fees.",
+  "what": "Coinbase lets people and institutions buy, sell, store and stake cryptocurrencies through a simple app and an advanced trading platform. It targets newcomers who want a trusted, regulated place to start, plus professional traders and funds.",
+  "model": "It earns mainly from trading fees and spreads on retail trades, with lower fees on its advanced and institutional platforms. It also earns subscription and service revenue from staking, stablecoin interest sharing, custody and a paid membership.",
+  "goods": [
+   "A simple buy flow and strong focus on compliance made it the trusted on-ramp for first-time crypto buyers in the US.",
+   "Diversifying into staking, stablecoin income and custody reduces dependence on volatile trading volumes.",
+   "Institutional custody and services built credibility with funds, giving it a second customer base."
+  ],
+  "bads": [
+   "Revenue swings sharply with crypto prices, so the business booms and shrinks with market cycles.",
+   "Simple-app fees are high compared with its own advanced platform, which feels unfair once users discover it.",
+   "Regulatory uncertainty shapes which assets it can list and offer, slowing product decisions."
+  ],
+  "steal": "Volatility-aware nudges: before a user acts in a falling market, show their own history and a simple option like a recurring buy, and let the engine suggest steady habits over panic actions.",
+  "north_star": "Monthly transacting users: active users drive trading and services revenue, and they survive market downturns better than sign-ups.",
+  "metrics": [
+   "Subscription and services share of revenue|Tracks progress in reducing dependence on trading fees.",
+   "Assets on platform|Shows trust and stickiness, and drives custody and staking income.",
+   "Retail trade conversion from browse to buy|Tests the simplicity that is its core advantage.",
+   "Retention through a market downturn|Reveals whether users are long-term or speculative."
+  ],
+  "interview": [
+   "Crypto prices drop 60 percent. How do you protect the business?|Lean on recurring revenue like staking, stablecoins and subscriptions, cut costs early, and invest in retention features rather than acquisition during the bust.",
+   "Should Coinbase lower fees on its simple app?|Weigh revenue loss against churn to cheaper rivals; consider tiered pricing or membership that lowers fees for active users while keeping beginner simplicity.",
+   "How would you measure success of a new staking feature?|Adoption among eligible holders, assets staked, retention of stakers versus non-stakers, and incremental revenue net of cannibalised trading."
+  ]
+ },
+ {
+  "n": 35,
+  "name": "Amazon Pay",
+  "market": "India",
+  "category": "Wallet, UPI and bill payments inside Amazon",
+  "one_liner": "Amazon's payment layer that makes its checkout cheaper and faster, then tries to travel beyond the shop.",
+  "what": "Amazon Pay in India offers a wallet balance, UPI payments, bill payments and recharges, and a co-branded credit card with ICICI Bank. It serves Amazon shoppers first and wants to become their everyday payment app.",
+  "model": "It cuts Amazon's own payment costs and failure rates, and earns from card economics shared with its bank partner, bill payment commissions and merchant fees. It also earns distribution fees on partner lending and pay-later products.",
+  "goods": [
+   "Embedded in Amazon checkout, it converts shoppers into payment users without separate marketing.",
+   "The co-branded ICICI credit card is a strong hook, rewarding Amazon spend with cashback that flows back to Amazon.",
+   "Cashback stored as Amazon Pay balance creates a closed loop that pulls users back to shop again."
+  ],
+  "bads": [
+   "Outside Amazon, usage is weak; PhonePe and Google Pay dominate everyday UPI payments.",
+   "Much engagement is cashback-led, so usage drops when incentives shrink.",
+   "Being tied to Amazon limits trust with merchants who see Amazon as a competitor."
+  ],
+  "steal": "Closed-loop cashback: reward users in a balance that is used inside the bank's own products, such as fee waivers or partner offers, so rewards drive repeat engagement instead of leaking out.",
+  "north_star": "Monthly users paying with Amazon Pay off-Amazon: this shows whether it is becoming an everyday payment habit or stays a checkout feature.",
+  "metrics": [
+   "Share of Amazon checkout paid with Amazon Pay|Measures cost savings and success rates for Amazon's core business.",
+   "Off-Amazon transactions per user|Tracks progress toward everyday payment use.",
+   "Co-branded card active rate and spend|The card is a key profit and loyalty driver.",
+   "Usage retention after cashback reductions|Tests whether engagement is real or bought."
+  ],
+  "interview": [
+   "How would you grow Amazon Pay usage outside Amazon?|Focus on high-frequency use cases like bill payments and recharges, use the card and balance as incentives, and partner with merchants where Amazon is not a competitor.",
+   "Should Amazon Pay spend more on UPI cashback to gain share?|Likely not; UPI earns little revenue, so spend only where it creates habits that lead to cards, bills or lending.",
+   "How do you measure the value of Amazon Pay to Amazon?|Compare payment cost, success rate, conversion and repeat purchases between Amazon Pay users and others, controlling for shopper type."
+  ]
+ },
+ {
+  "n": 36,
+  "name": "Credit Karma",
+  "market": "US",
+  "category": "Free credit scores and financial offers",
+  "one_liner": "Gives away credit scores for free, then earns by matching users to cards and loans they are likely to get.",
+  "what": "Credit Karma gives US consumers free credit scores and reports, credit monitoring and tools, and recommends credit cards, loans and insurance. It is owned by Intuit and targets everyday consumers who want to understand and improve their credit.",
+  "model": "Lenders and card issuers pay Credit Karma when users apply for or are approved for products recommended on the platform. Users pay nothing, and the business depends on lenders' appetite to acquire customers.",
+  "goods": [
+   "Free scores and alerts create a frequent reason to return, building a large, engaged audience at low cost.",
+   "Approval odds shown on each offer reduce failed applications, so users trust recommendations and lenders get better leads.",
+   "Rich credit data improves matching over time, a data flywheel that strengthens its offer ranking."
+  ],
+  "bads": [
+   "Revenue swings with lender appetite; when credit tightens, recommendations and income fall.",
+   "Scores shown are not the scores most lenders use, which confuses users when outcomes differ.",
+   "Regulators challenged misleading pre-approval claims, showing the risk of overstating certainty in offers."
+  ],
+  "steal": "Approval odds on every offer: the recommendation engine should show likelihood of approval and only surface products the user is likely to get, cutting rejections and improving trust in recommendations.",
+  "north_star": "Funded approvals per monthly active user: this links user value, lender value and revenue in one number.",
+  "metrics": [
+   "Monthly active users checking score|Measures engagement that feeds all monetisation.",
+   "Offer click-to-approval rate|Shows the accuracy of matching and approval odds.",
+   "Revenue per approved product|Tracks lender economics and pricing power.",
+   "Score improvement among engaged users|Proves real user value beyond selling products."
+  ],
+  "interview": [
+   "How would you improve recommendation relevance at Credit Karma?|Use approval odds, user goals and past behaviour, and optimise for approved and kept products rather than clicks, with user feedback loops.",
+   "Lenders cut marketing budgets in a downturn. What do you do?|Shift to products still in demand, like debt consolidation or savings, deepen non-lending revenue, and improve lead quality to keep share of a smaller pool.",
+   "How do you balance user trust and monetisation?|Rank offers by fit and approval odds, disclose paid placement clearly, and track long-term trust metrics alongside revenue."
+  ]
+ },
+ {
+  "n": 37,
+  "name": "MobiKwik",
+  "market": "India",
+  "category": "Wallet, payments and digital credit",
+  "one_liner": "One of India's oldest wallets, now leaning on payments and small-ticket credit to survive the UPI era.",
+  "what": "MobiKwik offers a wallet, UPI payments, bill payments, a payment gateway for merchants, and small-ticket credit and pay-later products through lending partners. It targets mass-market users in smaller cities and merchants seeking low-cost payment acceptance.",
+  "model": "It earns payment gateway fees from merchants and distribution fees from lending partners for originating and servicing small loans. Wallet and bill payment fees add smaller streams.",
+  "goods": [
+   "Long payment history gives it data on millions of users that can be used to offer small loans.",
+   "Pay-later and small EMI products serve users that banks often ignore, opening a credit market beyond payments.",
+   "Its payment gateway gives it a merchant business that does not rely only on consumer wallets."
+  ],
+  "bads": [
+   "Wallet relevance has dropped as free UPI made balances less needed for everyday payments.",
+   "Reports of a large user data leak in 2021, which the company disputed, hurt trust in a money app.",
+   "Lending revenue depends on partners and regulatory rules on risk-sharing, which can change quickly."
+  ],
+  "steal": "Thin-file credit from payment data: use payment patterns like bill payments, recharges and UPI frequency to offer small starter loans to new-to-credit users, then grow limits on good repayment.",
+  "north_star": "Monthly active users who transact and repay on time: this captures both payment engagement and healthy credit growth.",
+  "metrics": [
+   "Monthly transacting users|Shows whether the app stays relevant against UPI giants.",
+   "Loan disbursal and repayment rate|Measures credit growth and quality together.",
+   "Gateway processed value and take rate|Tracks the merchant business health.",
+   "Share of users new to credit|Shows success in reaching underserved segments."
+  ],
+  "interview": [
+   "UPI made wallets less useful. What should MobiKwik do?|Use payments as a data and engagement layer, and build profit in credit and merchant services where it has an edge.",
+   "How would you underwrite a small loan to a user with no credit history?|Use payment patterns, device data and bill history, start with small limits and short terms, and raise limits based on repayment behaviour.",
+   "Defaults rise in pay-later. How do you investigate?|Split by cohort, channel, limit and partner; check underwriting changes, collection capacity and macro factors, then tighten where losses concentrate."
+  ]
+ },
+ {
+  "n": 38,
+  "name": "Stripe",
+  "market": "Global",
+  "category": "Developer-first payments platform",
+  "one_liner": "Made accepting online payments a few lines of code, then grew into a toolkit for running an internet business.",
+  "what": "Stripe gives businesses APIs and a dashboard to accept payments, manage subscriptions, prevent fraud, pay out marketplace sellers and more. It serves everyone from startups to large internet companies and platforms.",
+  "model": "Merchants pay a fee on each payment processed, usually a percentage plus a small fixed charge, with lower negotiated rates for big customers. Add-on products such as billing, fraud tools, tax, card issuing and platform payments earn extra fees.",
+  "goods": [
+   "Clear documentation and simple APIs made integration fast, winning developers who then pick Stripe at each new company.",
+   "Connect lets platforms and marketplaces onboard and pay sellers, a hard problem Stripe packaged into one product.",
+   "Fraud tools learn from patterns across its huge network, giving small merchants protection they could not build alone."
+  ],
+  "bads": [
+   "Large merchants negotiate lower rates or split volume across processors, squeezing take rates at scale.",
+   "Sudden account holds or reserves for risk frustrate small businesses that rely on steady cash flow.",
+   "A sprawling product line can confuse users and stretch the dashboard's simplicity."
+  ],
+  "steal": "Network-level risk signals: a bank's engine could use patterns across all customers, like merchant fraud signals, to warn an individual user before a risky payment, giving each user the benefit of the whole network.",
+  "north_star": "Total payment volume from active businesses: volume drives revenue, and growing customers expand naturally into more products.",
+  "metrics": [
+   "New business activation rate|Shows how fast signups become live, processing merchants.",
+   "Net revenue retention|Captures expansion from existing customers through volume and add-ons.",
+   "Authorisation success rate|Higher approval rates directly increase merchant revenue.",
+   "Products per customer|Shows platform depth and switching costs."
+  ],
+  "interview": [
+   "A large merchant wants lower fees or will leave. What do you do?|Price on lifetime value and add-on adoption, offer volume tiers tied to commitments, and show value from authorisation lift and fraud savings.",
+   "How would you decide which new product Stripe should build next?|Look for problems customers already hack around near payments, with large addressable value, shared infrastructure and strong cross-sell potential.",
+   "Developer signups are up but activation is down. How do you diagnose?|Break the funnel into integration steps, check docs, onboarding and verification changes, and compare segments by country and business type."
+  ]
+ },
+ {
+  "n": 39,
+  "name": "smallcase",
+  "market": "India",
+  "category": "Model portfolios through partner brokers",
+  "one_liner": "Packages stocks and ETFs into ready-made themed portfolios that investors buy through their own broker.",
+  "what": "smallcase lets Indian investors buy baskets of stocks or ETFs built around a theme or strategy, managed by registered professionals. It works inside many brokers' apps and targets investors who want direct equity without picking stocks themselves.",
+  "model": "Investors pay subscription fees for many managed portfolios, shared between smallcase and the portfolio managers. It also earns platform fees from partner brokers and distributors that use its technology.",
+  "goods": [
+   "Themes and strategies make direct equity approachable for users who find picking individual stocks hard.",
+   "Working across many brokers means users keep their existing demat account, which removes switching friction.",
+   "Rebalancing alerts and one-click updates help users follow a managed strategy without manual tracking."
+  ],
+  "bads": [
+   "Theme marketing can encourage chasing past returns, leading to churn when performance drops.",
+   "Executing many small orders on rebalance can be clunky and costly for users with small amounts.",
+   "Dependence on broker partners means they control distribution and could build similar features themselves."
+  ],
+  "steal": "Bundles instead of single products: a bank's engine could recommend a ready-made basket of products for a goal, like a starter emergency fund plus insurance plus SIP, rather than one item at a time.",
+  "north_star": "Assets invested through active smallcases: assets drive subscription and partner revenue and show sustained investor trust.",
+  "metrics": [
+   "Subscriber renewal rate|Shows whether users see enough value to keep paying.",
+   "Rebalance completion rate|Measures whether users actually follow the strategy.",
+   "Assets per investor|Tracks depth of engagement beyond trial purchases.",
+   "Partner broker count and share of volume|Shows distribution reach and dependence."
+  ],
+  "interview": [
+   "Users churn after a bad quarter. What do you do?|Set expectations upfront with risk and drawdown history, promote diversified strategies, and communicate during drawdowns rather than hide them.",
+   "Should smallcase build its own broker?|Owning the account adds control and revenue but competes with partners; staying neutral keeps distribution broad, so likely stay a platform.",
+   "How would you rank smallcases for a new investor?|Match risk profile, goal and amount, favour diversified low-volatility options for beginners, and avoid ranking purely by recent returns."
+  ]
+ },
+ {
+  "n": 40,
+  "name": "KakaoBank",
+  "market": "South Korea",
+  "category": "Mobile-only internet bank",
+  "one_liner": "A full bank built inside the habits of Korea's biggest messaging app, with no branches.",
+  "what": "A branchless bank from the Kakao group offering savings, deposits, loans and mortgages entirely in the app. It targets everyday Koreans, especially younger users already living in KakaoTalk.",
+  "model": "Mostly classic banking: it earns the gap between loan interest and deposit interest. On top, it earns platform fees by referring users to partners for credit cards, brokerage accounts and loan comparisons. Low branch costs keep its cost-to-income ratio well below traditional banks.",
+  "goods": [
+   "Account opening takes minutes with a simple, friendly flow, which removed the biggest pain of traditional Korean banks.",
+   "Group accounts let friends or families pool money and see each other's contributions, turning a bank account into a social habit.",
+   "Gamified savings like a 26-week challenge make saving feel like a game with streaks, pulling in young users who never saved."
+  ],
+  "bads": [
+   "Heavy dependence on lending income means rate cycles and credit losses hit profits directly, unlike fee-led fintechs.",
+   "Being tied to the Kakao brand means group-level controversies or outages can damage trust in the bank too.",
+   "Product range for wealthier or business customers is thinner than incumbents, limiting share of wallet as users grow older."
+  ],
+  "steal": "Shared goal accounts with visible contributions: let a recommendation engine suggest a joint savings pot when it spots repeated transfers between the same two people.",
+  "north_star": "Monthly active customers with a primary deposit relationship: activity plus salary-like inflows signals it is the main bank.",
+  "metrics": [
+   "Deposit share as primary account|Shows whether users park salary here or treat it as a side account.",
+   "Group account members per account|Measures the social loop that recruits new customers cheaply.",
+   "Loan cross-sell rate from depositors|Lending is the profit engine, so deposit users must convert to borrowers.",
+   "Platform referral revenue per user|Tracks fee income that is less sensitive to interest rate swings."
+  ],
+  "interview": [
+   "How would you grow KakaoBank among users over 40?|Segment by life stage, then lead with products they need like mortgages and retirement, using KakaoTalk family links for trust.",
+   "Group account usage dropped 15 percent. How do you investigate?|Split by new versus existing groups, check app release, payment failures and seasonality, then look at whether a competitor feature launched.",
+   "Should KakaoBank build its own brokerage or keep referring partners?|Weigh margin and control against build cost and licence risk; referrals win until volume proves demand."
+  ]
+ },
+ {
+  "n": 41,
+  "name": "HDFC Bank PayZapp",
+  "market": "India",
+  "category": "Bank-owned payments and wallet app",
+  "one_liner": "A large bank's attempt at a consumer payments app open to anyone, not just its own customers.",
+  "what": "A payments app from HDFC Bank offering a prepaid wallet, UPI, bill payments, recharges and card payments with cashback. It is open to customers of any bank, not only HDFC account holders.",
+  "model": "Earns merchant fees on wallet and card payments, commissions on bill payments and recharges, and partner fees from offers. Its bigger value is engaging non-customers the bank can later cross-sell cards and loans to.",
+  "goods": [
+   "Being open to all bank customers gives HDFC a funnel to reach people outside its own account base.",
+   "Tight links to the bank's rewards and shopping offers let it fund cashback that standalone apps struggle to afford.",
+   "Bundling wallet, UPI and cards in one app gives users a fallback when one payment rail fails at checkout."
+  ],
+  "bads": [
+   "It competes against PhonePe and Google Pay, whose UPI habit is already deeply formed, so switching motivation stays weak.",
+   "Bank apps tend to feel heavier and slower than fintech rivals, which hurts in a category won on speed.",
+   "HDFC's own main mobile banking app overlaps with it, which can confuse users about where to pay and manage money."
+  ],
+  "steal": "Use cheap payment activity as a data source for non-customers: a recommendation engine can score card and loan offers from payment behaviour before any account exists.",
+  "north_star": "Monthly transacting users: payments only matter if people return to pay often, which builds the habit for cross-sell.",
+  "metrics": [
+   "Share of non-HDFC users|Tells whether the app is actually widening the bank's funnel.",
+   "Transactions per active user per month|Frequency is the proof of habit against UPI incumbents.",
+   "Cashback cost per retained user|Shows whether incentives buy loyalty or just one-time redemptions.",
+   "Cross-sell conversion to cards or loans|The real return on running a payments app at thin margins."
+  ],
+  "interview": [
+   "Why would a bank run a separate payments app instead of its main app?|A separate brand lowers friction for non-customers; the cost is fragmentation, so define a clear handoff to the main app.",
+   "How would you win UPI share from PhonePe?|Pick a wedge such as bill pay with credit cards or offers on the bank's own cards, not a head-on fight on basic transfers.",
+   "Wallet loads fell after KYC rules tightened. What do you do?|Find the funnel step that drops, simplify full KYC with Aadhaar or video flows, and steer low-KYC users to UPI."
+  ]
+ },
+ {
+  "n": 42,
+  "name": "Acorns",
+  "market": "US",
+  "category": "Micro-investing and savings subscription",
+  "one_liner": "Invests your spare change automatically so people who never invested start without thinking about it.",
+  "what": "An app that rounds up card purchases and invests the spare change, plus regular deposits, into diversified ETF portfolios. It also offers retirement accounts, a kids' investing account and a checking account, aimed at first-time savers.",
+  "model": "Users pay a flat monthly subscription with tiers that unlock more accounts and features. It also earns from partner brands that pay bonus investments into users' accounts when they shop with them, plus interchange on its debit card.",
+  "goods": [
+   "Round-ups remove the decision to invest, turning everyday spending into automatic saving with almost no willpower needed.",
+   "Pre-built portfolios matched to risk level cut choice overload, which is the main reason beginners never start.",
+   "Family accounts and kids' investing grow subscription value over time and make the product stickier across a household."
+  ],
+  "bads": [
+   "A flat monthly fee is a large percentage cost on tiny balances, which critics see as unfair to the very users it targets.",
+   "Small deposits mean slow visible growth, so many users churn before compounding becomes motivating.",
+   "Being an extra account beside a main bank makes it easy to cancel when money is tight."
+  ],
+  "steal": "Default-on micro-saving rules: a bank app can propose an auto round-up into a goal or fund right after a user's salary credit, with one tap to accept.",
+  "north_star": "Recurring monthly invested amount per subscriber: steady automatic inflows mean the habit and the subscription both hold.",
+  "metrics": [
+   "Share of users with round-ups or recurring deposits on|Automation is the product; without it Acorns is just a brokerage.",
+   "Subscription churn by balance band|Reveals whether low-balance users leave because the fee feels too high.",
+   "Tier upgrade rate|Higher tiers carry most of the revenue growth per user.",
+   "Partner bonus earned per user|Shows whether the brand rewards loop adds real value to users."
+  ],
+  "interview": [
+   "Should Acorns switch from a flat fee to a percentage of assets?|Flat fees hurt small savers but fund the business early; consider a free or cheaper entry tier with flat fees above a balance threshold.",
+   "How would you reduce churn in the first 90 days?|Show progress early with milestones and projections, push recurring deposits at signup, and make the fee feel tied to visible value.",
+   "Design a metric dashboard for the kids' account.|Track parent activation, monthly contributions, gifting by relatives and household retention versus single-account users."
+  ]
+ },
+ {
+  "n": 43,
+  "name": "KreditBee",
+  "market": "India",
+  "category": "Digital personal loans",
+  "one_liner": "Gives quick small personal loans to young salaried Indians that banks find too thin-file to serve.",
+  "what": "A digital lending app offering instant personal loans, often small-ticket and short-tenure, with fully online KYC and disbursal to the bank account. It targets young salaried and self-employed people with limited credit history.",
+  "model": "Earns interest and processing fees on loans, lending through its own NBFC and partner lenders. Profit depends on pricing risk correctly, since defaults on unsecured small loans can wipe out margins quickly.",
+  "goods": [
+   "Instant decisioning with a fully digital flow serves urgent needs that banks take days to handle.",
+   "Starting small and raising limits after on-time repayment builds a credit ladder that rewards good behaviour.",
+   "Alternative data in underwriting lets it serve new-to-credit users and build their bureau history."
+  ],
+  "bads": [
+   "Small unsecured loans carry high effective costs, which risks borrower distress and reputational damage for the category.",
+   "Rapid repeat borrowing can drift into debt cycles, a trust and regulatory risk that needs active limits.",
+   "Digital lending rules on disclosures, data access and default loss guarantees force constant product and partner changes."
+  ],
+  "steal": "Limit ladders tied to behaviour: a bank's engine can offer a small pre-approved credit line first and raise it visibly after repayments, instead of one big upfront decision.",
+  "north_star": "Loans repaid on time per month: it captures both growth and credit quality, since disbursals alone can hide losses.",
+  "metrics": [
+   "Approval rate by first-time versus repeat users|Shows whether underwriting is opening access or only serving known borrowers.",
+   "30-plus day delinquency by cohort|Early warning that a growth push is buying bad credit.",
+   "Repeat loan rate|Repeat borrowers are cheaper to acquire and lower risk when they repaid before.",
+   "Customer complaints per 10,000 loans|Tracks collection behaviour and disclosure clarity, key to trust and regulators."
+  ],
+  "interview": [
+   "Defaults rose in a new user cohort. How do you diagnose it?|Slice by channel, geography, ticket size and underwriting model version, then check whether a marketing source or rule change brought riskier users.",
+   "How would you design guardrails against debt traps?|Cap repeat borrowing frequency, show total repayment clearly, cool-off periods after late payments, and track borrower outcomes as a metric.",
+   "Should KreditBee move upmarket to larger loans?|Larger loans improve unit economics but face bank competition; move with existing good borrowers first, using their repayment history."
+  ]
+ },
+ {
+  "n": 44,
+  "name": "Square for sellers",
+  "market": "US",
+  "category": "Merchant payments, POS and business software",
+  "one_liner": "Turned card acceptance into something any small seller could start with a phone, then sold them everything else.",
+  "what": "Block's seller platform: card readers, point-of-sale software, online stores, invoices, payroll, banking and loans for small and mid-sized businesses. It started with tiny sellers and now also serves restaurants and retailers.",
+  "model": "Mainly a per-transaction processing fee on each card payment. Add-on income comes from software subscriptions for restaurants, retail and payroll, hardware sales, and business loans repaid as a share of daily card sales.",
+  "goods": [
+   "Instant self-serve signup with simple flat pricing removed the paperwork and contracts that kept small sellers away from cards.",
+   "Owning the payment flow gives real-time sales data, which powers lending decisions and automatic repayment from daily sales.",
+   "A wide software suite on one platform raises switching costs, since inventory, staff and payroll all live together."
+  ],
+  "bads": [
+   "Flat pricing becomes expensive for larger merchants, who negotiate cheaper rates with rivals or move to competitors.",
+   "Account holds and freezes for risk reasons can shock small sellers who rely on daily cash flow.",
+   "Competition from Toast, Stripe, Clover and others squeezes both payment margins and software pricing."
+  ],
+  "steal": "Repay credit from inflows, not fixed EMIs: a bank could offer merchant or salaried users loans that auto-deduct a small share of each incoming credit.",
+  "north_star": "Gross payment volume from retained sellers: volume drives fee revenue and signals the seller is still running on Square.",
+  "metrics": [
+   "Seller retention by cohort|Small businesses fail often, so retention separates product loss from natural churn.",
+   "Attach rate of software subscriptions|Subscriptions lift margin and stickiness beyond thin payment fees.",
+   "Loan loss rate on seller financing|Shows whether sales data really predicts repayment.",
+   "Volume from sellers above a size threshold|Tracks progress upmarket, where growth and churn risk are highest."
+  ],
+  "interview": [
+   "Large sellers are churning to competitors. What do you do?|Find the trigger, usually price or missing features, then offer custom pricing and vertical tools while keeping self-serve for the long tail.",
+   "How would you decide which vertical to build next?|Size the segment, check current share, measure feature gaps that block switching and pick where software plus payments win together.",
+   "Design a loan offer experience inside the POS.|Pre-approve from sales history, show one clear total cost, repay from a share of sales, and measure take-up, repayment and seller retention."
+  ]
+ },
+ {
+  "n": 45,
+  "name": "Kotak 811",
+  "market": "India",
+  "category": "Digital savings account from a bank",
+  "one_liner": "A zero-balance bank account you open on your phone in minutes, built to win young customers cheaply.",
+  "what": "Kotak Mahindra Bank's digital account, opened online with Aadhaar and video KYC, with a virtual debit card and mobile banking. It targets young, first-time and digitally savvy users who want a no-fuss account.",
+  "model": "Earns from the low-cost deposits the accounts bring, interchange on debit card spends, and cross-selling credit cards, loans, fixed deposits and investments. The account itself is low or no fee; profit comes from deepening the relationship.",
+  "goods": [
+   "Zero balance plus fully digital opening removed two big barriers, letting the bank acquire customers far cheaper than branches.",
+   "A virtual debit card at signup lets users pay online on day one, giving instant value before any card arrives.",
+   "It sits on a full bank's balance sheet, so users trust deposits more than with a pure fintech."
+  ],
+  "bads": [
+   "Many users open it as a secondary account with low balances, which makes the cheap acquisition less valuable.",
+   "The 2024 regulatory pause on new digital onboarding, later lifted, showed how exposed a digital-first funnel is to tech compliance.",
+   "Free accounts invite fraud and mule accounts, which push up KYC checks and monitoring costs."
+  ],
+  "steal": "Give instant usable value at signup: a recommendation engine should push one concrete next action, like a virtual card or first FD, in the first session rather than generic offers.",
+  "north_star": "Accounts with monthly salary or regular inflows: they separate primary relationships from dormant zero-balance signups.",
+  "metrics": [
+   "Average balance at day 90|Shows whether cheap acquisition turns into real deposits.",
+   "Products per customer at 12 months|Cross-sell is how the free account pays back.",
+   "Dormant account rate|High dormancy signals the account is a throwaway.",
+   "Video KYC completion rate|The key drop-off step in the digital opening funnel."
+  ],
+  "interview": [
+   "Most 811 users keep near-zero balances. How do you raise them?|Target salary credit with incentives, auto-sweep FDs and goal pots, and personalise prompts at moments money arrives.",
+   "Video KYC drop-off is high. How do you fix it?|Break down by step and time of day, reduce wait times, add scheduling and reminders, and show progress so users finish.",
+   "How would you detect and limit mule accounts without hurting genuine users?|Score risk with device and transaction patterns, add friction only to risky accounts, and measure false positives against fraud caught."
+  ]
+ },
+ {
+  "n": 46,
+  "name": "GrabPay",
+  "market": "Southeast Asia",
+  "category": "Super-app wallet and financial services",
+  "one_liner": "A wallet that rides on rides and food delivery, then extends credit to the drivers and merchants on the platform.",
+  "what": "Grab's payments wallet used inside Grab rides and food delivery and at partner merchants, alongside pay-later, rewards, insurance and loans. Grab's wider financial services serve consumers, drivers and merchants across several Southeast Asian countries.",
+  "model": "Earns merchant fees on payments, interest and fees on consumer and merchant loans, and commissions on insurance and investment products. Payments mainly feed the bigger prize: lending, using data from the Grab ecosystem.",
+  "goods": [
+   "Built-in demand from rides and food gives the wallet daily use without needing to win payments from scratch.",
+   "Driver and merchant earnings data allows lending to people banks cannot assess, with repayment from platform income.",
+   "Rewards points shared across rides, food and payments keep users inside the ecosystem and lower acquisition cost."
+  ],
+  "bads": [
+   "Each country has different rules and partners, so the product and licences vary and scale is harder than it looks.",
+   "Strong local wallets and bank QR schemes compete for payments outside the Grab app.",
+   "Mixing gig income and lending creates fairness and trust risks if drivers feel squeezed by repayments."
+  ],
+  "steal": "Underwrite from in-ecosystem cash flows: a bank can use salary, merchant settlement or recurring inflow data it already holds to pre-approve credit lines without new documents.",
+  "north_star": "Monthly users paying with GrabPay outside the Grab app: off-platform use shows the wallet stands on its own.",
+  "metrics": [
+   "Share of Grab orders paid with the wallet|Measures how well the core platform feeds the wallet.",
+   "Off-platform payment volume|Shows expansion beyond the captive ecosystem.",
+   "Driver and merchant loan repayment rate|Tests whether platform data really predicts credit risk.",
+   "Financial services revenue per user|Tracks whether payments convert into higher-margin products."
+  ],
+  "interview": [
+   "How would you grow off-platform wallet usage?|Target daily merchants near frequent Grab users, use points as an incentive, and measure repeat use after rewards end.",
+   "Should Grab lend to its own drivers?|Yes if it can price fairly and repay from earnings, but set caps and hardship options to protect trust and supply.",
+   "A new market has a dominant local wallet. Enter or partner?|Partner where incumbents are entrenched and focus on lending and rewards; build where payment habits are still forming."
+  ]
+ },
+ {
+  "n": 47,
+  "name": "super.money",
+  "market": "India",
+  "category": "UPI payments app with credit and savings",
+  "one_liner": "Flipkart's UPI app that uses cashback to win payments, then aims to make money from credit and savings.",
+  "what": "A UPI payments app from the Flipkart group offering payments with cashback, plus credit, fixed deposits and other financial products through partners. It targets young, digital-first Indians already using UPI daily.",
+  "model": "UPI person-to-merchant payments earn almost nothing, so cashback is a customer acquisition cost. Revenue is meant to come from distributing partner products like credit cards, credit on UPI, loans and fixed deposits.",
+  "goods": [
+   "Clear, simple cashback on everyday payments gives a reason to switch from incumbents in a category where all apps look alike.",
+   "Flipkart's large shopper base gives a ready audience and a trusted brand for distribution.",
+   "A product line from payments to credit and savings follows a clear path from habit to monetisation."
+  ],
+  "bads": [
+   "Cashback-led growth can attract deal hunters who leave when rewards shrink, making retention costly.",
+   "Entering late against PhonePe and Google Pay means switching costs and habits are already set.",
+   "Monetisation depends on partner banks and lending rules, so economics can shift with each regulatory change."
+  ],
+  "steal": "Make the reward the onboarding: a bank app can give a visible, instant reward on the first few UPI payments to build a payment habit before pitching credit.",
+  "north_star": "Monthly transacting users who keep paying after cashback ends: retention without incentives is the true habit.",
+  "metrics": [
+   "Cashback cost per retained user|Tells whether incentives buy loyalty or just short-term volume.",
+   "Share of payments without cashback|Shows how much use survives without subsidy.",
+   "Credit product conversion from payers|The main revenue path, since UPI payments earn little.",
+   "Payment success rate|In UPI, failures drive users back to a rival app instantly."
+  ],
+  "interview": [
+   "How do you know if cashback is working?|Run holdout tests, compare retention and organic payments between groups, and measure lifetime value net of cashback cost.",
+   "How would you monetise a zero-fee UPI app?|Use payment data to offer credit, credit on UPI, savings and insurance at the right moments, and grow merchant services.",
+   "Retention dropped after cashback was cut. What next?|Segment users by why they came, keep targeted rewards for high-value users, and add non-cash value like offers and money tools."
+  ]
+ },
+ {
+  "n": 48,
+  "name": "Mercury",
+  "market": "US",
+  "category": "Banking and finance tools for startups",
+  "one_liner": "Business banking built for startup founders, with a clean app instead of a branch relationship.",
+  "what": "A fintech offering business checking, cards, payments, bill pay and treasury for startups and small tech companies. Accounts are held at partner banks, with Mercury providing the software and experience.",
+  "model": "Earns interchange on card spend, a share of interest from deposits held at partner banks, fees on paid plans with advanced features, and fees on treasury and investment products. Core banking is free to win founders early.",
+  "goods": [
+   "Fast online account opening for new companies solved a real pain when big banks were slow to serve startups.",
+   "Founder-friendly tools like multi-user permissions, API access and bill pay fit how startups actually run finance.",
+   "Spreading deposits across partner banks extends insurance coverage, which became a strong trust signal during bank scares."
+  ],
+  "bads": [
+   "Relying on partner banks means compliance issues at a partner can force painful changes beyond Mercury's control.",
+   "Revenue tied to deposit interest falls when rates drop, pressuring a model built on free banking.",
+   "Startups fail or switch as they grow, so customer churn is built into the target market."
+  ],
+  "steal": "Make deposit safety visible: a bank app can show customers exactly how their money is protected, in plain language, at moments of market stress.",
+  "north_star": "Total deposits from active companies: deposits drive interest income and show founders trust Mercury with their runway.",
+  "metrics": [
+   "Deposits per active company|Shows whether companies keep their main runway here.",
+   "Card spend per company|Interchange is a key revenue line beyond interest.",
+   "Paid plan conversion|Tracks whether advanced tools can fund the business as rates change.",
+   "Retention after funding rounds|Companies that grow should stay, not graduate to big banks."
+  ],
+  "interview": [
+   "How would you reduce churn when startups scale?|Add features growing companies need, like multi-entity, approvals and credit lines, and track why companies leave at each stage.",
+   "Rates fall by 2 points. How does that affect strategy?|Interest income drops, so push card spend, paid plans and treasury products while keeping core banking free.",
+   "Design onboarding for a newly incorporated startup.|Pre-fill company data, verify founders fast, get the first card issued and first payment made in the first session."
+  ]
+ },
+ {
+  "n": 49,
+  "name": "ET Money",
+  "market": "India",
+  "category": "Mutual fund investing and wealth app",
+  "one_liner": "A direct mutual fund app that monetises advice and wealth tools instead of commissions.",
+  "what": "An investment app for direct mutual funds, with tools for tracking portfolios, NPS, fixed deposits, insurance and loans against funds. It targets salaried Indians who want low-cost investing with guidance.",
+  "model": "Direct mutual funds earn no distributor commission, so it charges for advisory services through a paid subscription. It also earns from distributing insurance, fixed deposits and loans against mutual funds.",
+  "goods": [
+   "Direct plans save users significant costs over time, and the app makes that saving the core value proposition.",
+   "Portfolio import and tracking across funds gives a full view, which pulls in users who invested elsewhere.",
+   "Paid advice aligns the app's income with user outcomes rather than pushing high-commission products."
+  ],
+  "bads": [
+   "Few users will pay for advice when free apps offer direct funds, limiting subscription revenue.",
+   "Competition from Groww, Zerodha Coin and Paytm Money makes differentiation on basic investing hard.",
+   "A broad set of products risks a cluttered app that dilutes the core investing experience."
+  ],
+  "steal": "Show the cost of inaction: a bank app can show what users lose by holding high-fee or idle money, then suggest a specific switch.",
+  "north_star": "Monthly SIP amount from active investors: steady SIPs show trust and drive long-term assets on the platform.",
+  "metrics": [
+   "SIP continuation rate at 12 months|Shows whether users stick with investing through market dips.",
+   "Advisory subscription conversion|The key revenue line for a direct-plan model.",
+   "Assets per investor|Growth in assets reflects deeper trust and wallet share.",
+   "Portfolio import rate|Imported portfolios bring users and assets from rivals."
+  ],
+  "interview": [
+   "How would you raise paid advisory conversion?|Show personalised gaps in the user's portfolio, offer a free trial with clear outcomes, and price simply.",
+   "SIP cancellations spiked during a market fall. What do you do?|Segment by investor type, show long-term data and nudges to stay, and offer a pause instead of cancel.",
+   "Should ET Money add stock trading?|It raises engagement but brings heavy competition and costs; add it only if it serves existing investors' needs."
+  ]
+ },
+ {
+  "n": 50,
+  "name": "Plaid",
+  "market": "US",
+  "category": "Open banking APIs and account linking",
+  "one_liner": "The plumbing that lets fintech apps connect to your bank account in a few taps.",
+  "what": "Plaid Link is the consent screen people use to connect a bank account to apps like budgeting, investing and payment tools. Behind it, Plaid's platform offers APIs for account verification, balances, transactions, identity and payments to businesses.",
+  "model": "Businesses pay Plaid for each linked account or API call, depending on the product they use. Revenue grows with the number of apps using Plaid and the number of connections and data checks they run.",
+  "goods": [
+   "A standard, familiar Link flow builds trust across many apps and lifts conversion when users connect accounts.",
+   "Network effects: one-time connections can be reused, which speeds onboarding for users and apps alike.",
+   "Moving from screen-scraping to bank APIs improves reliability and security, a key trust win with banks."
+  ],
+  "bads": [
+   "Banks control data access and can limit or charge for it, putting Plaid's core supply at risk.",
+   "Data privacy concerns put Plaid under scrutiny, since users may not understand who sees their data.",
+   "Fintech downturns hit demand directly, since its customers are often fast-growing but fragile startups."
+  ],
+  "steal": "A consistent consent flow: a big bank can design one clear data-sharing and permission screen used across all partners, raising trust and completion.",
+  "north_star": "Monthly active linked accounts: live connections are what customers pay for and what feeds the network.",
+  "metrics": [
+   "Link conversion rate|Shows how many users finish connecting an account once they start.",
+   "Connection success and uptime by bank|Failed connections break onboarding for every customer app.",
+   "Revenue per customer app|Tracks expansion into more products per business.",
+   "Share of connections via bank APIs|Measures reliability and lower reliance on screen-scraping."
+  ],
+  "interview": [
+   "Link conversion dropped 5 percent at one bank. How do you investigate?|Check bank outages, login changes, device and app version, then talk to the bank and compare to other institutions.",
+   "How should Plaid respond if large banks start charging for data access?|Negotiate value-based deals, show banks the benefits, diversify products and pass on costs selectively.",
+   "How would you design consent for a bank user linking to a fintech?|Show who gets which data, for how long, with easy revocation, and measure completion and trust."
+  ]
+ },
+ {
+  "n": 51,
+  "name": "Bajaj Finserv app",
+  "market": "India",
+  "category": "Consumer lending and financial marketplace",
+  "one_liner": "A lending giant's app that turns EMI shopping customers into users of loans, deposits and insurance.",
+  "what": "Bajaj Finance's app for EMI financing, personal loans, fixed deposits, insurance, mutual funds, UPI and bill payments. It targets its large base of consumer durable and point-of-sale loan customers.",
+  "model": "Earns interest and fees on consumer and personal loans, and commissions on distributing insurance and investments. Deposits help fund lending, and payments keep users active between loans.",
+  "goods": [
+   "A huge base of point-of-sale EMI customers gives a ready audience to cross-sell loans and deposits digitally.",
+   "Pre-approved offers from repayment history make borrowing again fast and low-friction for good customers.",
+   "Bundling payments with lending keeps users opening the app between loans, keeping offers in front of them."
+  ],
+  "bads": [
+   "A crowded app with many products can confuse users and bury the most relevant offer.",
+   "A past RBI curb on two digital lending products over disclosure gaps, later lifted, showed compliance risk in digital lending.",
+   "Aggressive cross-selling of loans risks customer fatigue and complaints about pushy messages."
+  ],
+  "steal": "Use repayment history to unlock instant offers: a bank's engine can turn on-time EMIs into pre-approved, one-tap credit or insurance offers.",
+  "north_star": "Monthly active customers holding two or more products: multi-product users are the cross-sell engine's payoff.",
+  "metrics": [
+   "Products per customer|Shows how well the app turns one loan into a relationship.",
+   "Pre-approved offer conversion|Tracks whether offers fit customer needs and timing.",
+   "App-based share of new loans|Measures progress in shifting lending to a low-cost digital channel.",
+   "Complaints per 10,000 customers|Tracks the cost of aggressive cross-sell on trust."
+  ],
+  "interview": [
+   "How would you prioritise offers in an app with many products?|Rank by customer need, eligibility and value, cap the number of offers, and test ordering against conversion and complaints.",
+   "How do you make cross-sell feel helpful, not pushy?|Trigger offers on real moments like large purchases or EMI end, and let users control what they see.",
+   "Lending app complaints about hidden charges rose. What do you do?|Audit disclosures, show total cost upfront in the key fact statement, and track complaints by product and channel."
+  ]
+ },
+ {
+  "n": 52,
+  "name": "Ramp",
+  "market": "US",
+  "category": "Corporate cards and spend management",
+  "one_liner": "Corporate cards with free software that helps companies spend less, paid for by card fees.",
+  "what": "A spend management platform offering corporate cards, expense management, bill pay, procurement and travel tools. It targets startups and mid-sized companies wanting control over spending.",
+  "model": "Earns interchange fees when companies spend on Ramp cards, so the core software is free. A paid tier adds advanced features, and bill pay and other products add more revenue.",
+  "goods": [
+   "Automated receipt matching and policy checks save finance teams time and reduce errors.",
+   "Positioning around saving money, not rewards, appeals to finance leaders and differentiates it from points-led rivals.",
+   "Fast product shipping across bills, procurement and travel builds a broad platform that is hard to switch from."
+  ],
+  "bads": [
+   "Interchange revenue depends on card spend, which drops when companies cut costs.",
+   "Underwriting businesses on cash balances adds credit risk if startup runways shrink fast.",
+   "Competition from Brex, Amex and bank card programmes keeps pressure on pricing and features."
+  ],
+  "steal": "Sell savings, not perks: a bank's recommendation engine can flag duplicate subscriptions or price increases on cards and suggest specific cuts.",
+  "north_star": "Monthly card spend from active companies: spend drives revenue and shows Ramp is embedded in daily operations.",
+  "metrics": [
+   "Spend per active company|Shows how much of a company's spending runs through Ramp.",
+   "Product adoption beyond cards|Multi-product use raises stickiness and revenue.",
+   "Time to close books|Measures the core value to finance teams.",
+   "Credit losses on card balances|Tracks underwriting quality as customers grow and change."
+  ],
+  "interview": [
+   "How would you grow spend per company?|Add more spend categories like bills and travel, ensure card acceptance, and show savings that encourage use.",
+   "Should Ramp charge for its software?|Keep core free to win customers, then charge for advanced features where clear value exists for larger companies.",
+   "Design a feature to cut wasted SaaS spend.|Detect duplicate or unused tools from card data, show savings, and offer one-click cancellation or negotiation help."
+  ]
+ }
+]
