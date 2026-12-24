@@ -952,6 +952,22 @@ function render(D) {
   pvSet(true);
   document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
   initBrain(D);
+  // Section deep links for the iPhone widget: #spends, #stocks (or #portfolio), #pm-case, #memory-gym, or any section id.
+  // The page draws only after the unlock, so the browser can't jump there itself: do it here, and again if the hash changes.
+  const SEC = {spends: 'money', spend: 'money', stocks: 'markets', portfolio: 'markets', 'pm-case': 'case', 'memory-gym': 'brain'};
+  const goSec = () => {
+    try {
+      const hs = decodeURIComponent(location.hash.slice(1)), el = hs && hs !== 'gym' && document.getElementById(SEC[hs] || hs);
+      if (!el) return;
+      if (el.tagName === 'DETAILS') el.open = true;
+      let moved = false; const stop = () => { moved = true; };
+      addEventListener('touchstart', stop, {once: true, passive: true}); addEventListener('wheel', stop, {once: true, passive: true});
+      const go = () => { if (!moved) el.scrollIntoView({block: 'start'}); };
+      setTimeout(go, 60); setTimeout(go, 700);
+    } catch (_) {}
+  };
+  goSec();
+  if (!window.pmdSecHook) { window.pmdSecHook = true; addEventListener('hashchange', goSec); }
 }
 function initBrain(D) {
   const stage = document.getElementById('bg-stage'), tabs = document.getElementById('bg-tabs'), statsEl = document.getElementById('bg-stats');
