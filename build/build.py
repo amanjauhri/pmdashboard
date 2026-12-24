@@ -20,6 +20,8 @@ Usage:
   brief.json, news.json           the dashboard's daily_brief / ai_news files ({"rows":[...]})
   linkedin.json                   list of summarised LinkedIn shares (see the scheduled task prompt for fields)
 build/fintech_concepts.json is the bank for the daily fintech concept (one per weekday, in order); no fetch needed.
+build/fintech_teardowns.json is the bank for the weekly fintech app teardown (one per Monday-to-Sunday week); no fetch needed.
+The monthly budget (BUDGET below) is worked out from fold_cur.json; no fetch needed.
   fundamentals.json, hist/*.json, macro.json, debate.json
                                   inputs for the weekly two-analyst stock verdicts (see build/analysts.py);
                                   when absent, the last weekly verdicts are carried forward from the page being replaced
@@ -32,6 +34,7 @@ from cryptography.hazmat.primitives import hashes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXCL = {"Untagged", "Credit Bill", "Investment", "Rent"}
+BUDGET = 50000  # monthly spending budget in rupees; resets on the 1st. Counts the same spending as Daily spend.
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 b64 = lambda b: base64.b64encode(b).decode()
 
@@ -377,8 +380,7 @@ def alerts(fin, pf, li, today):
             stale.append(nm)
     if stale:
         out.append({"tone": "info", "text": f"{len(stale)} card{'s' if len(stale) > 1 else ''} ({', '.join(stale)}) haven't synced in Fold for over 2 weeks, so their numbers may be out of date. Re-link them in Fold if you still use them."})
-    if pf.get("stale"):
-        out.append({"tone": "bad", "text": "Kite's daily login had expired at refresh time, so portfolio numbers are from the last good snapshot. Log in to Kite to fix tomorrow's refresh."})
+    # Kite being signed out is shown as the red banner at the top of the page (template.html kiteBanner), not here.
     return out
 
 
@@ -569,6 +571,40 @@ def fintech_concept(today):
     return dict(bank[i], n=i + 1, total=len(bank))
 
 
+def budget_block(fin, today, limit=BUDGET):
+    """This month's spend against a fixed monthly budget that resets on the 1st. Uses the month total the
+    Daily spend section already shows (rent, card bills, investments and untagged left out), so no new fetch."""
+    if not fin.get("ok") or not limit:
+        return None
+    days_in = calendar.monthrange(today.year, today.month)[1]
+    spent = float(fin.get("total") or 0)
+    left = limit - spent
+    days_left = days_in - today.day + 1  # today counts: the morning refresh holds only part of today's spending
+    expected = limit * today.day / days_in
+    return {"limit": limit, "spent": spent, "left": left, "days_left": days_left, "days_in": days_in,
+            "per_day_left": left / days_left if left > 0 else 0, "expected": expected, "ahead": spent - expected,
+            "projected": (fin.get("avg_per_day") or 0) * days_in, "month": today.strftime("%B"),
+            "end": today.replace(day=days_in).isoformat()}
+
+
+TD_EPOCH = dt.date(2026, 12, 21)  # a Monday: teardown 1 of build/fintech_teardowns.json
+
+
+def fintech_teardown(today):
+    """One fintech app teardown per week (Monday to Sunday) from a fixed bank, in order. Needs no routine change."""
+    try:
+        with open(os.path.join(HERE, "fintech_teardowns.json")) as f:
+            bank = [t for t in json.load(f) if isinstance(t, dict) and t.get("name")]
+    except Exception as e:
+        print(f"fintech teardown skipped: {type(e).__name__}", file=sys.stderr)
+        return None
+    if not bank:
+        return None
+    i = ((today - TD_EPOCH).days // 7) % len(bank)
+    monday = today - dt.timedelta(days=today.weekday())
+    return dict(bank[i], idx=i + 1, total=len(bank), week_of=monday.isoformat())
+
+
 def week_spend(cur, prev, today):
     """Last full Monday-to-Sunday week of spending, against the week before. Same exclusions as daily spend
     (rent, card bills, investments, untagged). Uses this and last month's transactions, which the daily run already fetches."""
@@ -603,6 +639,7 @@ def cmd_build(a):
     if fin.get("ok"):
         fin["cards"] = cards_block(load(raw, "fold_cards.json"), cur_t, today, (cur_t or []) + (txns(load(raw, "fold_prev.json")) or []))
         fin["week"] = week_spend(cur_t, txns(load(raw, "fold_prev.json")), today)
+        fin["budget"] = budget_block(fin, today)
     pf = pf_block(load(raw, "kite_holdings.json"), load(raw, "kite_summary.json"), load(raw, "kite_mf.json"), load(raw, "history.json"), today.isoformat())
     snap = pf.pop("snapshot")
     brief = (rows_of(load(raw, "brief.json")) or [{}])[0]
@@ -612,6 +649,7 @@ def cmd_build(a):
             "li": sorted([r for r in rows_of(load(raw, "linkedin.json")) if isinstance(r, dict)], key=lambda r: r.get("shown_on") or r.get("shared_at") or "", reverse=True)[:40]}
     data["alerts"] = alerts(fin, pf, data["li"], today)
     data["fintech"] = fintech_concept(today)
+    data["teardown"] = fintech_teardown(today)
     held = {h["tradingsymbol"]: h["quantity"] * h["last_price"] for h in (pf.get("holdings") or [])}
     cn = [c for c in (load(raw, "concalls.json") or []) if isinstance(c, dict) and c.get("points")]
     if held:
