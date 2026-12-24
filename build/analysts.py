@@ -162,6 +162,22 @@ def tech_numbers(rows):
     }
 
 
+LV_KEYS = ("price", "high_52w", "low_52w", "sma20", "sma50", "sma200", "rsi14", "ret_1m", "ret_3m", "ret_6m", "ret_1y",
+           "support_60d", "resistance_60d", "atr_pct")
+
+
+def levels(t):
+    """Compact chart levels kept with each weekly rating. The page's profit-taking calls (template.html pcall) read these
+    every day against the latest Kite price, so they stay a week old at most."""
+    if not t:
+        return None
+    out = {"as_of": t["as_of"], "days": t["days"]}
+    for k in LV_KEYS:
+        v = t.get(k)
+        out[k] = None if v is None else round(v, 4 if k.startswith(("ret_", "atr")) else 2)
+    return out
+
+
 # ---------- the two analysts ----------
 
 def pct(v, d=0):
@@ -570,7 +586,7 @@ def compute(raw, holdings, today=None):
     fitems = fund.get("items") if isinstance(fund, dict) else None
     fitems = fitems if isinstance(fitems, dict) else {}
     macro = load(os.path.join(raw, "macro.json")) or {}
-    reg, nt, _ = nifty_regime(raw)
+    reg, nt, nrows = nifty_regime(raw)
     market = None
     if nt:
         if reg:
@@ -580,7 +596,10 @@ def compute(raw, holdings, today=None):
             text = f"Nifty 50 at {nt['price']:,.0f}."
         text += f" 3-month change {pct(nt['ret_3m'], 1)}."
         market = {"price": nt["price"], "sma200": nt["sma200"], "sma50": nt["sma50"], "ret_3m": nt["ret_3m"], "rsi14": nt["rsi14"],
-                  "regime": reg, "as_of": nt["as_of"], "text": text}
+                  "ret_1m": nt.get("ret_1m"), "ret_6m": nt.get("ret_6m"), "ret_1y": nt.get("ret_1y"),
+                  "regime": reg, "as_of": nt["as_of"], "text": text,
+                  # last ~year of Nifty closes, so the page can compare your stocks with the index over 1 week, 1 month and 3 months
+                  "closes": [[r["date"], round(r["close"], 2)] for r in (nrows or [])[-260:]]}
     stocks, skipped = [], []
     for h in holdings or []:
         sym = h.get("tradingsymbol")
@@ -601,7 +620,8 @@ def compute(raw, holdings, today=None):
             "value": qty * lp, "return": (lp / avg - 1) if avg else None,
             "fund": {"score": fs, "lean": lean(fs), "parts": fparts, "gaps": fgaps, "pillars": fpil,
                      "source": (f or {}).get("source"), "url": (f or {}).get("url"), "basis": (f or {}).get("basis"), "fetched": (f or {}).get("fetched") or fund.get("fetched")},
-            "tech": {"score": ts, "lean": lean(ts), "parts": tparts, "gaps": tgaps, "pillars": tpil, "as_of": t["as_of"] if t else None, "days": t["days"] if t else 0, "ret_1w": t.get("ret_1w") if t else None},
+            "tech": {"score": ts, "lean": lean(ts), "parts": tparts, "gaps": tgaps, "pillars": tpil, "as_of": t["as_of"] if t else None, "days": t["days"] if t else 0, "ret_1w": t.get("ret_1w") if t else None,
+                     "lv": levels(t)},
             "score": cs, "computed": cat, "category": cat, "rule": why,
         })
     return {"date": today, "market": market, "macro": [m for m in (macro.get("notes") or []) if isinstance(m, dict) and m.get("text")],

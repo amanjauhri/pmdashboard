@@ -334,6 +334,12 @@ def pf_block(hold, summ, mf, history, today_iso):
                "pnl_pct": (value - invested) / invested if invested else 0,
                "today_pnl": float(summ.get("today_pnl") or 0), "today_pct": float(summ.get("today_pnl_percent") or 0) / 100,
                "holdings": H, "mf": M, "alloc": alloc}
+        # equity on Kite alone (stocks and ETFs, as the Kite app shows it), for the rebuilt stock section
+        nb = next((h for h in H if h["tradingsymbol"] == "NIFTYBEES"), None)
+        out["equity"] = {"value": sv, "invested": si, "pnl": sv - si, "pnl_pct": (sv - si) / si if si else 0,
+                         "day_pnl": out["today_pnl"], "day_pct": out["today_pct"],
+                         # Nifty 50's last session, read from the NIFTYBEES ETF you hold (it tracks the index)
+                         "nifty_day": nb["day_change_percentage"] / 100 if nb else None}
     else:
         last = hist[-1] if hist else None
         value = (last["stocks_value"] + last["mf_value"]) if last else None
@@ -341,9 +347,48 @@ def pf_block(hold, summ, mf, history, today_iso):
         out = {"stale": True, "as_of": last["date"] if last else today_iso, "value": value, "invested": invested,
                "pnl": (value - invested) if last else None, "pnl_pct": ((value - invested) / invested) if last and invested else None,
                "holdings": [], "mf": [], "alloc": []}
-    out["history"] = [{"date": h["date"], "value": h["stocks_value"] + h["mf_value"], "invested": h["stocks_invested"] + h["mf_invested"]} for h in hist]
+    out["history"] = [{"date": h["date"], "value": h["stocks_value"] + h["mf_value"], "invested": h["stocks_invested"] + h["mf_invested"],
+                       "eq": h["stocks_value"], "eqi": h["stocks_invested"]} for h in hist]
     out["snapshot"] = hist[-1] if (ok and hist) else None
     return out
+
+
+TRACK_DAYS = 260  # about a year of weekdays
+
+
+def track_block(prev, pf, today_iso):
+    """Rolling daily record kept inside the encrypted page, carried forward from the page being replaced:
+    each stock's closing price (for its peak since tracking began and how much it has given back), and each day's
+    move of your Kite equity next to Nifty's. Kite prices come once a day from the refresh, so this grows one row a day.
+    When Kite was signed out the record is carried forward unchanged."""
+    t = prev if isinstance(prev, dict) else {}
+    dates = [d for d in (t.get("dates") or []) if isinstance(d, str)]
+    px = {k: list(v) for k, v in (t.get("px") or {}).items() if isinstance(v, list) and len(v) == len(dates)}
+    log = [r for r in (t.get("log") or []) if isinstance(r, list) and len(r) == 3]
+    H, E = pf.get("holdings") or [], pf.get("equity")
+    if pf.get("stale") or not H:
+        return {"dates": dates, "px": px, "log": log}
+    if dates and dates[-1] == today_iso:  # a second build on the same day replaces that day's row
+        dates.pop()
+        for v in px.values():
+            v.pop()
+        log = [r for r in log if r[0] != today_iso]
+    if dates and dates[-1] > today_iso:  # never write history backwards
+        return {"dates": dates, "px": px, "log": log}
+    dates.append(today_iso)
+    for v in px.values():
+        v.append(None)
+    for h in H:
+        sym = h["tradingsymbol"]
+        if sym not in px:
+            px[sym] = [None] * len(dates)
+        px[sym][-1] = round(h["last_price"], 2)
+    if E:
+        log.append([today_iso, round(E["day_pct"], 5), None if E.get("nifty_day") is None else round(E["nifty_day"], 5)])
+    cut = max(0, len(dates) - TRACK_DAYS)
+    dates = dates[cut:]
+    px = {k: v[cut:] for k, v in px.items() if any(x is not None for x in v[cut:])}
+    return {"dates": dates, "px": px, "log": log[-TRACK_DAYS:]}
 
 
 def rows_of(obj):
@@ -640,8 +685,14 @@ def cmd_build(a):
         fin["cards"] = cards_block(load(raw, "fold_cards.json"), cur_t, today, (cur_t or []) + (txns(load(raw, "fold_prev.json")) or []))
         fin["week"] = week_spend(cur_t, txns(load(raw, "fold_prev.json")), today)
         fin["budget"] = budget_block(fin, today)
+    prev = prev_payload(a.out, a.key)
     pf = pf_block(load(raw, "kite_holdings.json"), load(raw, "kite_summary.json"), load(raw, "kite_mf.json"), load(raw, "history.json"), today.isoformat())
     snap = pf.pop("snapshot")
+    try:
+        pf["track"] = track_block(((prev or {}).get("pf") or {}).get("track"), pf, today.isoformat())
+    except Exception as e:  # never let this stop the daily build
+        print(f"track skipped: {type(e).__name__}: {e}", file=sys.stderr)
+        pf["track"] = ((prev or {}).get("pf") or {}).get("track")
     brief = (rows_of(load(raw, "brief.json")) or [{}])[0]
     data = {"name": a.name, "today": today.isoformat(), "generated_label": now.strftime("%d %b %Y, %I:%M %p IST"),
             "fin": fin, "pf": pf, "brief": brief, "news": rows_of(load(raw, "news.json")),
@@ -657,7 +708,6 @@ def cmd_build(a):
     order = {"positive": 0, "mixed": 1, "negative": 2}
     cn.sort(key=lambda c: (order.get(c.get("tone"), 1), -held.get(c.get("symbol"), 0)))
     data["concalls"] = cn
-    prev = prev_payload(a.out, a.key)
     data["ratings"] = ratings_block(raw, pf.get("holdings") or [], today.isoformat(), (prev or {}).get("ratings"))
     with open(os.path.join(HERE, "keywrap.json")) as f:
         kw = json.load(f)

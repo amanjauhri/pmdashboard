@@ -254,6 +254,9 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .vmk{margin:0 0 6px;font-size:13px}.vmc{margin:0 0 8px}
 .vgp{border-left:3px solid var(--vc);padding:2px 0 2px 10px;margin:10px 0}
 .vgh{font-weight:600;font-size:14px;color:var(--vc);margin-bottom:4px}.vgh .sub{display:inline;margin-left:4px}
+.cp{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,transparent);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);white-space:nowrap}
+.pl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.45}
+.lvg{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));font-size:12px}.lvg div{display:flex;flex-direction:column}.lvg span{color:var(--muted);font-size:11px}
 .vs{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:rgba(255,255,255,.02)}
 .vs>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 12px}
 .vs>summary::-webkit-details-marker{display:none}
@@ -563,24 +566,127 @@ function moved(R) {
   if (!C.length) return `<p class="vmk">🔁 No big shifts since ${since}.</p>`;
   return `<div class="vch"><div class="vgh">🔁 What moved since ${since} <span class="sub">${C.length}</span></div><ul class="vp">${C.map((c) => `<li><b>${esc(c.symbol)}</b> <span class="${c.dir === 'up' ? 'up' : 'down'}">${c.dir === 'up' ? '▲' : '▼'} ${c.from_t != null && c.to_t != null ? tsg(c.from_t) + ' → ' + tsg(c.to_t) : esc(c.from) + ' → ' + esc(c.to)}</span> · ${esc(c.why)}</li>`).join('')}</ul></div>`;
 }
-function verdicts(R, h) {
-  const title = '🧭 Stock tendency: two analysts, one number';
-  if (!R || !(R.stocks || []).length) return h.length ? `<details class="d" id="verdicts"><summary>${title}</summary><p class="note">Scores start with Monday's refresh and update every Monday.</p></details>` : '';
-  const S = R.stocks.map((s) => Object.assign({}, s, {t: tend(s)}));
-  const rated = S.filter((s) => s.t != null).sort((a, b) => b.t - a.t || (b.score || 0) - (a.score || 0));
-  const none = S.filter((s) => s.t == null);
-  const bar = (v) => `<span class="tb"><i style="${v >= 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(v) * 5}%;background:${tcol(v)}"></i></span>`;
-  const row = (s) => `<details class="vs"><summary><span class="vsym"><b>${esc(s.symbol)}</b><span class="sub">${esc(s.company || '')}</span></span><span class="tn" style="color:${tcol(s.t)}">${tsg(s.t)}</span>${bar(s.t)}${s.return != null ? `<span class="pv vr ${s.return >= 0 ? 'up' : 'down'}">${PCT(s.return)}</span>` : ''}</summary>
-    <div class="vb"><div class="va"><h4>📊 Fundamentals</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}</div>
-    <div class="va"><h4>📉 Chart and economy</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}</div></div>
-    <p class="vcs"><b>Agreed:</b> ${esc(s.consensus || s.rule || '')}</p></details>`;
-  const date = R.date ? fdate(R.date) : '';
-  return `<details class="d" id="verdicts" open><summary>${title} <span class="sub" style="font-weight:400">· ${rated.length} stocks · ${esc(date)}</span></summary>
-  <p class="vmk">−10 leans strongly bearish, 0 is neutral, +10 leans strongly bullish. Tap a stock for the reasons.</p>
-  ${moved(R)}
-  ${rated.map(row).join('')}
-  ${none.length ? `<p class="sub" style="margin-top:8px">Not enough data to score: ${none.map((s) => `<b>${esc(s.symbol)}</b>`).join(', ')}.</p>` : ''}
-  <p class="note" style="font-size:11px;margin:10px 0 0">Not investment advice.</p></details>`;
+// ---------- Stock section: performance, outlook and profit-taking calls ----------
+// The calls are data-based signals worked out on the page from Kite's price (daily) and the chart levels kept with
+// Monday's two-analyst scores (build/analysts.py levels), plus the daily price record (build.py track_block).
+const ETFS = new Set(['NIFTYBEES', 'GOLDCASE', 'GOLDBEES']);
+const CALLS = {exit: {n: 'Exit', c: '#f43f5e', o: 0}, book: {n: 'Book profit', c: '#fb923c', o: 1}, trim: {n: 'Trim', c: '#eab308', o: 2}, add: {n: 'Add', c: '#38bdf8', o: 3}, hold: {n: 'Hold', c: '#4ade80', o: 4}, etf: {n: 'ETF', c: '#9aa1b2', o: 5}};
+const P1 = (v) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(1) + '%';
+const PA = (v) => Math.abs(v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + '%';
+const RS = (v) => v == null || isNaN(v) ? '—' : '₹' + Number(v).toLocaleString('en-IN', {maximumFractionDigits: v < 100 ? 2 : 0});
+function trackOf(T, sym) {
+  if (!T || !T.px || !T.px[sym] || !T.dates) return [];
+  return T.dates.map((d, i) => [d, T.px[sym][i]]).filter((r) => r[1] != null);
+}
+function pcall(h, s, T) {
+  const sym = h.tradingsymbol, lp = h.last_price, g = h.average_price ? lp / h.average_price - 1 : null;
+  const o = {sym, g, lp, avg: h.average_price, qty: h.quantity, value: h.quantity * lp, pnl: h.pnl, day: (h.day_change_percentage || 0) / 100, s};
+  if (ETFS.has(sym)) return Object.assign(o, {call: 'etf', why: 'An index or gold ETF, held for the long run, so it gets no profit-taking call.'});
+  const t = s ? tend(s) : null, L = s && s.tech && s.tech.lv ? s.tech.lv : null;
+  const tr = trackOf(T, sym), seen = tr.filter((r) => !L || r[0] > L.as_of).map((r) => r[1]);
+  const hi = L && L.high_52w ? Math.max(L.high_52w, lp, ...seen) : null;
+  const pk = tr.length >= 10 ? Math.max(...tr.map((r) => r[1])) : null;
+  const fh = hi ? lp / hi - 1 : null, dd = pk ? lp / pk - 1 : null;
+  const a50 = L ? L.sma50 : null, a200 = L ? L.sma200 : null, rsi = L ? L.rsi14 : null;
+  const above50 = a50 ? lp >= a50 : null, above200 = a200 ? lp >= a200 : null, stretch = a50 ? lp / a50 - 1 : null;
+  const floors = (L ? [L.support_60d, a50, a200, L.low_52w] : [pk ? pk * 0.85 : null]).filter((v) => v && v < lp);
+  const stop = floors.length ? Math.max(...floors) : null;
+  Object.assign(o, {t, L, hi, fh, pk, dd, a50, a200, rsi, stop});
+  const ts = t == null ? null : tsg(t), up = g != null && g >= 0;
+  let call = 'hold', why = '';
+  if (g == null) why = 'No buy price on Kite, so no call.';
+  else if (g < 0 && t != null && t <= -4 && above200 !== true) {
+    call = 'exit'; why = `Down ${PA(g)} and the outlook is ${ts}${above200 === false ? ', with the price under its 200-day average' : ''}. Little sign of a turn, so selling frees the money for stronger ideas.`;
+  } else if (g >= 0.10 && t != null && t <= -2 && above50 !== true) {
+    call = 'book'; why = `Up ${PA(g)}, but the outlook has turned to ${ts}${above50 === false ? ' and the price has slipped under its 50-day average' : ''}. Selling now locks in the gain.`;
+  } else if (g >= 0.25 && L && ((rsi != null && rsi >= 70) || (stretch != null && stretch >= 0.2))) {
+    call = 'trim'; why = `Up ${PA(g)} and running hot (${rsi != null && rsi >= 70 ? `RSI ${Math.round(rsi)}, overbought` : `${PA(stretch)} above its 50-day average`}). Selling about a third banks part of the gain and lets the rest ride.`;
+  } else if (g >= 0.15 && above50 === false && (t == null || t <= 1)) {
+    call = 'trim'; why = `Up ${PA(g)}, but the price has dropped under its 50-day average and the outlook is ${ts == null ? 'not scored' : 'only ' + ts}. Taking some off protects the gain.`;
+  } else if (g >= 0.10 && dd != null && dd <= -0.15 && (t == null || t <= 1)) {
+    call = 'trim'; why = `Up ${PA(g)}, but it has given back ${PA(dd)} from its peak of ${RS(pk)}. Taking some off protects what's left.`;
+  } else if (g >= 0.10 && fh != null && fh >= -0.03 && t != null && t <= 1) {
+    call = 'trim'; why = `Up ${PA(g)} and at its 52-week high, while the outlook is only ${ts}. A good moment to take some profit.`;
+  } else if (!L && g >= 0.5 && t != null && t <= 1) {
+    call = 'trim'; why = `Up ${PA(g)} with an outlook of only ${ts}. Selling a part banks some of a big gain.`;
+  } else if (t != null && t >= 4 && above200 === true && fh != null && fh <= -0.08 && fh >= -0.35 && (rsi == null || rsi < 60)) {
+    call = 'add'; why = `Outlook ${ts} and still above its 200-day average, now ${PA(fh)} below its 52-week high. A dip worth adding to.`;
+  } else if (t == null) {
+    why = `${up ? 'Up' : 'Down'} ${PA(g)}. No outlook score yet, so holding until there's more to go on.`;
+  } else if (t >= 2) {
+    why = up ? `Up ${PA(g)}, outlook ${ts}${above50 ? ' and the trend is intact' : ''}. Let it run.` : `Down ${PA(g)}, but the outlook is ${ts}. The analysts expect better, so patience.`;
+  } else if (t <= -2) {
+    why = up ? `Up ${PA(g)}, outlook ${ts}. The gain is small; selling is fine if you want the money elsewhere.` : `Down ${PA(g)} with an outlook of ${ts}. Not weak enough to exit${above200 ? ' (still above its 200-day average)' : ''}; selling into a bounce is an option.`;
+  } else {
+    why = `${up ? 'Up' : 'Down'} ${PA(g)}, outlook ${ts} (neutral). Nothing to act on.`;
+  }
+  if (stop && call !== 'exit' && call !== 'book') why += ` Review if it closes below ${RS(stop)}.`;
+  return Object.assign(o, {call, why});
+}
+// Nifty 50's change between two dates: from the index's daily closes (kept with Monday's scores), from your NIFTYBEES
+// ETF's daily price record, or the two joined on the latest day both have.
+function niftyRet(a, b, R, T) {
+  const C = ((R || {}).market || {}).closes || [], nb = trackOf(T, 'NIFTYBEES');
+  const c0 = C.length ? C[0][0] : null, c1 = C.length ? C[C.length - 1][0] : null, inC = (x) => c0 && x >= c0 && x <= c1;
+  const cAt = (x) => { let v = null; for (const c of C) { if (c[0] <= x) v = c[1]; else break; } return v; };
+  const nAt = (x) => { const r = nb.find((q) => q[0] === x); return r ? r[1] : null; };
+  if (inC(a) && inC(b)) return cAt(b) / cAt(a) - 1;
+  if (nAt(a) != null && nAt(b) != null) return nAt(b) / nAt(a) - 1;
+  if (inC(a) && nAt(b) != null) { const j = nb.filter((q) => q[0] >= a && inC(q[0])).pop(); if (j) return cAt(j[0]) / cAt(a) * nAt(b) / j[1] - 1; }
+  return null;
+}
+function perfRows(D) {
+  const P = D.pf || {}, E = P.equity, H = (P.history || []).filter((x) => x.eq != null && x.eq > 0);
+  if (!E || !H.length) return [];
+  const out = [];
+  for (const [lab, days] of [['1 week', 7], ['1 month', 30], ['3 months', 91]]) {
+    const cut = new Date(D.today + 'T12:00:00Z'); cut.setUTCDate(cut.getUTCDate() - days); const cs = cut.toISOString().slice(0, 10);
+    const base = H.filter((x) => x.date <= cs).pop();
+    if (!base) continue;
+    const you = (E.value - base.eq - (E.invested - base.eqi)) / base.eq;
+    out.push({lab, since: base.date, you, nifty: niftyRet(base.date, D.today, D.ratings, P.track)});
+  }
+  if (!out.length && H[0].date < D.today) { const b = H[0]; out.push({lab: 'Since ' + fdate(b.date), since: b.date, you: (E.value - b.eq - (E.invested - b.eqi)) / b.eq, nifty: niftyRet(b.date, D.today, D.ratings, P.track)}); }
+  return out;
+}
+function stocksSection(D) {
+  const P = D.pf || {}, R = D.ratings || {}, h = P.holdings || [], T = P.track;
+  const bySym = {}; (R.stocks || []).forEach((s) => { bySym[s.symbol] = s; });
+  const rows = h.map((x) => pcall(x, bySym[x.tradingsymbol], T)).sort((a, b) => CALLS[a.call].o - CALLS[b.call].o || b.value - a.value);
+  const E = P.equity || (P.stale ? null : {value: h.reduce((a, x) => a + x.quantity * x.last_price, 0), invested: h.reduce((a, x) => a + x.quantity * x.average_price, 0)});
+  if (E && E.pnl == null) { E.pnl = E.value - E.invested; E.pnl_pct = E.invested ? E.pnl / E.invested : 0; }
+  const n = (c) => rows.filter((r) => r.call === c).length;
+  const rated = rows.filter((r) => r.t != null), rv = rated.reduce((a, r) => a + r.value, 0);
+  const wt = rv ? rated.reduce((a, r) => a + r.t * r.value, 0) / rv : null;
+  const share = (f) => rv ? rated.filter(f).reduce((a, r) => a + r.value, 0) / rv : 0;
+  const onTable = rows.reduce((a, r) => a + (r.call === 'book' && r.pnl > 0 ? r.pnl : r.call === 'trim' && r.pnl > 0 ? r.pnl / 3 : 0), 0);
+  const noLv = rows.some((r) => r.call !== 'etf' && r.t != null && !r.L);
+  const pill = (c) => `<span class="cp" style="--cc:${CALLS[c].c}">${CALLS[c].n}</span>`;
+  const perf = perfRows(D);
+  const nd = E && E.nifty_day != null ? E.nifty_day : null;
+  const kpis = `<div class="kpis pv">
+  <div class="kpi"><p class="kl">${E ? 'Stocks &amp; ETFs on Kite' : 'Whole portfolio, last snapshot'}</p><p class="kv">${INR(E ? E.value : P.value)}</p><p class="kn">Invested ${INR(E ? E.invested : P.invested)}</p></div>
+  <div class="kpi"><p class="kl">Overall gain</p><p class="kv ${(E ? E.pnl : P.pnl) == null ? '' : (E ? E.pnl : P.pnl) >= 0 ? 'up' : 'down'}">${SGN(E ? E.pnl : P.pnl)}</p><p class="kn">${(E ? E.pnl_pct : P.pnl_pct) == null ? '' : chip(E ? E.pnl_pct : P.pnl_pct)}</p></div>
+  <div class="kpi"><p class="kl">Today, at refresh</p><p class="kv ${P.stale ? '' : P.today_pnl >= 0 ? 'up' : 'down'}">${P.stale ? '—' : SGN(P.today_pnl)}</p><p class="kn">${P.stale ? '' : chip(P.today_pct)}${nd != null ? ` · Nifty ${P1(nd)}` : ''}</p></div>
+  <div class="kpi"><p class="kl">Outlook, 6 to 12 months</p><p class="kv" style="color:${wt == null ? 'inherit' : tcol(Math.round(wt))}">${wt == null ? '—' : (wt > 0 ? '+' : wt < 0 ? '−' : '') + Math.abs(wt).toFixed(1)}</p><p class="kn">${wt == null ? 'Scores come every Monday' : `${Math.round(share((r) => r.t >= 2) * 100)}% of money in stocks scored +2 or better, ${Math.round(share((r) => r.t <= -2) * 100)}% in −2 or worse`}</p></div></div>`;
+  const perfCard = perf.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>You vs Nifty 50</h3><span class="sub">Market move only, money you added left out</span></div><div class="tw pv"><table><thead><tr><th>Period</th><th class="r">Your stocks</th><th class="r">Nifty 50</th><th class="r">Ahead by</th></tr></thead><tbody>${perf.map((p) => `<tr><td>${esc(p.lab)}<span class="sm">from ${esc(fdate(p.since))}</span></td><td class="r ${p.you >= 0 ? 'up' : 'down'}">${P1(p.you)}</td><td class="r">${P1(p.nifty)}</td><td class="r ${p.nifty == null ? '' : p.you - p.nifty >= 0 ? 'up' : 'down'}">${p.nifty == null ? '—' : P1(p.you - p.nifty)}</td></tr>`).join('')}</tbody></table></div>${perf.some((p) => p.nifty == null) ? '<p class="note">Nifty figures fill in as Monday\'s scores and the daily price record build up.</p>' : ''}</div>` : '';
+  const act = rows.filter((r) => ['exit', 'book', 'trim', 'add'].includes(r.call));
+  const plan = rows.length ? `<div class="card tint" id="plan"><div class="row" style="justify-content:space-between"><h3>💰 Profit plan</h3><span class="sub">${['book', 'trim', 'exit', 'add', 'hold'].filter((c) => n(c)).map((c) => `${pill(c)} ${n(c)}`).join(' ')}</span></div>
+  ${act.length ? `<ul class="pl">${act.map((r) => `<li>${pill(r.call)} <b>${esc(r.sym)}</b> <span class="pv ${r.g >= 0 ? 'up' : 'down'}">${P1(r.g)}</span> · ${esc(r.why)}</li>`).join('')}</ul>` : '<p style="margin:0">Nothing to sell or add today. Every stock is a hold on the current data.</p>'}
+  ${onTable > 0 ? `<p class="kn pv" style="margin:8px 0 0">Following the book and trim calls would bank about <b>${INR(onTable)}</b> of gains.</p>` : ''}
+  <p class="note" style="font-size:11px;margin:8px 0 0">Data-based signals from price, chart levels and the analysts' score, not financial advice. Check the chart before you sell.${noLv ? ' Chart levels (52-week high, 50 and 200-day averages, RSI) arrive with Monday\'s scores; until then calls lean on your gain and the outlook score.' : ''}</p></div>` : '';
+  const lv = (r) => { const L = r.L; const cell = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+    return `<div class="lvg">${cell('Bought → now', `${RS(r.avg)} → ${RS(r.lp)}`)}${cell('Gain', `<span class="pv">${SGN(r.pnl)}</span>`)}${r.hi ? cell('52-week high', `${RS(r.hi)} (${P1(r.fh)})`) : ''}${L && L.sma50 ? cell('50-day avg', RS(L.sma50)) : ''}${L && L.sma200 ? cell('200-day avg', RS(L.sma200)) : ''}${L && L.rsi14 != null ? cell('RSI (14)', Math.round(L.rsi14)) : ''}${L && L.ret_3m != null ? cell('3 months', P1(L.ret_3m)) : ''}${r.pk ? cell('Peak since tracking', `${RS(r.pk)} (${P1(r.dd)})`) : ''}${r.stop ? cell('Review below', RS(r.stop)) : ''}</div>${L ? `<p class="sub" style="font-size:11px;margin:4px 0 0">Chart levels as of ${esc(fdate(L.as_of))}</p>` : ''}`; };
+  const row = (r) => { const s = r.s || {};
+    return `<details class="vs"><summary><span class="vsym"><b>${esc(r.sym)}</b><span class="sub">${esc(s.company || '')}</span></span>${pill(r.call)}${r.t != null ? `<span class="tn" style="color:${tcol(r.t)}" title="Outlook score">${tsg(r.t)}</span>` : '<span class="tn sub" style="font-size:13px">—</span>'}<span class="pv vr ${r.g >= 0 ? 'up' : 'down'}">${P1(r.g)}</span></summary>
+    <p class="vcs" style="margin:0 12px 8px"><b>${r.call === 'etf' ? 'Note' : 'Why ' + esc(CALLS[r.call].n.toLowerCase())}:</b> ${esc(r.why)}</p><div style="padding:0 12px 10px">${lv(r)}</div>
+    ${s.fund_case || s.tech_case ? `<div class="vb"><div class="va"><h4>📊 Fundamentals</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}</div><div class="va"><h4>📉 Chart and economy</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}</div></div>` : ''}
+    ${s.consensus || s.rule ? `<p class="vcs"><b>Outlook agreed:</b> ${esc(s.consensus || s.rule)}</p>` : ''}</details>`; };
+  const list = rows.length ? `<details class="d" id="verdicts" open><summary>📋 Every stock: call, outlook and gain <span class="sub" style="font-weight:400">· ${rows.length} holdings${R.date ? ' · scores from ' + esc(fdate(R.date)) : ''}</span></summary>
+  <p class="vmk">Call first, then the outlook score (−10 strongly bearish to +10 strongly bullish over 6 to 12 months), then your gain. Tap a stock for the reasons and levels.</p>
+  ${R.stocks ? moved(R) : ''}${R.market && R.market.text ? `<p class="vmk">🌐 ${esc(R.market.text)}</p>` : ''}
+  ${rows.map(row).join('')}</details>` : '';
+  return {kpis, perfCard, plan, list};
 }
 
 function greet() {
@@ -662,10 +768,7 @@ function render(D) {
   const stale = B.date && B.date < lastWk ? '<p class="warn">Today\'s brief didn\'t arrive; showing the most recent one.</p>' : '';
   const h = P.holdings || [];
   const pfWarn = P.stale ? `<p class="warn">Kite's daily login had expired at refresh time. Totals below are from the ${esc(fdate(P.as_of))} snapshot; stock details are hidden until the next successful refresh.</p>` : '';
-  const winners = h.filter((r) => ret(r) > 0).sort((a, b) => ret(b) - ret(a)).slice(0, 5);
-  const losers = h.filter((r) => ret(r) < 0).sort((a, b) => ret(a) - ret(b)).slice(0, 5);
-  const byDay = h.slice().sort((a, b) => b.day_change_percentage - a.day_change_percentage);
-  const sess = [...byDay.slice(0, 3), ...byDay.slice(-2).reverse()].filter((r, i, a) => a.indexOf(r) === i);
+  const SX = stocksSection(D);
   const alloc = P.alloc || [];
   const cmax = Math.max(1, ...(F.cats || []).map((c) => c.amount));
 
@@ -684,18 +787,18 @@ function render(D) {
   <div class="card"><h3>Top categories</h3><div class="bars">${(F.cats || []).slice(0, 6).map((c) => `<div class="bar"><span>${esc(c.category)}</span><div class="track"><div class="fill" style="width:${Math.max(3, c.amount / cmax * 100)}%"></div></div><b>${INR(c.amount)}</b>${(c.merchants || []).length ? `<div class="catm">${esc(c.merchants.map((m) => m.name + ' ' + INR(m.amount)).join(' · '))}</div>` : ''}</div>`).join('') || '<p class="note">No tagged spending yet.</p>'}</div></div>
   ${cardsHtml(F.cards, D.today)}</div></section>
 
-  <section class="sec" id="markets" style="--acc:var(--mkt)"><div class="sec-h"><div class="ico">📈</div><h2>Portfolio</h2><p class="sub">Zerodha Kite · stocks and Coin mutual funds</p><button type="button" class="pv-eye pv-tog" aria-label="Show or hide portfolio numbers">👁️ Show</button></div>${pfWarn}
-  <div class="kpis pv"><div class="kpi"><p class="kl">Total value</p><p class="kv">${INR(P.value)}</p><p class="kn">Invested ${INR(P.invested)}</p></div>
-  <div class="kpi"><p class="kl">Overall gain</p><p class="kv ${P.pnl == null ? '' : P.pnl >= 0 ? 'up' : 'down'}">${SGN(P.pnl)}</p><p class="kn">${chip(P.pnl_pct)}</p></div>
-  <div class="kpi"><p class="kl">Stocks, last session</p><p class="kv ${P.stale ? '' : P.today_pnl >= 0 ? 'up' : 'down'}">${P.stale ? '—' : SGN(P.today_pnl)}</p><p class="kn">${P.stale ? '' : chip(P.today_pct)}</p></div></div>
-  <div class="grid"><div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div><div class="pv">${lineChart(P.history)}</div></div>
+  <section class="sec" id="markets" style="--acc:var(--mkt)"><div class="sec-h"><div class="ico">📈</div><h2>Portfolio</h2><p class="sub">How your stocks are doing, the 6 to 12 month outlook, and what to sell, hold or add</p><button type="button" class="pv-eye pv-tog" aria-label="Show or hide portfolio numbers">👁️ Show</button></div>${pfWarn}
+  ${SX.kpis}
+  ${P.value != null && (P.mf || []).length ? `<p class="kn pv" style="margin:-4px 0 12px">Whole portfolio with ${P.mf.length} mutual funds: ${INR(P.value)}, ${SGN(P.pnl)} (${P1(P.pnl_pct)}) overall.</p>` : ''}
+  ${SX.plan}
+  ${SX.list}
+  <div class="grid">${SX.perfCard}<div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div><div class="pv">${lineChart(P.history)}</div></div>
   ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · <span class="pv">${INRk(a.value)}</span> · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}</div>
-  ${h.length ? `<div class="grid"><div class="card"><h3>🟢 Biggest winners</h3>${movers(winners, ret, (r) => SGN(r.pnl))}</div><div class="card"><h3>🔴 Biggest losers</h3>${movers(losers, ret, (r) => SGN(r.pnl))}</div><div class="card"><h3>⚡ Last session's movers</h3>${movers(sess, (r) => r.day_change_percentage / 100, (r) => '₹' + r.last_price.toLocaleString('en-IN'))}</div></div>` : ''}
   ${(P.mf || []).length ? `<details class="d"><summary>Mutual funds <span class="sub" style="font-weight:400">· ${P.mf.length} funds on Coin · <span class="pv">${INR(P.mf.reduce((a, m) => a + m.value, 0))}, ${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</span></span></summary><div class="tw pv"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></details>` : ''}
   ${(D.concalls || []).length ? (() => { const C = D.concalls, box = (c) => `<div class="cn"><div class="hd"><b>${esc(c.symbol)}</b><span class="t ${esc(c.tone || 'mixed')}">${esc(c.tone || '')}</span></div><div class="sub" style="font-size:11px">${esc(c.company)} · ${esc(c.quarter || '')}${c.date ? ' · ' + esc(fdate(c.date)) : ''}</div><ul>${(c.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${/^https?:[/][/]/.test(String(c.url || '')) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source || 'Source')} ↗</a>` : ''}</div>`;
     const n = (t) => C.filter((c) => (c.tone || 'mixed') === t).length;
     return `<details class="d" id="concalls"><summary>📞 Latest results &amp; concall key points <span class="sub" style="font-weight:400">· ${C.length} companies · 🟢 ${n('positive')} · 🟡 ${n('mixed')} · 🔴 ${n('negative')}</span></summary><p class="sub" style="margin:4px 0 10px">Positive first, then mixed, then negative; biggest holdings first within each.</p><div class="cn-grid">${C.map(box).join('')}</div><p class="note" style="font-size:11px;margin:10px 0 0">Mostly from call-summary sites, not official transcripts. Check the company's filing before acting on any number. Not buy or sell advice.</p></details>`; })() : ''}
-  ${verdicts(D.ratings, h)}</section>
+  </section>
 
   <section class="sec" id="case" style="--acc:var(--case)"><div class="sec-h"><div class="ico">🧩</div><h2>PM case of the day</h2><p class="sub">Brief for ${esc(B.date ? fdate(B.date, {day: 'numeric', month: 'short', year: 'numeric'}) : '—')}</p></div>${stale}
   <div class="card tint"><div class="row"><span class="pill">${esc(B.case_type)}</span><span class="pill">${esc(B.case_company)}</span><span class="pill">${esc(B.case_difficulty)}</span></div><p class="prompt">${esc(B.case_prompt)}</p><p class="note">⏱ Take 10 minutes to answer out loud, then open the approach.</p></div>
