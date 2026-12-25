@@ -68,6 +68,7 @@ details.d>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;ga
 details.d>summary:before{content:"▸";color:var(--acc)}
 details.d[open]>summary:before{content:"▾"}
 details.d[open]>summary{margin-bottom:12px}
+.pmenu{margin:10px 0}.pmenu>summary{font-size:16px;padding:4px 0;flex-wrap:wrap}.pblk{margin-top:16px}.pblk>.row h3{margin:0 0 6px}.pmenu>.grid{margin-top:4px}
 select{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12px}
 .prompt{margin:0;font-family:var(--serif);font-size:clamp(18px,2.4vw,22px);line-height:1.4}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));counter-reset:st}
@@ -744,13 +745,13 @@ function industries(D, rows) {
   const rowH = (x) => `<details class="ind"><summary><span class="in">${esc(sname(x.s))}</span><span class="ib"><i style="width:${Math.max(2, x.share / maxS * 100)}%"></i></span><span class="pv iv">${INRk(x.v)}</span><span class="ip">${(x.share * 100).toFixed(1)}%</span>${vpill(x.view)}</summary>
     <p class="vcs" style="margin:0 12px 6px">${esc(x.why)}</p><p class="sub pv" style="margin:0 12px 8px;font-size:12px">${x.stocks ? `Your shares ${INRk(x.stocks)}${x.names.length ? ' (' + x.names.map((r) => esc(r.sym)).join(', ') + ')' : ''}` : ''}${x.stocks && x.funds ? ' · ' : ''}${x.funds ? `through funds and ETFs ${INRk(x.funds)} (${Object.entries(x.fundsFrom).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k.replace(/ - Direct Plan.*$/i, '')) + ' ' + INRk(v)).join(', ')})` : ''}${x.nifty ? ` · Nifty 50 weight ${(x.nifty * 100).toFixed(1)}%` : ''}</p></details>`;
   const fundsAsOf = [...new Set(Object.values(F).map((f) => f.as_of).filter(Boolean))];
-  return `<details class="d" id="industries" open><summary>🏭 Industries: where your money really sits <span class="sub" style="font-weight:400">· stocks plus what's inside your funds · <span class="pv">${INR(total)}</span></span></summary>
+  return `<div class="pblk" id="industries"><div class="row" style="justify-content:space-between"><h3>🏭 Industries: where your money really sits</h3><span class="sub">stocks plus what's inside your funds · <span class="pv">${INR(total)}</span></span></div>
   <p class="vmk">Top 3 industries hold ${Math.round(top3 * 100)}% of your money. Tap an industry for the outlook and where the money comes from.</p>
   ${flags.length ? `<ul class="pl" style="margin:0 0 8px">${flags.slice(0, 4).map((f) => `<li>⚠️ ${esc(f)}</li>`).join('')}</ul>` : ''}
   ${out.slice(0, 8).map(rowH).join('')}
   ${out.length > 8 ? `<details class="d" style="margin-top:6px"><summary>${out.length - 8} smaller industries <span class="sub" style="font-weight:400">· ${(out.slice(8).reduce((a, x) => a + x.share, 0) * 100).toFixed(1)}% together</span></summary>${out.slice(8).map(rowH).join('')}</details>` : ''}
   ${comps.length ? `<p class="kl" style="margin:12px 0 4px">Biggest single-company exposures, shares and funds together</p><ul class="pl pv">${comps.map((c) => `<li><b>${esc(c.name.replace(/\s+(Ltd\.?|Limited)$/i, ''))}</b> ${INRk(c.v)} · ${(c.v / total * 100).toFixed(1)}% <span class="sub">(${Object.entries(c.from).map(([k, v]) => esc(k.replace(/ - Direct Plan.*$/i, '')) + ' ' + INRk(v)).join(', ')})</span></li>`).join('')}</ul>` : ''}
-  <p class="note" style="font-size:11px;margin:10px 0 0">Funds are split by their latest monthly portfolio${fundsAsOf.length ? ' (' + fundsAsOf.map((d) => esc(fdate(d))).join(', ') + ')' : ''}; Nifty 50 index funds and NIFTYBEES by the index's ${esc(fdate(NIFTY50.as_of))} weights. Outlook comes from Monday's sector notes, or your own stocks' scores. Data-based signals, not financial advice.</p></details>`;
+  <p class="note" style="font-size:11px;margin:10px 0 0">Funds are split by their latest monthly portfolio${fundsAsOf.length ? ' (' + fundsAsOf.map((d) => esc(fdate(d))).join(', ') + ')' : ''}; Nifty 50 index funds and NIFTYBEES by the index's ${esc(fdate(NIFTY50.as_of))} weights. Outlook comes from Monday's sector notes, or your own stocks' scores. Data-based signals, not financial advice.</p></div>`;
 }
 function stocksSection(D) {
   const P = D.pf || {}, R = D.ratings || {}, h = P.holdings || [], T = P.track;
@@ -785,12 +786,12 @@ function stocksSection(D) {
     <p class="vcs" style="margin:0 12px 8px"><b>${r.call === 'etf' ? 'Note' : 'Why ' + esc(CALLS[r.call].n.toLowerCase())}:</b> ${esc(r.why)}</p><div style="padding:0 12px 10px">${lv(r)}</div>
     ${s.fund_case || s.tech_case ? `<div class="vb"><div class="va"><h4>📊 Fundamentals</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}</div><div class="va"><h4>📉 Chart and economy</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}</div></div>` : ''}
     ${s.consensus || s.rule ? `<p class="vcs"><b>Outlook agreed:</b> ${esc(s.consensus || s.rule)}</p>` : ''}</details>`; };
-  const list = rows.length ? `<details class="d" id="verdicts" open><summary>📋 Every stock: call, outlook and gain <span class="sub" style="font-weight:400">· ${rows.length} holdings${R.date ? ' · scores from ' + esc(fdate(R.date)) : ''}</span></summary>
+  const list = rows.length ? `<div class="pblk" id="verdicts"><div class="row" style="justify-content:space-between"><h3>📋 Every stock: call, outlook and gain</h3><span class="sub">${rows.length} holdings${R.date ? ' · scores from ' + esc(fdate(R.date)) : ''}</span></div>
   <p class="vmk">Call first, then the outlook score (−10 strongly bearish to +10 strongly bullish over 6 to 12 months), then your gain. Tap a stock for the reasons and levels.</p>
   ${R.stocks ? moved(R) : ''}${R.market && R.market.text ? `<p class="vmk">🌐 ${esc(R.market.text)}</p>` : ''}
-  ${rows.map(row).join('')}</details>` : '';
+  ${rows.map(row).join('')}</div>` : '';
   let ind = ''; try { ind = industries(D, rows); } catch (e) { console.error(e); }
-  return {kpis, perfCard, plan, list, ind};
+  return {kpis, perfCard, plan, list, ind, n, act};
 }
 
 function greet() {
@@ -894,15 +895,19 @@ function render(D) {
   <section class="sec" id="markets" style="--acc:var(--mkt)"><div class="sec-h"><div class="ico">📈</div><h2>Portfolio</h2><p class="sub">How your stocks are doing, the 6 to 12 month outlook, and what to sell, hold or add</p><button type="button" class="pv-eye pv-tog" aria-label="Show or hide portfolio numbers">👁️ Show</button></div>${pfWarn}
   ${SX.kpis}
   ${P.value != null && (P.mf || []).length ? `<p class="kn pv" style="margin:-4px 0 12px">Whole portfolio with ${P.mf.length} mutual funds: ${INR(P.value)}, ${SGN(P.pnl)} (${P1(P.pnl_pct)}) overall.</p>` : ''}
+  ${SX.plan || SX.list || (D.concalls || []).length ? `<details class="d pmenu" id="pf-stocks"><summary>📋 Your stocks: what to do, every stock, latest results <span class="sub" style="font-weight:400">· ${h.length ? `${h.length} holdings` : 'stock details return after the next Kite refresh'}${SX.act && SX.act.length ? ` · ${SX.act.length} to act on` : ''}</span></summary>
   ${SX.plan}
   ${SX.list}
-  ${SX.ind}
-  <div class="grid">${SX.perfCard}<div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div><div class="pv">${lineChart(P.history)}</div></div>
-  ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · <span class="pv">${INRk(a.value)}</span> · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}</div>
-  ${(P.mf || []).length ? `<details class="d"><summary>Mutual funds <span class="sub" style="font-weight:400">· ${P.mf.length} funds on Coin · <span class="pv">${INR(P.mf.reduce((a, m) => a + m.value, 0))}, ${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</span></span></summary><div class="tw pv"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></details>` : ''}
   ${(D.concalls || []).length ? (() => { const C = D.concalls, box = (c) => `<div class="cn"><div class="hd"><b>${esc(c.symbol)}</b><span class="t ${esc(c.tone || 'mixed')}">${esc(c.tone || '')}</span></div><div class="sub" style="font-size:11px">${esc(c.company)} · ${esc(c.quarter || '')}${c.date ? ' · ' + esc(fdate(c.date)) : ''}</div><ul>${(c.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${/^https?:[/][/]/.test(String(c.url || '')) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source || 'Source')} ↗</a>` : ''}</div>`;
     const n = (t) => C.filter((c) => (c.tone || 'mixed') === t).length;
-    return `<details class="d" id="concalls"><summary>📞 Latest results &amp; concall key points <span class="sub" style="font-weight:400">· ${C.length} companies · 🟢 ${n('positive')} · 🟡 ${n('mixed')} · 🔴 ${n('negative')}</span></summary><p class="sub" style="margin:4px 0 10px">Positive first, then mixed, then negative; biggest holdings first within each.</p><div class="cn-grid">${C.map(box).join('')}</div><p class="note" style="font-size:11px;margin:10px 0 0">Mostly from call-summary sites, not official transcripts. Check the company's filing before acting on any number. Not buy or sell advice.</p></details>`; })() : ''}
+    return `<div class="pblk" id="concalls"><div class="row" style="justify-content:space-between"><h3>📞 Latest results &amp; concall key points</h3><span class="sub">${C.length} companies · 🟢 ${n('positive')} · 🟡 ${n('mixed')} · 🔴 ${n('negative')}</span></div><p class="sub" style="margin:4px 0 10px">Positive first, then mixed, then negative; biggest holdings first within each.</p><div class="cn-grid">${C.map(box).join('')}</div><p class="note" style="font-size:11px;margin:10px 0 0">Mostly from call-summary sites, not official transcripts. Check the company's filing before acting on any number. Not buy or sell advice.</p></div>`; })() : ''}
+  </details>` : ''}
+  <details class="d pmenu" id="pf-big"><summary>📊 Funds, industries and how you're doing <span class="sub" style="font-weight:400">· vs Nifty, value over time${(P.mf || []).length ? ` · ${P.mf.length} funds` : ''}</span></summary>
+  <div class="grid">${SX.perfCard}<div class="card"><div class="row" style="justify-content:space-between"><h3>Portfolio value over time</h3><span class="sub">Solid: value · dashed: invested</span></div><div class="pv">${lineChart(P.history)}</div></div>
+  ${alloc.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>Where your money sits</h3><span class="sub">${h.length} stocks · ${(P.mf || []).length} funds</span></div><div class="split">${alloc.filter((a) => a.share > 0).map((a) => `<span style="width:${a.share * 100}%;background:${ALLOC[a.bucket]}"></span>`).join('')}</div><div class="legend">${alloc.map((a) => `<span><i style="background:${ALLOC[a.bucket]}"></i>${esc(a.bucket)} · <span class="pv">${INRk(a.value)}</span> · ${Math.round(a.share * 100)}%</span>`).join('')}</div></div>` : ''}</div>
+  ${SX.ind}
+  ${(P.mf || []).length ? `<div class="pblk" id="funds"><div class="row" style="justify-content:space-between"><h3>🧺 Mutual funds</h3><span class="sub">${P.mf.length} funds on Coin · <span class="pv">${INR(P.mf.reduce((a, m) => a + m.value, 0))}, ${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</span></span></div><div class="tw pv"><table><thead><tr><th>Fund</th><th class="r hm">Units</th><th class="r hm">Avg NAV</th><th class="r hm">NAV</th><th class="r">Invested</th><th class="r">Value</th><th class="r">P&amp;L</th></tr></thead><tbody>${P.mf.map((m) => { const c = m.pnl >= 0 ? 'up' : 'down'; return `<tr><td><b>${esc(m.fund)}</b>${m.units != null ? `<span class="sm">${m.units.toLocaleString('en-IN', {maximumFractionDigits: 1})} units · ₹${m.avg_nav.toFixed(2)} → ₹${m.nav.toFixed(2)}</span>` : ''}</td><td class="r hm">${m.units != null ? m.units.toLocaleString('en-IN', {maximumFractionDigits: 1}) : '—'}</td><td class="r hm">${m.avg_nav != null ? '₹' + m.avg_nav.toFixed(2) : '—'}</td><td class="r hm">${m.nav != null ? '₹' + m.nav.toFixed(2) : '—'}</td><td class="r">${INR(m.invested)}</td><td class="r">${INR(m.value)}</td><td class="r ${c}">${SGN(m.pnl)}<br>${PCT(m.pnl_pct)}</td></tr>`; }).join('')}<tr><td><b>Total</b></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.invested, 0))}</b></td><td class="r"><b>${INR(P.mf.reduce((a, m) => a + m.value, 0))}</b></td><td class="r"><b>${SGN(P.mf.reduce((a, m) => a + (m.value - m.invested), 0))}</b></td></tr></tbody></table></div></div>` : ''}
+  </details>
   </section>
 
   <section class="sec" id="case" style="--acc:var(--case)"><div class="sec-h"><div class="ico">🧩</div><h2>PM case of the day</h2><p class="sub">Brief for ${esc(B.date ? fdate(B.date, {day: 'numeric', month: 'short', year: 'numeric'}) : '—')}</p></div>${stale}
@@ -914,13 +919,13 @@ function render(D) {
   <p class="callout">💡 <b>Interview tip:</b> ${esc(B.case_tip)}</p>  ${(D.past || []).length ? `<details class="d"><summary>Past cases to practise again (${D.past.length})</summary><div class="past">${D.past.map((p) => `<div class="pc"><div class="row"><span class="pill">${esc(p.case_type || '')}</span><span class="pill">${esc(p.case_company || '')}</span><span class="sub">${esc(fdate(p.date, {day: 'numeric', month: 'short'}))}</span></div><p class="prompt" style="font-size:16px;margin:8px 0">${esc(p.case_prompt)}</p>${p.case_approach ? `<details class="d"><summary>How to approach it</summary>${steps(p.case_approach)}</details>` : ''}${p.case_full_answer ? `<details class="d"><summary>Full answer</summary>${ans(p.case_full_answer)}</details>` : ''}${p.case_followups ? `<details class="d"><summary>Follow-ups</summary>${qa(p.case_followups)}</details>` : ''}${p.concept_name || p.lab_term ? `<p class="note" style="margin:8px 0 0">Also that day: ${esc([p.concept_name, (p.lab_term || '').split('|')[0]].filter(Boolean).join(' · '))}</p>` : ''}</div>`).join('')}</div></details>` : ''}
 </section>
 
-  <section class="sec" id="ai" style="--acc:var(--ai)"><div class="sec-h"><div class="ico">🤖</div><h2>AI today</h2><p class="sub">One concept, plus the week's big stories</p></div>
+  <section class="sec" id="ai" style="--acc:var(--ai)"><div class="sec-h"><div class="ico">🤖</div><h2>AI today</h2><p class="sub">One concept, plus the week's top 3 stories</p></div>
   <div class="card tint"><p class="sub" style="text-transform:uppercase;letter-spacing:.06em">Concept of the day</p><p class="prompt">${esc(B.concept_name)}</p><p style="margin:0">${esc(B.concept_eli5)}</p>${flow(B.concept_flow)}
   <div class="grid3"><div class="mini"><div class="h">🛒 Think of it like</div><p>${esc(B.concept_analogy)}</p></div><div class="mini"><div class="h">⚙️ How it works</div><p>${esc(B.concept_how)}</p></div><div class="mini"><div class="h">🎯 Why it matters to you</div><p>${esc(B.concept_why)}</p></div></div>
   <p class="callout">🎤 <b>Say it in an interview:</b> ${esc(B.concept_interview)}</p></div>
   ${B.ai_term ? (() => { const [w, mean, ex, link] = String(B.ai_term).split('|'); return `<div class="term"><div class="h" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)">🔤 AI word of the day</div><div class="w">${esc(w)}</div><p>${esc(mean)}</p>${ex ? `<p class="note"><b>Example:</b> ${esc(ex)}</p>` : ''}${link ? `<p class="note"><b>🔗 Connects to:</b> ${esc(link)}</p>` : ''}</div>`; })() : ''}
   ${(() => { const NS = N.slice().sort((a, b) => a.rank - b.rank), story = (n) => { const u = String(n.url || ''); const link = /^https?:[/][/]/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.headline)} ↗</a>` : esc(n.headline); return `<div class="ni" style="--acc:${{Markets: '#6366f1', Models: '#ec4899', Fintech: '#14b8a6', Industry: '#f59e0b', Policy: '#0ea5e9', Research: '#8b5cf6'}[n.tag] || '#ec4899'}"><div class="row"><span class="pill">${esc(n.tag)}</span><span class="sub">${n.date ? esc(fdate(n.date)) : ''}</span></div><h4>${link}</h4><p class="note">${esc(n.summary)}</p><p class="why"><b>Why it matters:</b> ${esc(n.why)}</p><p class="sub">Source: ${esc(n.source)}</p></div>`; };
-    return `<div class="card"><h3>📰 The big AI stories</h3><div class="news">${NS.slice(0, 3).map(story).join('')}</div>${NS.length > 3 ? `<details class="d"><summary>${NS.length - 3} more stories</summary><div class="news">${NS.slice(3).map(story).join('')}</div></details>` : ''}</div>`; })()}</section>
+    return NS.length ? `<div class="card"><h3>📰 Top 3 AI stories</h3><div class="news">${NS.slice(0, 3).map(story).join('')}</div></div>` : ''; })()}</section>
 
   <section class="sec" id="lab" style="--acc:var(--lab)"><div class="sec-h"><div class="ico">🏦</div><h2>Fintech PM Lab</h2><p class="sub">Lending · Liabilities · Payments · AI in banking</p></div>
   ${D.fintech ? (() => { const C = D.fintech; return `<div class="card tint"><p class="sub" style="text-transform:uppercase;letter-spacing:.06em">Fintech concept of the day · ${esc(C.area)} · ${C.n} of ${C.total}</p><p class="prompt">${esc(C.name)}</p><p style="margin:0">${esc(C.what)}</p>${flow(C.flow)}
@@ -941,7 +946,7 @@ function render(D) {
       + (queued.length ? `<details class="d" open><summary>Waiting in your queue (${queued.length}), oldest first</summary><ul class="qlist">${queued.map(qrow).join('')}</ul></details>` : '')
       + (past.length ? `<details class="d"><summary>Earlier reads (${past.length})</summary><div class="grid">${past.map((r) => liCard(r, false)).join('')}</div></details>` : ''); })()}
 </section>
-  <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: silent speaking drills, memory palace, mental maths</p></div>
+  <section class="sec" id="brain" style="--acc:var(--brain)"><div class="sec-h"><div class="ico">🧠</div><h2>Memory gym</h2><p class="sub">5 minutes a day: memory palace, number memory, mental maths</p></div>
   <div class="card tint"><div class="bg-stats" id="bg-stats"></div><div class="bg-tabs" id="bg-tabs"></div><div class="bg-stage" id="bg-stage"></div></div>
 </section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
@@ -959,7 +964,8 @@ function render(D) {
     try {
       const hs = decodeURIComponent(location.hash.slice(1)), el = hs && hs !== 'gym' && document.getElementById(SEC[hs] || hs);
       if (!el) return;
-      if (el.tagName === 'DETAILS') el.open = true;
+      for (let p = el; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+      const sub = {stocks: 'pf-stocks', portfolio: 'pf-stocks'}[hs] && document.getElementById('pf-stocks'); if (sub) sub.open = true;
       let moved = false; const stop = () => { moved = true; };
       addEventListener('touchstart', stop, {once: true, passive: true}); addEventListener('wheel', stop, {once: true, passive: true});
       const go = () => { if (!moved) el.scrollIntoView({block: 'start'}); };
@@ -992,202 +998,6 @@ function initBrain(D) {
   function practised() { const s = load('pmd_brain'); s.days = s.days || []; if (!s.days.includes(today)) { s.days.push(today); s.days = s.days.slice(-150); } store('pmd_brain', s); }
   function best(key, val) { const s = load('pmd_brain'); s.best = s.best || {}; const nb = s.best[key] === undefined || val > s.best[key]; if (nb) s.best[key] = val; store('pmd_brain', s); practised(); stats(); return nb; }
 
-  // ---- speaking practice: answer out loud, then get pace, filler and structure feedback ----
-  const BR = D.brief || {};
-  const STORY = ['Tell me about yourself in 90 seconds, ending with why you want to move to an AI lab.', 'Tell me about a time you disagreed with an engineer or designer. What happened and how did it end?', 'Tell me about a launch that did not go to plan. What did you learn?', 'Tell me about a time you used data to change a decision someone senior had already made.', 'Describe the hardest trade-off you made as a payments or lending PM.', 'Why Anthropic or OpenAI, and why now?'];
-  const TALK = ['Pitch the recommendation engine you own to a new joiner in one minute.', 'Should banks let AI agents pay bills on their own? Pick a side and defend it.', 'Pick an app you use daily. What one thing would you change, and why?', 'Explain UPI to someone visiting India for the first time.', 'Convince your team to cut a feature everyone likes.', 'What makes a great product manager? Give one real example.', 'The best idea you came across this week, in 60 seconds.', 'Explain to your parents what an AI agent is.'];
-  const MODES = [['interview', '🎯 Interview answer'], ['explain', '💡 Explain simply'], ['story', '📖 Story (STAR)'], ['talk', '🎙️ Impromptu talk']];
-  const joinAns = (s) => lines(s).map((l) => { const p = l.split('|'); return p.length > 1 ? p.slice(1).join('|') : p[0]; }).join(' ');
-  function prompts(kind) {
-    const out = [], add = (q, model, secs, src) => { if (q) out.push({q: String(q).trim(), model: model || '', secs, src}); };
-    if (kind === 'interview') { add(BR.case_prompt, joinAns(BR.case_full_answer), 150, "Today's PM case"); add(BR.lab_interview, BR.lab_answer, 90, 'Fintech PM Lab'); (D.past || []).slice(0, 8).forEach((p) => add(p.case_prompt, joinAns(p.case_full_answer), 150, 'Past case' + (p.case_company ? ' · ' + p.case_company : ''))); }
-    if (kind === 'explain') { if (BR.concept_name) add(`Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), 60, 'AI concept'); if (BR.ai_term || BR.lab_term) { const t = String(BR.ai_term || BR.lab_term).split('|'); add(`Explain "${t[0]}" and why it matters, in plain words.`, t[1], 60, 'AI word of the day'); } (D.past || []).slice(0, 8).forEach((p) => { if (p.concept_name) add(`Explain "${p.concept_name}" simply, with an everyday example.`, p.concept_eli5, 60, 'Earlier concept'); }); if (D.fintech) add(`Explain "${D.fintech.name}" and where it sits in the flow.`, [D.fintech.what, D.fintech.how].join(' '), 60, 'Fintech concept'); }
-    if (kind === 'story') STORY.forEach((q) => add(q, '', 120, 'Behavioural (STAR)'));
-    if (kind === 'talk') TALK.forEach((q) => add(q, '', 60, 'Impromptu talk'));
-    return out;
-  }
-  const FILLER = /\b(um+|uh+|uhm+|erm*|ah+|hmm+|basically|actually|literally|you know|i mean|sort of|kind of)\b/gi;
-  const HEDGE = /\b(i think|i guess|maybe|probably|i feel like|just)\b/gi;
-  const SIGN = /\b(first|firstly|second|secondly|third|finally|lastly|to summari[sz]e|in short|overall|my recommendation|two things|three things|for example|for instance|the reason)\b/gi;
-  const cnt = (t, re) => (String(t).match(re) || []).length;
-  function speak(kind, idx) {
-    clear();
-    kind = kind || 'interview';
-    const list = prompts(kind).length ? prompts(kind) : prompts('talk');
-    const i = (idx == null ? 0 : idx) % list.length, P = list[i];
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    stage.innerHTML = `<div class="sp-modes">${MODES.map((m) => `<button type="button" data-k="${m[0]}" class="${m[0] === kind ? 'on' : ''}">${m[1]}</button>`).join('')}</div>
-      <p class="bg-sub">${esc(P.src)} · aim for about ${P.secs >= 120 ? String(P.secs / 60).replace('.5', '½') + ' min' : P.secs + ' s'}</p>
-      <div class="sp-prompt">${esc(P.q)}</div>
-      <p class="bg-sub"><b>Trains:</b> clear, structured speaking. Answer out loud as if the interviewer is in front of you.</p>
-      <div class="bg-row"><button class="bg-btn pri" id="sp-go">Start · 15 s to think</button><button class="bg-btn" id="sp-now">Start now</button><button class="bg-btn" id="sp-next">🔀 Another prompt</button></div>`;
-    stage.querySelectorAll('.sp-modes button').forEach((b) => { b.onclick = () => speak(b.dataset.k, 0); });
-    document.getElementById('sp-next').onclick = () => speak(kind, i + 1);
-    document.getElementById('sp-now').onclick = () => talk(P, kind, i);
-    document.getElementById('sp-go').onclick = () => {
-      let left = 15;
-      stage.innerHTML = `<p class="bg-sub">Think: what's your headline, and what are your 2–3 points?</p><div class="sp-prompt">${esc(P.q)}</div><div class="sp-time" id="sp-t">15</div><button class="bg-btn" id="sp-skip">I'm ready</button>`;
-      document.getElementById('sp-skip').onclick = () => talk(P, kind, i);
-      const tick = () => { const t = document.getElementById('sp-t'); if (!t) return; t.textContent = left; if (left-- <= 0) return talk(P, kind, i); later(tick, 1000); }; tick();
-    };
-    function talk(P, kind, i) {
-      clear();
-      let finalT = '', interim = '', on = true, restarts = 0, srOk = !!SR, rec = null, mr = null, chunks = [], audioUrl = '', stream = null;
-      const t0 = Date.now();
-      stage.innerHTML = `<p class="bg-sub" id="sp-st">🔴 Listening… speak now</p><div class="sp-prompt" style="font-size:15px">${esc(P.q)}</div><div class="sp-time" id="sp-t">0:00</div><div class="sp-bar"><i id="sp-b" style="width:0"></i></div><div class="sp-live" id="sp-live"><i>Your words appear here as you speak.</i></div><button class="bg-btn pri" id="sp-stop">■ I'm done</button>`;
-      const live = document.getElementById('sp-live');
-      const paint = () => { const txt = (finalT + ' ' + interim).trim(); if (!txt) return; live.innerHTML = esc(txt).replace(FILLER, (m) => `<mark>${m}</mark>`); live.scrollTop = live.scrollHeight; };
-      const noSR = (why) => { srOk = false; const st = document.getElementById('sp-st'); if (st) st.textContent = '🔴 Recording audio · ' + why; if (live && !finalT) live.innerHTML = `<i>${esc(why)} You can still play your answer back afterwards.</i>`; startRec(); };
-      const startRec = () => {
-        if (mr || !navigator.mediaDevices || !window.MediaRecorder) return;
-        navigator.mediaDevices.getUserMedia({audio: true}).then((s) => { if (!on) { s.getTracks().forEach((x) => x.stop()); return; } stream = s; mr = new MediaRecorder(s); mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); }).catch(() => {});
-      };
-      if (SR) {
-        const begin = () => {
-          rec = new SR(); rec.lang = 'en-IN'; rec.continuous = true; rec.interimResults = true;
-          rec.onresult = (e) => { interim = ''; for (let k = e.resultIndex; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) finalT += ' ' + r[0].transcript; else interim += r[0].transcript; } paint(); };
-          rec.onerror = (e) => { if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) { rec = null; noSR(e.error === 'audio-capture' ? 'No microphone found.' : 'Live transcript is blocked here (on iPhone it works in Safari, not from the home-screen icon).'); } };
-          rec.onend = () => { if (on && rec && srOk && ++restarts < 40) { finalT += interim ? ' ' + interim : ''; interim = ''; try { begin(); } catch (_) {} } };
-          try { rec.start(); } catch (_) { noSR('Live transcript could not start.'); }
-        };
-        begin();
-      } else noSR('Live transcript is not supported in this browser.');
-      const tick = () => { const t = document.getElementById('sp-t'); if (!t) return; const s = Math.floor((Date.now() - t0) / 1000); t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); const b = document.getElementById('sp-b'); if (b) { b.style.width = Math.min(100, s / P.secs * 100) + '%'; b.style.background = s > P.secs * 1.25 ? 'var(--down)' : ''; } if (s >= P.secs * 2 + 60) return stop(); later(tick, 500); }; tick();
-      const stop = () => {
-        if (!on) return; on = false; clear();
-        const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
-        try { rec && rec.stop(); } catch (_) {}
-        finalT = (finalT + ' ' + interim).trim(); interim = '';
-        const done = () => { if (stream) stream.getTracks().forEach((x) => x.stop()); review(P, kind, i, finalT, secs, audioUrl, srOk); };
-        if (mr && mr.state !== 'inactive') { mr.onstop = () => { try { audioUrl = URL.createObjectURL(new Blob(chunks, {type: mr.mimeType || 'audio/mp4'})); } catch (_) {} done(); }; mr.stop(); } else setTimeout(done, 350);
-      };
-      document.getElementById('sp-stop').onclick = stop;
-    }
-  }
-  function review(P, kind, i, text, secs, audioUrl, srOk) {
-    const words = text ? text.split(/\s+/).filter(Boolean).length : 0, mins = secs / 60;
-    const wpm = words ? Math.round(words / mins) : 0, fil = cnt(text, FILLER), hed = cnt(text, HEDGE), sig = cnt(text, SIGN), nums = cnt(text, /\b\d[\d,.%]*\b|\b(percent|lakh|crore|million|billion|thousand|hundred)\b/gi);
-    const fpm = words ? Math.round(fil / mins * 10) / 10 : 0, ratio = secs / P.secs, has = words >= 15;
-    const tips = [];
-    if (has) {
-      if (wpm < 110) tips.push(`Pace was ${wpm} words a minute, a bit slow. Aim for 130–160: shorter sentences help.`);
-      else if (wpm > 170) tips.push(`Pace was ${wpm} words a minute, a little fast. Pause for a beat after each point.`);
-      if (fpm > 3) tips.push(`${fil} filler words (about ${fpm} a minute). Swap each one for a short silent pause; it sounds more confident.`);
-      if (!sig) tips.push('No signposts heard. Try "I\'ll cover three things…" then "First… Second… Finally…".');
-      if (!nums && kind !== 'explain') tips.push('No numbers heard. One concrete figure or example makes an answer stick.');
-      if (hed > 3) tips.push(`${hed} hedges ("I think", "maybe", "just"). Say your view plainly, then give the reason.`);
-    }
-    if (ratio < 0.6) tips.push('Shorter than the target. Add one example and a clear closing line.');
-    else if (ratio > 1.3) tips.push('Longer than the target. Lead with the headline and cut the second example.');
-    if (!tips.length) tips.push('Solid run. Next time, try it without the 15 seconds to think.');
-    const s = load('pmd_brain'); s.talks = (s.talks || []).concat([{d: today, secs, wpm, fpm}]).slice(-200); store('pmd_brain', s); practised(); stats();
-    const pace = !has ? '—' : wpm, paceN = !has ? (srOk ? 'Too few words heard to measure' : 'Needs live transcript') : wpm < 110 ? 'Slow · aim 130–160' : wpm > 170 ? 'Fast · aim 130–160' : 'Good · 130–160 is ideal';
-    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Your answer: ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</div>
-      <div class="sp-grid"><div><span>Pace</span><b>${pace}</b><em>${paceN}</em></div><div><span>Fillers</span><b>${has ? fil : '—'}</b><em>${has ? (fpm <= 3 ? 'Nice and clean' : fpm + ' a minute · aim under 3') : 'um, uh, basically…'}</em></div><div><span>Signposts</span><b>${has ? sig : '—'}</b><em>first, second, for example…</em></div><div><span>Length</span><b>${Math.round(ratio * 100)}%</b><em>of the ${P.secs >= 120 ? String(P.secs / 60).replace('.5', '½') + '-minute' : P.secs + '-second'} target</em></div></div>
-      <ul class="sp-tips">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-      ${audioUrl ? `<audio controls src="${audioUrl}" style="width:100%;max-width:640px"></audio>` : ''}
-      ${text ? `<details class="sp-model"><summary>What you said (${words} words)</summary><p>${esc(text).replace(FILLER, (m) => `<mark style="background:color-mix(in srgb,var(--down) 35%,transparent);color:inherit">${m}</mark>`)}</p></details>` : ''}
-      ${P.model ? `<details class="sp-model"><summary>Compare with a model answer</summary><p>${esc(P.model)}</p></details>` : ''}
-      <div class="sp-check"><p class="bg-sub" style="text-align:left">Quick self-check, tick what you did:</p>${['Opened with a one-line headline', 'Gave a clear structure (2–3 points)', 'Used a real example or a number', 'Ended with a clear close or recommendation', 'Spoke steadily, without rushing'].map((c) => `<label><input type="checkbox"> ${esc(c)}</label>`).join('')}</div>
-      <div class="bg-row"><button class="bg-btn pri" id="sp-again">↻ Try it again</button><button class="bg-btn" id="sp-new">Next prompt</button></div>`;
-    document.getElementById('sp-again').onclick = () => speak(kind, i);
-    document.getElementById('sp-new').onclick = () => speak(kind, i + 1);
-  }
-  // ---- silent speaking drills: train headline-first, structure and crisp wording without talking ----
-  const PICK = [
-    {q: 'Interviewer: "Why did weekly active users drop 8% last month?" Which opening is strongest?', o: ['"Hmm, there could be many reasons, so let me think about it from a few different angles."', '"Before guessing, I\'d check if it\'s real or a tracking change, then split the drop by platform, region and new vs returning users to find where it sits."', '"I think it\'s probably because of a competitor launch or maybe seasonality."'], b: 1, w: 'It gives the listener a plan in one breath: rule out data errors, then slice the drop. The first buys time with no content; the third jumps to a guess and hedges twice.'},
-    {q: 'Your manager asks: "Should we launch the AI chat feature this Friday?" Which reply is best?', o: ['"Not this Friday. Wrong-answer rate is 4% against our 1% bar, so I\'d fix that and launch next Friday to 5% of users."', '"So, there are a lot of moving pieces, the team has worked really hard, and overall things look mostly good, but there are some risks."', '"It depends on how much risk we\'re comfortable with, honestly."'], b: 0, w: 'Answer first, then the reason with a number, then the next step. Bosses want the decision in the first five words.'},
-    {q: '"Tell me about yourself." Which first line works best?', o: ['"So I did my engineering, then joined a startup, then moved to a bank, and now I\'m at JPMorgan."', '"I\'m a product manager who builds AI features in banking: today I own recommendations and LLM features in the JPMorgan Chase mobile app, and before that I ran payments and lending products."', '"I\'m a very passionate and hard-working person who loves building products."'], b: 1, w: 'A one-line headline of who you are and what you own beats a timeline (too slow) and adjectives (no proof).'},
-    {q: 'Explaining RAG to a non-tech stakeholder. Which is clearest?', o: ['"RAG is retrieval-augmented generation, where a retriever fetches dense vector embeddings that condition the decoder."', '"It\'s basically AI with search, sort of, you know, like Google but smarter."', '"Before the AI answers, it looks up our own approved documents and answers from them, like an employee checking the policy manual before replying to a customer."'], b: 2, w: 'Plain words plus an everyday picture. The first is accurate but lost on the listener; the second is vague and full of fillers.'},
-    {q: 'A designer disagrees with your plan in a meeting. Which reply moves things forward?', o: ['"I hear you. Let\'s test both versions with 5% of users for a week and pick on completion rate."', '"I\'ve done this before, trust me, it will work."', '"Okay, maybe you\'re right, we can do whatever you think is best."'], b: 0, w: 'Acknowledge, then turn the disagreement into a cheap test with a clear success measure. No ego, no giving in.'},
-    {q: 'Closing a 2-minute case answer. Which ending is strongest?', o: ['"So yeah, that\'s pretty much it, I guess."', '"To sum up: I\'d launch the savings nudge to new salaried users first, judge it on 30-day deposit growth, and kill it if opt-outs pass 5%."', '"There are many other things we could also explore if we had more time."'], b: 1, w: 'A recap of the decision, the metric and the stop rule tells the interviewer you can drive to an outcome.'},
-    {q: 'Asked for an estimate: "How many UPI payments happen in Mumbai a day?" Best start?', o: ['"Let me work it out loud: about 2 crore people, roughly 60% use UPI, maybe 3 payments each a day, so about 3.5 crore a day. I\'ll sanity-check that next."', '"I don\'t know the exact figure, but it\'s probably a lot."', '"NPCI must publish this, so I\'d just look it up."'], b: 0, w: 'Interviewers grade the reasoning, not the number. State your steps and round numbers, then sanity-check.'},
-    {q: 'Giving an update to a senior leader in a corridor. Which works?', o: ['"So last week we started with some data work, then we had a few meetings with risk, then…"', '"Quick one: recommendations launch is on track for the 15th. One risk, legal sign-off, and I\'ve booked time with them Tuesday."', '"Everything is fine, nothing to worry about."'], b: 1, w: 'Status, the one risk, and what you\'re doing about it, in under 15 seconds. Chronological stories lose busy people.'},
-    {q: 'Asked "What\'s a weakness?" Which answer lands?', o: ['"I\'m a perfectionist and I work too hard."', '"I used to over-prepare decks. Now I send a one-page draft after a day and get feedback early; my last launch review took half the prep time."', '"I don\'t really have major weaknesses, to be honest."'], b: 1, w: 'A real weakness, what you changed, and proof it worked. Clichés and "none" both cost trust.'},
-    {q: 'Explaining why a model\'s recommendations got worse. Which is clearest?', o: ['"Click-through fell from 4% to 3% after we added new loan offers, because the model had no history on them, a cold-start problem. We\'re showing them to a small test group to learn faster."', '"The model is kind of acting weird lately and we\'re looking into a bunch of things."', '"It\'s an ML thing, the data distribution shifted, embeddings drifted, so the ranker degraded."'], b: 0, w: 'What changed, by how much, why in plain words, and what you\'re doing. The third is jargon; the second says nothing.'}
-  ];
-  const CUT = [
-    {q: 'Rewrite this status update in 25 words or fewer.', r: 'So basically, um, I just wanted to give a quick update that we have been working really hard on the recommendations thing and I think we are kind of mostly on track, although there are maybe a few small risks around data that we are sort of still looking into.', n: 25, m: 'Recommendations are on track for launch. One risk: missing data for new users. We\'ll have a fix or fallback by Thursday.'},
-    {q: 'Rewrite this interview answer opener in 20 words or fewer.', r: 'Yeah, so I think this is a really interesting question, and honestly there are a lot of different ways one could approach it, but I guess what I would probably do first is try to understand the user a bit better.', n: 20, m: 'I\'d start with the user: who they are, what they\'re trying to get done, and where they get stuck today.'},
-    {q: 'Rewrite this explanation of an AI agent in 25 words or fewer.', r: 'An AI agent is basically, you know, like a sort of AI that can kind of do things by itself, like it uses tools and stuff and actually takes actions instead of just literally chatting with you.', n: 25, m: 'An AI agent doesn\'t just chat; it takes steps for you, like checking your bill and paying it, using tools and your permission.'},
-    {q: 'Rewrite this recommendation in 20 words or fewer.', r: 'I feel like maybe we should probably consider possibly delaying the launch a little bit, just because I think the error rate might be slightly higher than what we would ideally want it to be.', n: 20, m: 'Let\'s delay launch a week. The error rate is 3%, above our 1% bar.'},
-    {q: 'Rewrite this STAR "result" line in 20 words or fewer.', r: 'And in the end, I mean, it actually went pretty well, like the numbers went up quite a lot and basically everyone was happy with how things turned out, so yeah.', n: 20, m: 'Result: repeat purchases rose 12% in six weeks, and the feature rolled out to all users.'},
-    {q: 'Rewrite this answer to "Why AI labs?" in 30 words or fewer.', r: 'So honestly I have always been really, really passionate about AI and I just feel like AI is basically the future, and I think working at a lab would be kind of amazing because I would literally be at the cutting edge of everything.', n: 30, m: 'I\'ve shipped LLM and recommendation features to millions of banking users. I want to build where the models are made, turning research into products people trust.'},
-    {q: 'Rewrite this pushback in 20 words or fewer.', r: 'I mean, I don\'t want to be difficult or anything, but I sort of feel like adding this feature right now might maybe not be the best idea, if that makes sense.', n: 20, m: 'I\'d hold this feature. It adds two weeks and doesn\'t move our main goal, activation.'},
-    {q: 'Rewrite this metric explanation in 25 words or fewer.', r: 'So the metric we are kind of looking at is basically like how many people actually end up, you know, doing the thing after they see the recommendation, which is sort of our success measure.', n: 25, m: 'Our success metric is conversion: the share of users who act on a recommendation within 7 days. Today it\'s 3%; the goal is 4%.'}
-  ];
-  const STAR = 'S/T: one line of context and your goal · A: two or three things YOU did · R: the result with a number, and what you learned';
-  function skeletons() {
-    const out = [], ans = (x) => lines(x).map((l) => { const p = l.split('|'); return p.length > 1 ? `${p[0]}: ${p.slice(1).join('|')}` : p[0]; }).join(' · ');
-    if (BR.case_prompt) out.push({q: BR.case_prompt, m: ans(BR.case_solution), src: "Today's PM case"});
-    if (BR.lab_interview) out.push({q: BR.lab_interview, m: BR.lab_answer || '', src: 'Fintech PM Lab'});
-    if (BR.concept_name) out.push({q: `Explain "${BR.concept_name}" to a friend who doesn't work in tech.`, m: [BR.concept_eli5, BR.concept_analogy].filter(Boolean).join(' '), src: 'AI concept'});
-    STORY.forEach((q) => out.push({q, m: STAR, src: 'Behavioural (STAR)'}));
-    (D.past || []).slice(0, 6).forEach((p) => { if (p.case_prompt) out.push({q: p.case_prompt, m: ans(p.case_solution), src: 'Past case' + (p.case_company ? ' · ' + p.case_company : '')}); });
-    return out;
-  }
-  const SMODES = [['pick', '🎯 Pick the stronger line'], ['cut', '✂️ Cut the waffle'], ['frame', '🧱 Build the skeleton']];
-  const dayN = Math.floor(Date.parse(today + 'T00:00:00Z') / 864e5);
-  function drillDone(kind) { const s = load('pmd_brain'); s.drills = (s.drills || []).concat([{d: today, k: kind}]).slice(-300); store('pmd_brain', s); practised(); stats(); }
-  function silent(kind, idx) {
-    clear();
-    kind = kind || SMODES[dayN % 3][0];
-    const head = `<div class="sp-modes">${SMODES.map((m) => `<button type="button" data-k="${m[0]}" class="${m[0] === kind ? 'on' : ''}">${m[1]}</button>`).join('')}</div>`;
-    const foot = `<p class="bg-sub" style="font-size:12px">No talking needed. Free to speak? <a href="#" id="sx-loud" style="color:inherit">Practise out loud instead</a></p>`;
-    const wire = () => { stage.querySelectorAll('.sp-modes button').forEach((b) => { b.onclick = () => silent(b.dataset.k, 0); }); const l = document.getElementById('sx-loud'); if (l) l.onclick = (e) => { e.preventDefault(); speak('interview', 0); }; };
-    if (kind === 'pick') {
-      const i = (idx == null ? dayN : idx) % PICK.length, P = PICK[i], order = shuffle(P.o.map((t, k) => k));
-      stage.innerHTML = `${head}<p class="bg-sub"><b>Trains:</b> leading with the point. Tap the line you'd actually say.</p><div class="sp-prompt" style="font-size:16px">${esc(P.q)}</div><div class="sx-opts">${order.map((k) => `<button type="button" data-o="${k}">${esc(P.o[k])}</button>`).join('')}</div><div id="sx-res" style="display:contents"></div>${foot}`;
-      wire();
-      stage.querySelectorAll('.sx-opts button').forEach((b) => { b.onclick = () => {
-        if (stage.querySelector('.sx-why')) return;
-        const k = +b.dataset.o, ok = k === P.b;
-        stage.querySelectorAll('.sx-opts button').forEach((x) => { if (+x.dataset.o === P.b) x.classList.add('good'); else if (x === b) x.classList.add('bad'); });
-        document.getElementById('sx-res').innerHTML = `<p class="sx-why"><b>${ok ? '✅ Spot on.' : '❌ Not quite.'}</b> ${esc(P.w)}</p><div class="bg-row"><button class="bg-btn pri" id="sx-next">Next one</button></div>`;
-        document.getElementById('sx-next').onclick = () => silent('pick', i + 1);
-        drillDone('pick'); }; });
-      return;
-    }
-    if (kind === 'cut') {
-      const i = (idx == null ? dayN : idx) % CUT.length, C = CUT[i];
-      stage.innerHTML = `${head}<p class="bg-sub"><b>Trains:</b> dropping filler and hedges. Highlighted words are the usual suspects.</p><div class="sp-prompt" style="font-size:16px">${esc(C.q)}</div><p class="sx-ram">${esc(C.r).replace(FILLER, (m) => `<mark>${m}</mark>`).replace(HEDGE, (m) => `<mark>${m}</mark>`)}</p><textarea class="sx-in" id="sx-t" placeholder="Your crisp version…"></textarea><span class="sx-cnt" id="sx-c">0 / ${C.n} words</span><div class="bg-row"><button class="bg-btn pri" id="sx-chk">Compare</button><button class="bg-btn" id="sx-next">🔀 Another one</button></div><div id="sx-res" style="display:contents"></div>${foot}`;
-      wire();
-      const ta = document.getElementById('sx-t'), wc = () => ta.value.trim().split(/\s+/).filter(Boolean).length;
-      ta.oninput = () => { const n = wc(), c = document.getElementById('sx-c'); c.textContent = `${n} / ${C.n} words`; c.style.color = n > C.n ? 'var(--down)' : ''; };
-      document.getElementById('sx-next').onclick = () => silent('cut', i + 1);
-      document.getElementById('sx-chk').onclick = () => {
-        const n = wc(), f = cnt(ta.value, FILLER) + cnt(ta.value, HEDGE), tips = [];
-        if (!n) tips.push('Write your version first, even a rough one.');
-        else { tips.push(n <= C.n ? `✅ ${n} words, within the limit.` : `${n} words, ${n - C.n} over. Cut the warm-up and say the point first.`);
-          tips.push(f ? `${f} filler or hedge word${f > 1 ? 's' : ''} left (like "just", "I think", "basically"). Try removing them.` : '✅ No filler or hedges.');
-          if (!/\d/.test(ta.value)) tips.push('Tip: a number or date makes it land harder.'); }
-        document.getElementById('sx-res').innerHTML = `<ul class="sp-tips">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><p class="sx-why"><b>One crisp version:</b> ${esc(C.m)}</p>`;
-        if (n) drillDone('cut');
-      };
-      return;
-    }
-    const L = skeletons(); if (!L.length) return silent('pick', 0);
-    const i = (idx == null ? dayN : idx) % L.length, K = L[i];
-    stage.innerHTML = `${head}<p class="bg-sub">${esc(K.src)} · <b>Trains:</b> structure. In 90 seconds, jot the bones of your answer, the way you'd say it.</p><div class="sp-prompt" style="font-size:16px">${esc(K.q)}</div>
-      <div class="sx-sk"><label>Headline (your answer in one line)</label><input class="sx-in" id="sx-h" placeholder="e.g. I'd focus on new salaried users first, because…"><label>Point 1</label><input class="sx-in sx-p"><label>Point 2</label><input class="sx-in sx-p"><label>Point 3 (optional)</label><input class="sx-in sx-p"><label>Close (decision, metric or ask)</label><input class="sx-in" id="sx-e"></div>
-      <div class="sp-time" id="sx-tm" style="font-size:28px">1:30</div><div class="bg-row"><button class="bg-btn pri" id="sx-chk">Done · compare</button><button class="bg-btn" id="sx-next">🔀 Another prompt</button></div><div id="sx-res" style="display:contents"></div>${foot}`;
-    wire();
-    let left = 90; const tick = () => { const t = document.getElementById('sx-tm'); if (!t) return; t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); if (left-- <= 0) { t.textContent = "Time's up"; return; } later(tick, 1000); }; tick();
-    document.getElementById('sx-next').onclick = () => silent('frame', i + 1);
-    document.getElementById('sx-chk').onclick = () => {
-      clear();
-      const hd = document.getElementById('sx-h').value.trim(), pts = [...stage.querySelectorAll('.sx-p')].map((x) => x.value.trim()).filter(Boolean), en = document.getElementById('sx-e').value.trim(), all = [hd, ...pts, en].join(' ');
-      const tips = [hd ? (hd.split(/\s+/).length <= 25 ? '✅ Headline is short and up front.' : 'Headline is long. Could you say it in one breath (under 20 words)?') : 'No headline. Always open with your answer in one line.',
-        pts.length >= 2 ? `✅ ${pts.length} clear points.` : 'Aim for 2–3 points so the listener can follow.',
-        /\d/.test(all) ? '✅ You used a number.' : 'Add one number or concrete example.',
-        en ? '✅ You closed with a decision or ask.' : 'Add a close: the decision, the metric you\'d watch, or the next step.'];
-      if (cnt(all, HEDGE) > 1) tips.push('A few hedges crept in ("I think", "maybe"). State it plainly.');
-      document.getElementById('sx-res').innerHTML = `<ul class="sp-tips">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${K.m ? `<details class="sp-model" open><summary>Compare with a model structure</summary><p>${esc(K.m)}</p></details>` : ''}<p class="bg-sub">Later, when you're free, say it out loud once from your notes.</p>`;
-      if (hd || pts.length) drillDone('frame');
-    };
-  }
-  const cards = () => silent(null, null);
-
   // ---- memory palace (method of loci) ----
   const WORDS = ['umbrella', 'pineapple', 'elephant', 'guitar', 'candle', 'rocket', 'cricket bat', 'mango', 'bicycle', 'teapot', 'camera', 'ladder', 'tiger', 'scooter', 'balloon', 'diamond', 'lighthouse', 'pillow', 'parrot', 'trumpet', 'volcano', 'samosa', 'anchor', 'robot', 'cactus', 'kite', 'crown', 'penguin', 'drum', 'mirror', 'snowman', 'auto-rickshaw', 'banana', 'whistle', 'dinosaur', 'helmet'];
   const ROUTE = ['front door', 'shoe rack', 'sofa', 'TV', 'dining table', 'kitchen stove', 'fridge', 'bathroom sink', 'bed', 'window'];
@@ -1213,6 +1023,26 @@ function initBrain(D) {
   }
 
   // ---- mental maths (kept for estimation questions) ----
+  function digits() {
+    let len = 4, miss = 0, bestRun = 0;
+    const round = () => {
+      const num = Array.from({length: len}, (_, k) => k === 0 ? rnd(1, 9) : rnd(0, 9)).join('');
+      const secs = Math.max(2, Math.round(len * 0.6));
+      stage.innerHTML = `<p class="bg-sub">${len} digits · remember it · ${miss ? '1 miss left' : '2 tries'}</p><div class="bg-big" style="letter-spacing:.18em">${num.replace(/(\d{3})(?=\d)/g, '$1 ')}</div><p class="bg-sub">Hides in ${secs} s. Tip: say it in chunks of three, like a phone number.</p>`;
+      later(() => {
+        stage.innerHTML = `<p class="bg-sub">Type the ${len} digits you saw</p><form id="dg-f" class="bg-row"><input id="dg-i" class="bg-in" inputmode="numeric" autocomplete="off" maxlength="${len + 4}"><button class="bg-btn pri">Check</button></form>`;
+        const i = document.getElementById('dg-i'); i.focus();
+        document.getElementById('dg-f').onsubmit = (e) => { e.preventDefault();
+          const ok = i.value.replace(/\D/g, '') === num;
+          if (ok) { bestRun = len; len++; miss = 0; stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">✅ Right</div><p class="bg-sub">Next: ${len} digits.</p>`; later(round, 900); }
+          else if (!miss) { miss = 1; stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Not quite</div><p class="bg-sub">It was ${num}. One more try at ${len} digits.</p>`; later(round, 1600); }
+          else { const nb = best('digits', bestRun); stage.innerHTML = `<div class="bg-big">${bestRun || 0} digits</div><p class="bg-sub">${nb && bestRun ? 'New personal best! ' : ''}It was ${num}. Most people hold 6 to 8. Chunking (3-3-2) and linking digits to dates or prices pushes it higher.</p><button class="bg-btn pri" id="bg-again">Go again</button>`; document.getElementById('bg-again').onclick = () => { clear(); digits(); }; }
+        };
+      }, secs * 1000);
+    };
+    stage.innerHTML = `<div class="bg-big" style="font-size:22px;letter-spacing:0">Number memory</div><p class="bg-sub">A number shows for a few seconds, then you type it back. Each right answer adds a digit; two misses in a row end the round.</p><p class="bg-sub"><b>Trains:</b> holding numbers in your head, like a metric, a price or a phone number, while you talk.</p><button class="bg-btn pri" id="bg-go">Start</button>`;
+    document.getElementById('bg-go').onclick = () => { clear(); round(); };
+  }
   function maths() {
     let score = 0, ans = 0, end = 0;
     const gen = () => { const op = rnd(0, 3); let a, b, q;
@@ -1236,9 +1066,9 @@ function initBrain(D) {
 
   function stats() {
     const s = load('pmd_brain'), b = s.best || {}, T = s.talks || [], last = T[T.length - 1];
-    statsEl.innerHTML = `<span>🔥 Streak <b>${streak(s.days)}</b> day${streak(s.days) === 1 ? '' : 's'} (weekends don't break it)</span><span>✍️ Drills done <b>${(s.drills || []).length + T.length}</b></span><span>🏠 Best palace <b>${b.palace ?? '–'}</b>/10</span><span>➗ Best maths <b>${b.maths ?? '–'}</b>/min</span>`;
+    statsEl.innerHTML = `<span>🔥 Streak <b>${streak(s.days)}</b> day${streak(s.days) === 1 ? '' : 's'} (weekends don't break it)</span><span>🏠 Best palace <b>${b.palace ?? '–'}</b>/10</span><span>🔢 Best number memory <b>${b.digits ?? '–'}</b> digits</span><span>➗ Best maths <b>${b.maths ?? '–'}</b>/min</span>`;
   }
-  const DR = [['✍️ Speak sharper', cards], ['🏠 Memory palace', palace], ['➗ Mental maths', maths]];
+  const DR = [['🏠 Memory palace', palace], ['🔢 Number memory', digits], ['➗ Mental maths', maths]];
   const pick = (k) => { clear(); tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === k)); DR[k][1](); };
   tabs.innerHTML = DR.map((d) => `<button type="button">${d[0]}</button>`).join('');
   tabs.querySelectorAll('button').forEach((b, k) => { b.onclick = () => pick(k); });
