@@ -244,6 +244,16 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .tdm b{display:block;color:var(--fg);font-size:13px;margin-bottom:3px}
 .past .pc{border-radius:12px;padding:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
 @media (max-width:640px){.glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pastd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;position:relative;z-index:1;scroll-margin-top:70px}
+.pastd .pl{font-size:12px;color:var(--muted);margin-right:2px}
+.pastd button{font:inherit;font-size:12px;color:var(--fg);cursor:pointer;border-radius:999px;padding:5px 12px;background:rgba(15,17,23,.45);border:1px solid rgba(255,255,255,.14)}
+.pastd button.on{background:#6366f1;border-color:#6366f1;font-weight:600}
+.pastd button:disabled{opacity:.6;cursor:default}
+.pastd .pm{flex-basis:100%;font-size:12px;color:var(--muted)}
+.pastd .pm:empty{display:none}
+.pastbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.45;background:#272b52;border:1px solid #6366f1;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pastbar button{font:inherit;font-size:12px;font-weight:600;color:#fff;cursor:pointer;border-radius:999px;padding:6px 14px;background:#6366f1;border:0;white-space:nowrap}
+@media (max-width:640px){.pastd .pl{flex-basis:100%}.pastbar{padding:9px 12px;font-size:12px}}
 .cn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .cn{border-radius:12px;padding:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .cn .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -423,12 +433,15 @@ const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const ub64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
 let PMD_RAW = null;
 const GYM_CFG = {"iv": "n3YAWqhzMkUycT0H", "ct": "vERxd0KHGpo7gdMZwSZQMZst+WoKmpFq582IYZnCV8mJGjfrF7L6QuJj6vZc7jURVHDPy9Z4tonMAJBnYm8QC1e/wVQK+XS6pnHOdp8usBdZhrAFVamim3QxJeo7f38tQHaEQYAvqaTFqhC+MMnRxI0VQdVJo6b6BJJ4ra0FVPdmQcBUZnTcSSwieGcIDRHUdHFEi3riOL16R7v5iRFHQsDtBJAIBJOdR5I+x3ngvfUyqcL1RnF72q54DUPXhjjRfiIed26/fPPr+QRiOBYz3hnHRDoS30YPMEn5ttYt1PoPN9MPm1dzjA7bd5RFnbREY74p9aE9seQOZylVBDO4lveHSafifjUiQr8o8368g95JFx3ZYV6TCoXP6z3OnS+aWSxPz0k+tmGcJduC+IenLUbS8BrWRA7pO3V3de9mqjMyd41ko5BYpn2Y7xQA"};
+async function openPayload(pl, raw) {
+  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(pl.iv)}, k, b64(pl.ct));
+  if (pl.z) return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  return JSON.parse(new TextDecoder().decode(pt));
+}
 async function openWithKey(raw) {
   PMD_RAW = raw;
-  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(PAYLOAD.iv)}, k, b64(PAYLOAD.ct));
-  if (PAYLOAD.z) return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-  return JSON.parse(new TextDecoder().decode(pt));
+  return openPayload(PAYLOAD, raw);
 }
 async function unwrap(pw) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -863,7 +876,74 @@ function teardownCard(T) {
   <p class="callout">💡 <b>Idea to steal:</b> ${esc(T.steal)}</p>
   <details class="d"><summary>Metrics to track and interview questions</summary><ul class="tdm">${(T.metrics || []).map((m) => { const [a, b] = pair(m); return `<li><b>📏 ${esc(a)}</b>${esc(b)}</li>`; }).join('')}</ul><ul class="qa" style="margin-top:10px">${(T.interview || []).map((q) => { const [a, b] = pair(q); return `<li><b>🎤 ${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ul></details></div>`;
 }
-function render(D) {
+// Past 3 days: each day's page is already in the repo's history (a "Daily refresh <date>" commit, or that day's
+// "Weekly verdicts" commit on Mondays). The build lists them in D.days; the page fetches that commit's index.html
+// from GitHub and opens it with the key already unlocked here, then draws it with today's layout.
+const PMD_REPO = (() => { const h = /^([a-z0-9-]+)[.]github[.]io$/i.exec(location.hostname), p = location.pathname.split('/').filter(Boolean)[0]; return h && p && !/[.]html$/.test(p) ? h[1] + '/' + p : 'amanjauhri/pmdashboard'; })();
+let PMD_HOME = null, PMD_DAYS = null, PMD_DAYS_P = null, PMD_DAYS_ERR = false;
+const PMD_SNAP = {};
+const okDay = (x) => x && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x.date) && /^[0-9a-f]{40}$/.test(x.sha);
+function pmdDays(home) {
+  if (PMD_DAYS_P) return PMD_DAYS_P;
+  PMD_DAYS_P = (async () => {
+    const seen = {};
+    (home.days || []).filter(okDay).filter((x) => x.date < home.today).forEach((x) => { if (!seen[x.date]) seen[x.date] = x.sha; });
+    if (Object.keys(seen).length < 3) {
+      // Fallback when the build had no git history (and on the first day): ask GitHub for the page's recent commits.
+      try {
+        const r = await fetch(`https://api.github.com/repos/${PMD_REPO}/commits?path=index.html&per_page=60`, {headers: {Accept: 'application/vnd.github+json'}});
+        if (!r.ok) throw new Error('list ' + r.status);
+        for (const c of await r.json()) {
+          const m = /^(?:Daily refresh|Weekly verdicts) ([0-9]{4}-[0-9]{2}-[0-9]{2})$/.exec(String((c.commit || {}).message || '').split(String.fromCharCode(10))[0].trim());
+          if (m && m[1] < home.today && !seen[m[1]] && /^[0-9a-f]{40}$/.test(c.sha)) seen[m[1]] = c.sha;
+        }
+      } catch (e) { if (!Object.keys(seen).length) PMD_DAYS_ERR = true; }
+    }
+    PMD_DAYS = Object.keys(seen).sort().reverse().slice(0, 3).map((d) => ({date: d, sha: seen[d]}));
+    return PMD_DAYS;
+  })();
+  return PMD_DAYS_P;
+}
+function pastStrip(home, view) {
+  const lab = (d) => fdate(d, {weekday: 'short', day: 'numeric', month: 'short'});
+  const chips = PMD_DAYS == null ? '<span class="pl">Loading…</span>'
+    : `<button type="button" data-day="" class="${view ? '' : 'on'}">Today</button>${PMD_DAYS.map((x) => `<button type="button" data-day="${esc(x.date)}" class="${view === x.date ? 'on' : ''}">${esc(lab(x.date))}</button>`).join('')}`;
+  const msg = PMD_DAYS && !PMD_DAYS.length ? (PMD_DAYS_ERR ? "Couldn't load the past days just now. Check your connection and reopen the page." : 'No earlier days saved yet.') : '';
+  return `<span class="pl">🗓️ Past 3 days</span>${chips}<span class="pm" id="past-msg">${esc(msg)}</span>`;
+}
+function wirePast(view) {
+  const el = document.getElementById('past-days');
+  if (!el) return;
+  el.innerHTML = pastStrip(PMD_HOME, view);
+  el.onclick = async (e) => {
+    const b = e.target.closest('button[data-day]');
+    if (!b || b.disabled) return;
+    const d = b.dataset.day;
+    if (!d) { if (view) { render(PMD_HOME); scrollTo(0, 0); } return; }
+    if (d === view) return;
+    const x = (PMD_DAYS || []).find((y) => y.date === d);
+    if (!okDay(x)) return;
+    const was = b.textContent; b.disabled = true; b.textContent = 'Opening…';
+    try {
+      if (!PMD_SNAP[d]) {
+        const r = await fetch(`https://raw.githubusercontent.com/${PMD_REPO}/${x.sha}/index.html`);
+        if (!r.ok) throw new Error('page ' + r.status);
+        const m = /const PAYLOAD = (\{.*?\});\n/.exec(await r.text());
+        if (!m) throw new Error('no data');
+        PMD_SNAP[d] = await openPayload(JSON.parse(m[1]), PMD_RAW);
+      }
+      render(PMD_SNAP[d], d); scrollTo(0, 0);
+    } catch (err) {
+      console.warn('past day', err);
+      b.disabled = false; b.textContent = was;
+      const pm = document.getElementById('past-msg'); if (pm) pm.textContent = `Couldn't open ${fdate(d, {weekday: 'short', day: 'numeric', month: 'short'})} just now. Check your connection and try again.`;
+    }
+  };
+  if (PMD_DAYS == null) pmdDays(PMD_HOME).then(() => wirePast(view));
+}
+function render(D, view) {
+  view = view || null;
+  if (!view) PMD_HOME = D;
   const F = D.fin || {}, P = D.pf || {}, B = D.brief || {}, N = D.news || [];
   const steps = (s) => `<ol class="steps">${lines(s).map((l) => { const [t, ...r] = l.split('|'); return `<li><b>${esc(t)}</b><span>${esc(r.join('|'))}</span></li>`; }).join('')}</ol>`;
   const ans = (s) => `<dl class="ans">${lines(s).map((l) => { const [t, ...r] = l.split('|'); return `<dt>${esc(t)}</dt><dd>${esc(r.join('|'))}</dd>`; }).join('')}</dl>`;
@@ -878,11 +958,12 @@ function render(D) {
   const cmax = Math.max(1, ...(F.cats || []).map((c) => c.amount));
 
   document.getElementById('app').innerHTML = `<div class="wrap">
-  ${kiteBanner(D)}
+  ${view ? `<div class="pastbar" role="status"><span>📅 You're looking at <b>${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'short'}))}</b>'s dashboard, as refreshed ${esc(D.generated_label || '')}.</span><button type="button" id="past-back">Back to today</button></div>` : kiteBanner(D)}
   <header class="hero"><p class="eyebrow">${esc(fdate(D.today, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}))}</p><h1>${greet()}, ${esc(D.name || 'there')}</h1><p class="sub">Money, markets, one interview case, one AI idea and one fintech deep-dive. Refreshed ${esc(D.generated_label)}.</p>
   ${glance(D)}
-  ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ Needs your attention</h3>${insights(D.alerts)}</div>` : ''}</header>
-  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#teardown" style="--acc:var(--lab)">🔍 Teardown</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a></nav>
+  ${(D.alerts || []).length ? `<div class="attn"><h3>⚠️ ${view ? 'Needed your attention that day' : 'Needs your attention'}</h3>${insights(D.alerts)}</div>` : ''}
+  <div class="pastd" id="past-days" aria-label="Past 3 days"></div></header>
+  <nav class="nav snav" aria-label="Sections"><a href="#money" style="--acc:var(--fin)">💸 Money</a><a href="#markets" style="--acc:var(--mkt)">📈 Portfolio</a><a href="#case" style="--acc:var(--case)">🧩 PM case</a><a href="#ai" style="--acc:var(--ai)">🤖 AI today</a><a href="#lab" style="--acc:var(--lab)">🏦 Fintech PM Lab</a><a href="#teardown" style="--acc:var(--lab)">🔍 Teardown</a><a href="#li" style="--acc:var(--li)">🔗 LinkedIn reads</a><a href="#brain" style="--acc:var(--brain)">🧠 Memory gym</a><a href="#past-days" style="--acc:var(--mkt)">🗓️ Past 3 days</a></nav>
 
   ${lookback(D)}
   <section class="sec" id="money" style="--acc:var(--fin)"><div class="sec-h"><div class="ico">💸</div><h2>Daily spend</h2><p class="sub">${esc(F.month_label || '')} · card bills and investments left out</p></div>
@@ -956,10 +1037,12 @@ function render(D) {
   const pvSet = (hide) => { document.body.classList.toggle('pv-hide', hide); document.querySelectorAll('.pv-tog').forEach((x) => { x.setAttribute('aria-pressed', String(!hide)); x.textContent = x.classList.contains('pv-mini') ? (hide ? '👁️' : '🙈') : (hide ? '👁️ Show' : '🙈 Hide'); }); };
   pvSet(true);
   document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
+  wirePast(view);
+  const back = document.getElementById('past-back'); if (back) back.addEventListener('click', () => { render(PMD_HOME); scrollTo(0, 0); });
   initBrain(D);
   // Section deep links for the iPhone widget: #spends, #stocks (or #portfolio), #pm-case, #memory-gym, or any section id.
   // The page draws only after the unlock, so the browser can't jump there itself: do it here, and again if the hash changes.
-  const SEC = {spends: 'money', spend: 'money', stocks: 'markets', portfolio: 'markets', 'pm-case': 'case', 'memory-gym': 'brain'};
+  const SEC = {past: 'past-days', spends: 'money', spend: 'money', stocks: 'markets', portfolio: 'markets', 'pm-case': 'case', 'memory-gym': 'brain'};
   const goSec = () => {
     try {
       const hs = decodeURIComponent(location.hash.slice(1)), el = hs && hs !== 'gym' && document.getElementById(SEC[hs] || hs);

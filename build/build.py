@@ -20,6 +20,7 @@ Usage:
   brief.json, news.json           the dashboard's daily_brief / ai_news files ({"rows":[...]})
   linkedin.json                   list of summarised LinkedIn shares (see the scheduled task prompt for fields)
 build/fintech_concepts.json is the bank for the daily fintech concept (one per weekday, in order); no fetch needed.
+The "Past 3 days" strip needs no fetch either: the build lists the last 3 days' commits of index.html from git history.
 build/fintech_teardowns.json is the bank for the weekly fintech app teardown (one per Monday-to-Sunday week); no fetch needed.
 The monthly budget (BUDGET below) is worked out from fold_cur.json; no fetch needed.
   fundamentals.json, hist/*.json, macro.json, debate.json
@@ -686,6 +687,30 @@ def week_spend(cur, prev, today):
             "biggest": {"merchant": merchant(big), "amount": amt(big), "day": ist_day(big["date"])} if big is not None else None}
 
 
+DAY_COMMIT = re.compile(r"(?:Daily refresh|Weekly verdicts) (\d{4}-\d{2}-\d{2})$")
+
+
+def recent_pages(today, n=3):
+    """The last n daily pages before today, as commits in this repo, for the page's "Past 3 days" strip.
+    For each day the newest of its "Daily refresh <date>" / "Weekly verdicts <date>" commits (the Monday verdict run
+    lands after the refresh). The page fetches that commit's index.html and opens it with the same key, so nothing
+    extra is stored or committed. Empty when the checkout has no history; the page then asks GitHub for the list."""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", os.path.dirname(HERE), "log", "-n", "80", "--format=%H %s", "--", "index.html"],
+                             capture_output=True, text=True, check=True, timeout=30).stdout
+    except Exception as e:
+        print(f"past days skipped: {type(e).__name__}", file=sys.stderr)
+        return []
+    seen = {}
+    for line in out.splitlines():
+        sha, _, msg = line.partition(" ")
+        m = DAY_COMMIT.match(msg.strip())
+        if m and re.fullmatch(r"[0-9a-f]{40}", sha) and m.group(1) < today and m.group(1) not in seen:
+            seen[m.group(1)] = sha
+    return [{"date": d, "sha": seen[d]} for d in sorted(seen, reverse=True)[:n]]
+
+
 def cmd_build(a):
     now = dt.datetime.now(IST)
     today = dt.date.fromisoformat(a.today) if a.today else now.date()
@@ -712,6 +737,7 @@ def cmd_build(a):
     data["alerts"] = alerts(fin, pf, data["li"], today)
     data["fintech"] = fintech_concept(today)
     data["teardown"] = fintech_teardown(today)
+    data["days"] = recent_pages(today.isoformat())
     held = {h["tradingsymbol"]: h["quantity"] * h["last_price"] for h in (pf.get("holdings") or [])}
     cn = [c for c in (load(raw, "concalls.json") or []) if isinstance(c, dict) and c.get("points")]
     if held:
@@ -731,7 +757,7 @@ def cmd_build(a):
     if snap and a.snapshot_out:
         with open(a.snapshot_out, "w") as f:
             json.dump(snap, f)
-    print(json.dumps({"fin_ok": fin.get("ok"), "cards": len(fin.get("cards") or []), "pf_stale": pf["stale"], "holdings": len(pf["holdings"]), "brief_date": brief.get("date"), "news": len(data["news"]), "linkedin": len(data["li"]), "ratings": ({c["key"]: sum(1 for x in data["ratings"]["stocks"] if x.get("category") == c["key"]) for c in data["ratings"]["cats"]} if data.get("ratings") else None), "snapshot": snap}))
+    print(json.dumps({"fin_ok": fin.get("ok"), "cards": len(fin.get("cards") or []), "pf_stale": pf["stale"], "holdings": len(pf["holdings"]), "brief_date": brief.get("date"), "news": len(data["news"]), "linkedin": len(data["li"]), "past_days": [d["date"] for d in data["days"]], "ratings": ({c["key"]: sum(1 for x in data["ratings"]["stocks"] if x.get("category") == c["key"]) for c in data["ratings"]["cats"]} if data.get("ratings") else None), "snapshot": snap}))
 
 
 if __name__ == "__main__":
