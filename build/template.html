@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Only this site and the two GitHub addresses the "Past 3 days" strip reads from may be contacted, so even a slip in the page code can't send data elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -272,6 +275,8 @@ body.pv-hide .pv{filter:blur(9px);user-select:none;-webkit-user-select:none;poin
 .ib{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ib i{display:block;height:8px;background:var(--mkt)}.iv{font-size:12px;color:var(--muted);text-align:right}.ip{font-weight:700;text-align:right}
 @media (max-width:520px){.ind>summary{grid-template-columns:minmax(80px,1fr) 1fr 48px auto}.ind .iv{display:none}}
 .vs{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:rgba(255,255,255,.02)}
+.vall{font:inherit;font-size:13px;font-weight:600;color:var(--fg);background:color-mix(in srgb,var(--mkt) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--mkt) 55%,transparent);border-radius:999px;padding:6px 14px;margin:2px 0 6px;cursor:pointer}
+.vall[aria-pressed="true"]{background:var(--mkt)}
 .vs>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 12px}
 .vs>summary::-webkit-details-marker{display:none}
 .vsym{display:flex;flex-direction:column;min-width:120px;flex:1}.vsym .sub{font-size:11px}
@@ -433,8 +438,22 @@ const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const ub64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
 let PMD_RAW = null;
 const GYM_CFG = {"iv": "n3YAWqhzMkUycT0H", "ct": "vERxd0KHGpo7gdMZwSZQMZst+WoKmpFq582IYZnCV8mJGjfrF7L6QuJj6vZc7jURVHDPy9Z4tonMAJBnYm8QC1e/wVQK+XS6pnHOdp8usBdZhrAFVamim3QxJeo7f38tQHaEQYAvqaTFqhC+MMnRxI0VQdVJo6b6BJJ4ra0FVPdmQcBUZnTcSSwieGcIDRHUdHFEi3riOL16R7v5iRFHQsDtBJAIBJOdR5I+x3ngvfUyqcL1RnF72q54DUPXhjjRfiIed26/fPPr+QRiOBYz3hnHRDoS30YPMEn5ttYt1PoPN9MPm1dzjA7bd5RFnbREY74p9aE9seQOZylVBDO4lveHSafifjUiQr8o8368g95JFx3ZYV6TCoXP6z3OnS+aWSxPz0k+tmGcJduC+IenLUbS8BrWRA7pO3V3de9mqjMyd41ko5BYpn2Y7xQA"};
+// The content key is kept as a locked browser key: pages can use it to open the data but can't read it out as text.
+const asKey = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt', 'encrypt']);
+const isKey = (k) => typeof CryptoKey !== 'undefined' && k instanceof CryptoKey;
+// "Remember on this device" stores that locked key in IndexedDB (not a readable string in localStorage).
+const KDB = (mode, fn) => new Promise((res, rej) => {
+  const o = indexedDB.open('pmd-lock', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('k');
+  o.onerror = () => rej(o.error);
+  o.onsuccess = () => { const db = o.result, tx = db.transaction('k', mode), st = tx.objectStore('k'); let out; const q = fn(st); if (q) q.onsuccess = () => { out = q.result; };
+    tx.oncomplete = () => { db.close(); res(out); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); }; };
+});
+const keyGet = () => KDB('readonly', (st) => st.get('main')).then((k) => (isKey(k) ? k : null));
+const keyPut = (k) => KDB('readwrite', (st) => st.put(k, 'main')).then(keyGet).then((back) => !!back);
+const keyDel = () => KDB('readwrite', (st) => st.delete('main'));
 async function openPayload(pl, raw) {
-  const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const k = isKey(raw) ? raw : await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(pl.iv)}, k, b64(pl.ct));
   if (pl.z) return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   return JSON.parse(new TextDecoder().decode(pt));
@@ -449,16 +468,41 @@ async function unwrap(pw) {
   return crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(PAYLOAD.wiv)}, kek, b64(PAYLOAD.wk));
 }
 (async () => {
-  try { const saved = localStorage.getItem('pmd_k'); if (saved) { render(await openWithKey(b64(saved))); return; } } catch (e) { try { localStorage.removeItem('pmd_k'); } catch (_) {} }
+  // An AI key saved by the old calorie tracker (no longer on the page) is cleared so it doesn't sit in this browser.
+  try { localStorage.removeItem('pmd_ak'); } catch (_) {}
+  let data = null;
+  try {
+    let key = await keyGet().catch(() => null);
+    if (key) data = await openWithKey(key);
+    else {
+      // One-time move of a key remembered by the older page (a readable string) into the locked store.
+      const old = localStorage.getItem('pmd_k');
+      if (old) {
+        key = await asKey(b64(old));
+        data = await openWithKey(key);
+        if (await keyPut(key).catch(() => false)) localStorage.removeItem('pmd_k');
+      }
+    }
+  } catch (e) {
+    data = null;
+    try { localStorage.removeItem('pmd_k'); } catch (_) {}
+    try { await keyDel(); } catch (_) {}
+  }
+  if (data) { render(data); return; }
   document.getElementById('lockform').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const err = document.getElementById('err'); err.textContent = 'Opening…';
+    let data, raw;
     try {
-      const raw = await unwrap(document.getElementById('pw').value);
-      const data = await openWithKey(raw);
-      if (document.getElementById('remember').checked) { try { localStorage.setItem('pmd_k', ub64(raw)); } catch (_) {} }
-      render(data);
-    } catch (e) { err.textContent = 'Wrong password.'; }
+      raw = await unwrap(document.getElementById('pw').value);
+      data = await openWithKey(await asKey(raw));
+    } catch (e) { err.textContent = 'Wrong password.'; return; }
+    if (document.getElementById('remember').checked) {
+      // Fall back to the old readable copy only where this browser can't keep a locked key (some private modes).
+      if (!(await keyPut(PMD_RAW).catch(() => false))) { try { localStorage.setItem('pmd_k', ub64(raw)); } catch (_) {} }
+    }
+    raw = null;
+    render(data);
   });
 })();
 
@@ -800,7 +844,8 @@ function stocksSection(D) {
     ${s.fund_case || s.tech_case ? `<div class="vb"><div class="va"><h4>📊 Fundamentals</h4>${s.fund_case ? `<p>${esc(s.fund_case)}</p>` : ''}${s.fund_reply ? `<p class="vrp">↩ ${esc(s.fund_reply)}</p>` : ''}</div><div class="va"><h4>📉 Chart and economy</h4>${s.tech_case ? `<p>${esc(s.tech_case)}</p>` : ''}${s.tech_reply ? `<p class="vrp">↩ ${esc(s.tech_reply)}</p>` : ''}</div></div>` : ''}
     ${s.consensus || s.rule ? `<p class="vcs"><b>Outlook agreed:</b> ${esc(s.consensus || s.rule)}</p>` : ''}</details>`; };
   const list = rows.length ? `<div class="pblk" id="verdicts"><div class="row" style="justify-content:space-between"><h3>📋 Every stock: call, outlook and gain</h3><span class="sub">${rows.length} holdings${R.date ? ' · scores from ' + esc(fdate(R.date)) : ''}</span></div>
-  <p class="vmk">Call first, then the outlook score (−10 strongly bearish to +10 strongly bullish over 6 to 12 months), then your gain. Tap a stock for the reasons and levels.</p>
+  <p class="vmk">Call first, then the outlook score (−10 strongly bearish to +10 strongly bullish over 6 to 12 months), then your gain. Tap a stock for the reasons and levels, or open them all at once.</p>
+  <button type="button" class="vall" id="vs-all" aria-pressed="false">ⓘ Show all details</button>
   ${R.stocks ? moved(R) : ''}${R.market && R.market.text ? `<p class="vmk">🌐 ${esc(R.market.text)}</p>` : ''}
   ${rows.map(row).join('')}</div>` : '';
   let ind = ''; try { ind = industries(D, rows); } catch (e) { console.error(e); }
@@ -1032,11 +1077,19 @@ function render(D, view) {
 </section>
   <p class="foot">Refreshed ${esc(D.generated_label)} · <a href="#" id="forget" style="color:inherit">Forget this device</a></p>
   </div>`;
-  document.getElementById('forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} location.reload(); });
+  document.getElementById('forget').addEventListener('click', async (e) => { e.preventDefault(); try { localStorage.removeItem('pmd_k'); } catch (_) {} try { await keyDel(); } catch (_) {} location.reload(); });
   // Portfolio numbers start hidden every time the page opens; the 👁️ buttons reveal them.
   const pvSet = (hide) => { document.body.classList.toggle('pv-hide', hide); document.querySelectorAll('.pv-tog').forEach((x) => { x.setAttribute('aria-pressed', String(!hide)); x.textContent = x.classList.contains('pv-mini') ? (hide ? '👁️' : '🙈') : (hide ? '👁️ Show' : '🙈 Hide'); }); };
   pvSet(true);
   document.querySelectorAll('.pv-tog').forEach((x) => { x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pvSet(!document.body.classList.contains('pv-hide')); }); });
+  // One button opens or closes every stock's details in the "Every stock" list.
+  const vall = document.getElementById('vs-all');
+  if (vall) {
+    const rowsV = () => [...document.querySelectorAll('#verdicts details.vs')];
+    const sync = () => { const all = rowsV().length > 0 && rowsV().every((d) => d.open); vall.setAttribute('aria-pressed', String(all)); vall.textContent = all ? 'ⓘ Hide all details' : 'ⓘ Show all details'; };
+    vall.addEventListener('click', () => { const open = !rowsV().every((d) => d.open); rowsV().forEach((d) => { d.open = open; }); sync(); });
+    rowsV().forEach((d) => d.addEventListener('toggle', sync));
+  }
   wirePast(view);
   const back = document.getElementById('past-back'); if (back) back.addEventListener('click', () => { render(PMD_HOME); scrollTo(0, 0); });
   initBrain(D);
@@ -1738,7 +1791,7 @@ function initGym() {
     const ready = (async () => {
       try {
         if (typeof GYM_CFG === 'undefined' || !PMD_RAW) return;
-        const k = await crypto.subtle.importKey('raw', PMD_RAW, 'AES-GCM', false, ['encrypt', 'decrypt']);
+        const k = isKey(PMD_RAW) ? PMD_RAW : await crypto.subtle.importKey('raw', PMD_RAW, 'AES-GCM', false, ['encrypt', 'decrypt']);
         cfg = JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(GYM_CFG.iv)}, k, b64(GYM_CFG.ct)))); ck = k; st = 'idle';
       } catch (_) { cfg = null; }
     })();
